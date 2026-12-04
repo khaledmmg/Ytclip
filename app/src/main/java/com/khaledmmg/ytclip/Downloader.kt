@@ -364,7 +364,7 @@ object DL {
                             .containsMatchIn(e.message ?: "")
                         if (net && t.attempts < 2 && prefs.getBoolean("retry", true)) {
                             t.attempts++ // the connection dropped: wait a little and try again by itself
-                            t.st = St.QUEUED; t.err = ""; t.phase = app.getString(R.string.connection_lost_retrying, t.attempts)
+                            t.st = St.QUEUED; t.err = ""; t.phase = app.getString(R.string.connection_lost_retrying, t.attempts.toString())
                             t.bps = 0L; t.speed = ""; t.eta = -1L; t.pct = -1f
                             t.notBefore = System.currentTimeMillis() + 4000L * t.attempts
                             main.postDelayed({ pump() }, 4000L * t.attempts + 200)

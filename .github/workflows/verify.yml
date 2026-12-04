@@ -43,7 +43,13 @@ jobs:
         run: ./gradlew testDebugUnitTest --refresh-dependencies --stacktrace
 
       - name: Android lint
-        run: ./gradlew lintDebug --stacktrace
+        run: |
+          if ! ./gradlew lintDebug --stacktrace; then
+            echo "::group::Lint report"
+            cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+            echo "::endgroup::"
+            exit 1
+          fi
 
       - name: Assemble debug APK
         run: ./gradlew assembleDebug --stacktrace
@@ -59,7 +65,9 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ytclip-apk-report
-          path: apk-report.md
+          path: |
+            apk-report.md
+            app/build/reports/lint-results-debug.html
           if-no-files-found: warn
           retention-days: 7
 

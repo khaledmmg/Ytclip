@@ -90,7 +90,7 @@ internal fun MainActivity.taskRow(t: DL.Task): TaskRow {
 
 internal fun MainActivity.statusText(t: DL.Task): String = when (t.st) {
     DL.St.QUEUED -> getString(R.string.status_waiting)
-    DL.St.PAUSED -> if (t.err.isNotEmpty()) t.err else getString(R.string.status_paused) + if (t.pct >= 0) " " + getString(R.string.status_pct, t.pct.toInt()) else ""
+    DL.St.PAUSED -> if (t.err.isNotEmpty()) t.err else getString(R.string.status_paused) + if (t.pct >= 0) " " + getString(R.string.status_pct, t.pct.toInt().toString()) else ""
     DL.St.FAILED -> getString(R.string.status_failed, t.err)
     DL.St.RUNNING -> {
         val part = when {
@@ -101,7 +101,7 @@ internal fun MainActivity.statusText(t: DL.Task): String = when (t.st) {
             t.post -> t.phase.ifEmpty { getString(R.string.status_processing) }
             t.pct < 0 -> t.phase.ifEmpty { getString(R.string.status_starting) }
             t.pct >= 100f && (t.o.audio || t.o.trim || t.stage >= 2) -> t.phase.ifEmpty { getString(R.string.status_processing) }
-            else -> getString(R.string.part_pct, part, t.pct.toInt().coerceAtMost(100))
+            else -> getString(R.string.part_pct, part, t.pct.toInt().coerceAtMost(100).toString())
         }
         val metrics = if (t.post) emptyList() else listOfNotNull(t.speed.takeIf { it.isNotEmpty() }, if (t.eta >= 0) getString(R.string.eta_left, fmt(t.eta.toInt())) else null)
         val details = metrics.joinToString(" · ")
@@ -116,7 +116,7 @@ internal fun MainActivity.refreshTasks() {
         val rows = DL.snapshot().map { taskRow(it) }
         if (rows != taskRows) { taskRows = rows; taskAdapter.submitList(rows) }
     }
-    ui.tabQueue.text = getString(R.string.downloading_count, n)
+    ui.tabQueue.text = getString(R.string.downloading_count, n.toString())
     ui.taskList.visibility = if (showQueue) View.VISIBLE else View.GONE
     ui.fileList.visibility = if (showQueue) View.GONE else View.VISIBLE
     ui.queueBar.visibility = if (showQueue && n > 0) View.VISIBLE else View.GONE
@@ -145,7 +145,7 @@ internal fun MainActivity.applyFilter() {
         3 -> base.sortedBy { it.name.lowercase() }
         else -> base.sortedByDescending { it.added }
     }
-    ui.fileStats.text = getString(R.string.files_stats, items.size, fmtSize(items.sumOf { it.size }))
+    ui.fileStats.text = getString(R.string.files_stats, items.size.toString(), fmtSize(items.sumOf { it.size }))
     val cc = prefs.getStringSet("cc", emptySet()) ?: emptySet()
     fileAdapter.submitList(items.map { FileRow(it, cc.contains(it.name.substringBeforeLast('.'))) })
 }
@@ -239,7 +239,7 @@ internal fun MainActivity.startSpeedMeter() {
             ui.speedCard.visibility = if (show) View.VISIBLE else View.GONE
             if (show) {
                 ui.speedValue.text = fmtSpeed(shown.toLong())
-                ui.speedSub.text = getString(R.string.speed_sub, running, fmtSpeed(peakBps), fmtSpeed(if (cntBps > 0) sumBps / cntBps else 0L))
+                ui.speedSub.text = getString(R.string.speed_sub, running.toString(), fmtSpeed(peakBps), fmtSpeed(if (cntBps > 0) sumBps / cntBps else 0L))
             }
         }
     }

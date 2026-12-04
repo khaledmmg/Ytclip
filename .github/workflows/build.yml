@@ -85,7 +85,13 @@ jobs:
         run: ./gradlew testDebugUnitTest --refresh-dependencies --stacktrace
 
       - name: Android lint
-        run: ./gradlew lintDebug --stacktrace
+        run: |
+          if ! ./gradlew lintDebug --stacktrace; then
+            echo "::group::Lint report"
+            cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+            echo "::endgroup::"
+            exit 1
+          fi
 
       - name: Assemble release APK
         env:

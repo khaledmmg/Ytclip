@@ -26,6 +26,13 @@ JAVA = ROOT / "app/src/main/java"
 TABLES = ROOT / "tools/strings"
 
 NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+# Android refuses these as resource names ("... is not a valid resource name (reserved Java keyword)").
+JAVA_KEYWORDS = set("""
+    abstract assert boolean break byte case catch char class const continue default do double else enum extends
+    final finally float for goto if implements import instanceof int interface long native new package private
+    protected public return short static strictfp super switch synchronized this throw throws transient try void
+    volatile while true false null _
+""".split())
 PLACEHOLDER = re.compile(r"%(\d+)\$s")
 LONE_PERCENT = re.compile(r"%(?!%)(?!\d+\$s)")
 KOTLIN_REFERENCE = re.compile(r"R\.string\.([A-Za-z0-9_]+)")
@@ -34,6 +41,13 @@ XML_REFERENCE = re.compile(r"@string/([A-Za-z0-9_]+)")
 
 def fail(message):
     sys.exit("gen_strings: " + message)
+
+
+def check_name(path, number, name):
+    if not NAME.match(name):
+        fail("%s:%d: bad resource name %r" % (path.name, number, name))
+    if name in JAVA_KEYWORDS:
+        fail("%s:%d: %s is a Java keyword, which Android refuses as a resource name" % (path.name, number, name))
 
 
 def read_strings():
@@ -46,8 +60,7 @@ def read_strings():
         if len(columns) != 3:
             fail("%s:%d: expected 3 tab-separated columns, found %d" % (path.name, number, len(columns)))
         name, english, arabic = columns
-        if not NAME.match(name):
-            fail("%s:%d: bad resource name %r" % (path.name, number, name))
+        check_name(path, number, name)
         if name in strings:
             fail("%s:%d: duplicate string %s" % (path.name, number, name))
         if not english:
@@ -71,8 +84,7 @@ def read_arrays():
         if len(columns) != 3:
             fail("%s:%d: expected 3 tab-separated columns, found %d" % (path.name, number, len(columns)))
         name, english, arabic = columns
-        if not NAME.match(name):
-            fail("%s:%d: bad resource name %r" % (path.name, number, name))
+        check_name(path, number, name)
         if not english:
             fail("%s:%d: no English text for %s" % (path.name, number, name))
         check_value(path, number, name, english)
@@ -103,7 +115,7 @@ def referenced_names():
     names = set()
     for path in JAVA.rglob("*.kt"):
         names |= set(KOTLIN_REFERENCE.findall(path.read_text(encoding="utf-8")))
-    for folder in ("layout", "xml"):
+    for folder in ("layout", "menu", "xml"):
         for path in (RES / folder).glob("*.xml"):
             names |= set(XML_REFERENCE.findall(path.read_text(encoding="utf-8")))
     names |= set(XML_REFERENCE.findall((ROOT / "app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")))

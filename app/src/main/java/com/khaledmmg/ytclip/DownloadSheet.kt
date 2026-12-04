@@ -136,7 +136,7 @@ internal fun MainActivity.openSheet(l: String) {
         while (g == gen && infoFile == null && ui.sheet.visibility == View.VISIBLE) {
             delay(1000)
             if (infoFile == null) ui.metaView.text = (if (duration > 0) getString(R.string.length_x, fmt(duration)) + "  ·  " else "") +
-                getString(R.string.reading_formats, (System.currentTimeMillis() - t0) / 1000)
+                getString(R.string.reading_formats, ((System.currentTimeMillis() - t0) / 1000).toString())
         }
     }
     lifecycleScope.launch {
@@ -494,7 +494,7 @@ internal fun MainActivity.startFull(l: String, g: Int) {
     lifecycleScope.launch {
         while (g == gen && !fj.isCompleted && ui.sheet.visibility == View.VISIBLE) {
             delay(1000)
-            if (!fj.isCompleted) ui.qualityNote.text = getString(R.string.loading_all_qualities_s, (System.currentTimeMillis() - t0) / 1000)
+            if (!fj.isCompleted) ui.qualityNote.text = getString(R.string.loading_all_qualities_s, ((System.currentTimeMillis() - t0) / 1000).toString())
         }
     }
     lifecycleScope.launch {
@@ -560,7 +560,7 @@ internal fun MainActivity.buildTrimTools() {
         val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         row.addView(TextView(this).apply { text = name }, LinearLayout.LayoutParams(dp(52), W))
         for (d in listOf(-10, -1, 1, 10)) {
-            val label = if (d > 0) getString(R.string.nudge_plus, d) else getString(R.string.nudge_minus, -d)
+            val label = if (d > 0) getString(R.string.nudge_plus, d.toString()) else getString(R.string.nudge_minus, (-d).toString())
             row.addView(smallBtn(label) {
                 if (isStart) applySel(selStart + d, selEnd) else applySel(selStart, selEnd + d)
             }, LinearLayout.LayoutParams(0, W, 1f).apply { marginStart = dp(4) })
@@ -635,7 +635,7 @@ internal fun MainActivity.openPlaylist(l: String) {
             val (name, list) = withContext(Dispatchers.IO) { DL.playlist(l) }
             if (list.isEmpty()) { say(getString(R.string.the_playlist_is_empty)); return@launch }
             val checked = BooleanArray(list.size) { true }
-            MaterialAlertDialogBuilder(this@openPlaylist).setTitle(getString(R.string.playlist_title, name, list.size))
+            MaterialAlertDialogBuilder(this@openPlaylist).setTitle(getString(R.string.playlist_title, name, list.size.toString()))
                 .setMultiChoiceItems(list.map { it.title }.toTypedArray(), checked) { _, i, c -> checked[i] = c }
                 .setPositiveButton(getString(R.string.download_selected)) { _, _ ->
                     val sel = list.filterIndexed { i, _ -> checked[i] }
@@ -658,12 +658,12 @@ internal fun MainActivity.quickAdd(urls: List<String>, titles: List<String> = em
     }
     askNotif()
     ui.root.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
-    Snackbar.make(ui.root, if (urls.size == 1) getString(R.string.added_to_downloads) else getString(R.string.added_n_downloads, urls.size), Snackbar.LENGTH_LONG)
+    Snackbar.make(ui.root, if (urls.size == 1) getString(R.string.added_to_downloads) else getString(R.string.added_n_downloads, urls.size.toString()), Snackbar.LENGTH_LONG)
         .setAction(getString(R.string.view)) { ui.nav.selectedItemId = R.id.nav_downloads }.show()
 }
 
 internal fun MainActivity.batchDialog(urls: List<String>) {
-    MaterialAlertDialogBuilder(this).setTitle(getString(R.string.download_n_links, urls.size))
+    MaterialAlertDialogBuilder(this).setTitle(getString(R.string.download_n_links, urls.size.toString()))
         .setMessage(getString(R.string.they_will_use_your))
         .setPositiveButton(getString(R.string.download_all)) { _, _ -> quickAdd(urls) }
         .setNegativeButton(getString(R.string.cancel), null).show()
