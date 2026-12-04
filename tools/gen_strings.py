@@ -115,7 +115,7 @@ def referenced_names():
     names = set()
     for path in JAVA.rglob("*.kt"):
         names |= set(KOTLIN_REFERENCE.findall(path.read_text(encoding="utf-8")))
-    for folder in ("layout", "xml"):
+    for folder in ("layout", "menu", "xml"):
         for path in (RES / folder).glob("*.xml"):
             names |= set(XML_REFERENCE.findall(path.read_text(encoding="utf-8")))
     names |= set(XML_REFERENCE.findall((ROOT / "app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")))

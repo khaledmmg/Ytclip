@@ -174,7 +174,10 @@ internal fun DL.trimWithoutFfmpeg(t: DL.Task) {
                 buffer.clear()
                 val size = extractor.readSampleData(buffer, 0)
                 if (size > 0) {
-                    info.set(0, size, sampleTime - startUs, extractor.sampleFlags)
+                    // MediaExtractor.SAMPLE_FLAG_SYNC has the same value as MediaCodec.BUFFER_FLAG_SYNC_FRAME;
+                    // the other sample flags (encrypted, partial frame) mean something else to the muxer.
+                    val flags = if ((extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC) != 0) MediaCodec.BUFFER_FLAG_SYNC_FRAME else 0
+                    info.set(0, size, sampleTime - startUs, flags)
                     mux.writeSampleData(outputTracks[sourceTrack], buffer, info)
                     written++
                 }

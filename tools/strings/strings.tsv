@@ -173,6 +173,9 @@ mobile_web	Mobile web	Mobile web
 mode_slider	Slider	شريط التمرير
 mode_type	Type time	كتابة الوقت
 name	Name	الاسم
+nav_browse	Browse	تصفّح
+nav_downloads	Downloads	التنزيلات
+nav_settings	Settings	الإعدادات
 network	Network	الشبكة
 newest	Newest	الأحدث
 nightly	Nightly	ليلية
