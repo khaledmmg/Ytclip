@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The 40 themes are picked at run time with resources.getIdentifier("YtTheme_<background>_<accent>"),
+     so the resource shrinker cannot see that they are used. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@style/YtTheme_*" />
