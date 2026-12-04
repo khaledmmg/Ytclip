@@ -1,0 +1,406 @@
+# name	English	Arabic   (an empty Arabic column = not translated; see tools/gen_strings.py)
+about	About	حول التطبيق
+accent_color	Accent color	لون التمييز
+account_amp_engine	Account & engine	الحساب والمحرك
+account_imported	Using the imported cookies file	استخدام ملف تعريف الارتباط المستورد
+account_not_linked	Not linked — tap the account icon in Browse	غير مرتبط — اضغط على أيقونة الحساب في التصفح
+account_signed_in	Signed in through the Browse tab	تم تسجيل الدخول عبر تبويب التصفح
+added_n_downloads	Added %1$s downloads	تمت إضافة %1$s تنزيلات
+added_to_downloads	Added to downloads	تمت الإضافة إلى التنزيلات
+advanced_add_yt_dlp	Advanced. Add yt-dlp flags separated by spaces, for example: --sleep-interval 2. Each flag takes one value. Output path, cookies and the download engine are managed by the app and cannot be changed here.	إعداد متقدم. أضف وسائط yt-dlp مفصولة بمسافات، مثل: --sleep-interval 2. كل وسيط يأخذ قيمة واحدة. مسار الإخراج وملفات تعريف الارتباط ومحرك التنزيل يديرها التطبيق ولا يمكن تغييرها هنا.
+android_vr	Android VR	Android VR
+animations	Animations	الحركات
+app_name	YtClip	YtClip
+app_version	Version %1$s  ·  tap to see what changed	الإصدار %1$s  ·  اضغط لمعرفة ما تغيّر
+ask_before_downloading	Ask before downloading	السؤال قبل التنزيل
+audio_m4a	Audio M4A	صوت M4A
+audio_mp3_128k	Audio MP3 128K	صوت MP3 128K
+auto	Auto	تلقائي
+auto_retry	Auto-retry	إعادة المحاولة تلقائيًا
+background_theme_label	Background  (Graphite · Pure black · Midnight · Light · Auto)	الخلفية  (جرافيت · أسود خالص · منتصف الليل · فاتح · تلقائي)
+backup	Backup	النسخ الاحتياطي
+behaviour	Behaviour	السلوك
+best_up_to_4k	Best (up to 4K)	الأفضل (حتى 4K)
+cancel	Cancel	إلغاء
+cancel_all	Cancel all	إلغاء الكل
+cancel_all_downloads	Cancel all downloads?	إلغاء جميع التنزيلات؟
+cc_badge	CC	CC
+cd_google_account	Google account	حساب Google
+cd_more	More	المزيد
+cd_paste	Paste	لصق
+cd_pause	Pause	إيقاف مؤقت
+cd_search	Search	بحث
+cd_thumbnail	Thumbnail	الصورة المصغّرة
+center_crops_the_thumbnail	Center-crops the thumbnail to a square	يقص الصورة المصغّرة من المنتصف لتصبح مربعة
+channel_title	Channel - Title	القناة - العنوان
+checks_once_a_day	Checks once a day, using the channel below	يتحقق مرة واحدة يوميًا، باستخدام القناة أدناه
+clear	Clear	مسح
+clear_history	Clear history	مسح السجل
+clear_picture_fast_playback	Clear picture, fast playback	صورة واضحة، تشغيل سريع
+clear_temporary_files	Clear temporary files	مسح الملفات المؤقتة
+clip_label_error	YtClip error	
+clip_of_about	Clip %1$s of %2$s  ·  about %3$s	مقطع %1$s من %2$s  ·  نحو %3$s
+close	Close	إغلاق
+connection_lost_retrying	Connection lost — retrying (%1$s/2)…	انقطع الاتصال — إعادة المحاولة (%1$s/2)…
+connections_per_download	Connections per download	الاتصالات لكل تنزيل
+cookies_imported	Cookies imported	تم استيراد ملفات تعريف الارتباط
+copied	Copied	تم النسخ
+copy	Copy	نسخ
+couldn_t_delete	Couldn't delete this file.	تعذّر حذف هذا الملف.
+couldn_t_import	Couldn't import the file: %1$s	تعذّر استيراد الملف: %1$s
+couldn_t_read_details	Couldn't read details (%1$s). You can still try Download.	تعذّرت قراءة التفاصيل (%1$s). لا يزال بإمكانك تجربة التنزيل.
+couldn_t_read_playlist	Couldn't read the playlist: %1$s	تعذّرت قراءة قائمة التشغيل: %1$s
+couldn_t_rename	Couldn't rename this file.	تعذّرت إعادة تسمية هذا الملف.
+couldn_t_restore	Couldn't restore: %1$s	تعذّرت الاستعادة: %1$s
+couldn_t_save	Couldn't save: %1$s	تعذّر الحفظ: %1$s
+crash_title	YtClip closed unexpectedly last time	أُغلق YtClip بشكل غير متوقع في المرة السابقة
+custom_http_headers	Custom HTTP headers	ترويسات HTTP مخصصة
+data_sync_id	Data Sync ID	معرّف Data Sync
+default	Default	الافتراضي
+default_quality	Default quality	الجودة الافتراضية
+delete	Delete	حذف
+delete_preset	Delete preset?	حذف الإعداد المسبق؟
+dismiss	Dismiss	تجاهل
+don_t_record_downloads	Don't record downloads	عدم تسجيل التنزيلات
+done	Done	تم
+download	Download	تنزيل
+download_all	Download all	تنزيل الكل
+download_anyway	Download anyway	التنزيل على أي حال
+download_engine_yt_dlp	Download engine (yt-dlp)	محرك التنزيل (yt-dlp)
+download_failed	Download failed	فشل التنزيل
+download_folder	Download folder	مجلد التنزيل
+download_history	Download history	سجل التنزيلات
+download_log	Download log	سجل التنزيل
+download_n_links	Download %1$s links?	تنزيل %1$s روابط؟
+download_now	Download now?	التنزيل الآن؟
+download_now_button	Download now	التنزيل الآن
+download_only_inside_a	Download only inside a time window	التنزيل داخل نافذة زمنية فقط
+download_selected	Download selected	تنزيل المحدد
+download_settings	Download settings	إعدادات التنزيل
+download_settings_only_never	Download settings only, never your Google account	إعدادات التنزيل فقط، ولا يشمل حسابك في Google أبدًا
+downloading_count	Downloading (%1$s)	جارٍ التنزيل (%1$s)
+downloads_can_use_your	Downloads can use your account (age-restricted videos and “confirm you’re not a bot” errors).	يمكن للتنزيلات استخدام حسابك (الفيديوهات المقيّدة بالعمر وأخطاء «تأكيد أنك لست روبوتًا»).
+downloads_wait_outside_the	Downloads wait outside the window and resume automatically	تنتظر التنزيلات خارج النافذة وتستأنف تلقائيًا
+embed_metadata_chapters_amp	Embed metadata, chapters & cover art	تضمين البيانات الوصفية والفصول وغلاف الألبوم
+embed_subs	Embed in the video (otherwise saved as .srt)	تضمين في الفيديو (وإلا تُحفظ كملف ‎.srt)
+empty_files	No downloaded files yet.	لا توجد ملفات منزّلة بعد.
+empty_queue	No active downloads.\nBrowse a site or paste a link to start.	لا توجد تنزيلات نشطة.\nتصفّح موقعًا أو الصق رابطًا للبدء.
+end	End	النهاية
+end_of_video	End of video	نهاية الفيديو
+engine_updated	Engine updated: %1$s	تم تحديث المحرك: %1$s
+engine_version	Version %1$s  ·  tap to update now	الإصدار %1$s  ·  اضغط للتحديث الآن
+err_attempt	Attempt %1$s: %2$s	المحاولة %1$s: %2$s
+err_cannot_trim	Cannot trim because the media duration is unknown or the end time is invalid	يتعذّر القص لأن مدة الملف غير معروفة أو وقت النهاية غير صالح
+err_create_file	Could not create the file	تعذّر إنشاء الملف
+err_no_details	No video details were returned	لم تُرجَع أي تفاصيل للفيديو
+err_no_media_for_clip	No media file was produced for the clip	لم يُنتَج ملف وسائط للمقطع
+err_no_output	No output file was produced	لم يُنتَج أي ملف
+err_no_samples	No samples were found inside the selected trim range	لم يُعثر على أي عيّنات داخل نطاق القص المحدد
+err_no_subtitles	No subtitles found for that language	لم يُعثر على ترجمات بهذه اللغة
+err_no_tracks	No compatible audio or video tracks were found	لم يُعثر على مسارات صوت أو فيديو متوافقة
+err_not_a_playlist	This link is not a playlist	هذا الرابط ليس قائمة تشغيل
+err_not_settings_file	This is not a settings file	هذا ليس ملف إعدادات
+err_not_ytclip_settings	This is not a YtClip settings file	هذا ليس ملف إعدادات YtClip
+err_open_file	Could not open the file for writing	تعذّر فتح الملف للكتابة
+err_open_file_read	Could not open the file	تعذّر فتح الملف
+err_playlist	Couldn't read the playlist	تعذّرت قراءة قائمة التشغيل
+err_sample_too_large	A media sample is too large to trim	إحدى عيّنات الوسائط أكبر من أن تُقص
+err_settings_from_newer	This settings file is from a newer version of YtClip	ملف الإعدادات هذا من إصدار أحدث من YtClip
+err_unknown	Unknown error	خطأ غير معروف
+error_text	%1$s\n%2$s\n\n%3$s	%1$s\n%2$s\n\n%3$s
+eta_left	%1$s left	باقٍ %1$s
+extra_args_blocked	Not allowed here: %1$s	غير مسموح به هنا: %1$s
+extra_args_needs_flag	"%1$s" needs a flag in front of it, for example --sleep-interval 2	"%1$s" يحتاج إلى علامة أمامه، على سبيل المثال --sleep-interval 2
+extra_args_none	None  ·  for advanced users	لا شيء  ·  للمستخدمين المتقدمين
+extra_args_too_many	"%1$s" is one value too many for %2$s. Only one value per flag is supported	"%1$s" قيمة زائدة عن %2$s. القيمة الواحدة فقط مدعومة لكل علامة
+extra_youtube_extractor_args	Extra YouTube extractor args	وسائط إضافية لمُستخرِج YouTube
+extra_yt_dlp_options	Extra yt-dlp options	خيارات yt-dlp الإضافية
+extras	Extras	إضافات
+fast_144p	Fast (144p)	سريع (144p)
+fast_reading_recommended	Fast reading (recommended)	قراءة سريعة (موصى بها)
+file_name	File name	اسم الملف
+files_amp_playlists	Files & playlists	الملفات وقوائم التشغيل
+files_stats	%1$s files  ·  %2$s	%1$s ملف  ·  %2$s
+fillers	Fillers	الحشو
+finished_downloads_are_not	Finished downloads are not added to the history	لا تُضاف التنزيلات المكتملة إلى السجل
+folder_location	Movies/%1$s  ·  Music/%2$s	Movies/%1$s  ·  Music/%2$s
+folder_name	Folder name	اسم المجلد
+force_ipv4	Force IPv4	فرض IPv4
+freed_space	Freed %1$s MB	تم تحرير %1$s ميغابايت
+frees_space_running_downloads	Frees space. Running downloads are not affected	يحرّر مساحة. لا تتأثر التنزيلات الجارية
+full_hd_details	Full HD details	تفاصيل Full HD
+full_video_about	Full video  ·  about %1$s	الفيديو كاملًا  ·  نحو %1$s
+good_for_phones	Good for phones	مناسب للهواتف
+google_account_linked	Google account linked	حساب Google مرتبط
+header_count	%1$s header(s)	%1$s ترويسة
+high_1080p	High (1080p)	عالٍ (1080p)
+high_720p	High (720p)	عالٍ (720p)
+hint_dsid	Paste the ID	الصق المعرّف
+hint_headers	Accept-Language: en-US	Accept-Language: en-US
+hint_proxy	socks5://host:port  or  http://host:port	socks5://host:port  أو  http://host:port
+hint_search_box	Search or paste a link	ابحث أو الصق رابطًا
+hint_search_downloads	Search downloads	ابحث في التنزيلات
+hint_user_agent	Mozilla/5.0 …	Mozilla/5.0 …
+hint_yea	player_skip=webpage	player_skip=webpage
+history	History	السجل
+history_items	%1$s items  ·  tap to view	%1$s عنصر  ·  اضغط للعرض
+home	Home	الرئيسية
+import_cookies_txt	Import cookies.txt	استيراد cookies.txt
+intro	Intro	المقدمة
+jpg	JPG	JPG
+keep_waiting	Keep waiting	مواصلة الانتظار
+keeps_a_short_log	Keeps a short log of finished and failed downloads	يحتفظ بسجل قصير للتنزيلات المكتملة والفاشلة
+language_code_e_g	Language code, e.g. de, tr, ru, hi	رمز اللغة، مثل de وtr وru وhi
+largest	Largest	الأكبر حجمًا
+last_200_lines	Last 200 lines	آخر 200 سطر
+length_x	Length %1$s	المدة %1$s
+link_copied_download_it	Link copied — download it?	تم نسخ رابط — هل تريد تنزيله؟
+link_your_google_account	Link your Google account	اربط حسابك في Google
+live_or_unknown_length	Live or unknown length	بث مباشر أو مدة غير معروفة
+loading	Loading…	جارٍ التحميل…
+loading_all_qualities	Loading all qualities…	جارٍ تحميل جميع الجودات…
+loading_all_qualities_s	Loading all qualities… %1$ss	جارٍ تحميل جميع الجودات… %1$sث
+loading_video_length	Loading video length…	جارٍ تحميل مدة الفيديو…
+loads_a_settings_file	Loads a settings file saved by YtClip	يحمّل ملف إعدادات محفوظًا من YtClip
+log_downloads	Log downloads	تسجيل التنزيلات
+log_empty	The log is empty.	السجل فارغ.
+logs_amp_storage	Logs & storage	السجلات والتخزين
+low_240p	Low (240p)	منخفض (240p)
+low_storage	Low storage	مساحة التخزين منخفضة
+master	Master	رئيسية (Master)
+meta_size	%1$s   ·   %2$s	%1$s   ·   %2$s
+mobile_web	Mobile web	Mobile web
+mode_slider	Slider	شريط التمرير
+mode_type	Type time	كتابة الوقت
+name	Name	الاسم
+network	Network	الشبكة
+newest	Newest	الأحدث
+nightly	Nightly	ليلية
+no	No	لا
+no_downloads_yet	No downloads yet	لا توجد تنزيلات بعد
+no_partial_files	No partial files	بدون ملفات جزئية
+nocert_confirm_message	YtClip will not verify HTTPS certificates, so anyone on the same network can read and change your downloads and the code yt-dlp loads.\n\nThe YouTube solver (downloaded code) is switched off while this is on, and downloads may become slow.	لن يتحقق YtClip من شهادات HTTPS، لذا يمكن لأي شخص على الشبكة نفسها قراءة تنزيلاتك وتغييرها، وكذلك الشيفرة التي يحمّلها yt-dlp.\n\nيكون حلّال YouTube (شيفرة تُحمَّل من الخارج) متوقفًا أثناء تشغيل هذا الخيار، وقد تصبح التنزيلات بطيئة.
+nocert_confirm_title	Turn off certificate checks?	إيقاف التحقق من الشهادات؟
+nocert_off	Unsafe. Only for networks that intercept HTTPS traffic	غير آمن. فقط للشبكات التي تعترض حركة HTTPS
+nocert_on	ON — your traffic can be read and changed by anyone on the network	مُفعّل — يمكن لأي شخص على الشبكة قراءة حركتك وتغييرها
+non_music_and_off	Non-music and off-topic	محتوى غير موسيقي وخارج الموضوع
+none	None	لا شيء
+normal_360p	Normal (360p)	عادي (360p)
+normal_480p	Normal (480p)	عادي (480p)
+normal_quality_small_file	Normal quality, small file	جودة عادية، ملف صغير
+not_a_cookies_file	That file is not a cookies.txt file (Netscape format).	هذا الملف ليس ملف cookies.txt (بصيغة Netscape).
+not_set	Not set	غير محدد
+note_dsid	Only needed for some accounts. Leave empty otherwise.	مطلوب لبعض الحسابات فقط. اتركه فارغًا في غير ذلك.
+note_headers	One header per line, as Name: value.	ترويسة واحدة في كل سطر، بالصيغة Name: value.
+note_no_subtitles	saved without subtitles	حُفظ بدون ترجمة
+note_source_audio	saved in the source audio format	حُفظ بصيغة الصوت الأصلية
+note_user_agent	Leave empty to use the default.	اتركه فارغًا لاستخدام الافتراضي.
+note_yea	Advanced. Written as key=value pairs, separated by semicolons.	إعداد متقدم. يُكتب كأزواج key=value مفصولة بفواصل منقوطة.
+notif_channel_downloads	Downloads	التنزيلات
+notif_downloading_n	Downloading %1$s files	جارٍ تنزيل %1$s ملفات
+notif_paused_by_android	Downloads paused by Android's background limit — open YtClip to continue	تم إيقاف التنزيلات مؤقتًا بسبب حد العمل في الخلفية في Android — افتح YtClip للمتابعة
+notif_saved	Saved: %1$s	تم الحفظ: %1$s
+notif_starting	Starting…	جارٍ البدء…
+notif_waiting_open_app	Downloads are waiting — open YtClip to continue	التنزيلات في الانتظار — افتح YtClip للمتابعة
+notify_when_a_download	Notify when a download finishes	إشعار عند اكتمال التنزيل
+nudge_minus	−%1$ss	−%1$sث
+nudge_plus	+%1$ss	+%1$sث
+off	Off	متوقف
+off_one_tap_starts	Off = one tap starts the download with your default quality	إيقاف = ضغطة واحدة تبدأ التنزيل بالجودة الافتراضية
+offer_to_download_copied	Offer to download copied links	اقتراح تنزيل الروابط المنسوخة
+ok	OK	موافق
+oldest	Oldest	الأقدم
+only_the_quick_qualities	Only the quick qualities are available for this video.	تتوفر لهذا الفيديو الجودات السريعة فقط.
+open	Open	فتح
+optional_features	Optional features	ميزات اختيارية
+other	Other…	أخرى…
+other_with_code	Other: %1$s	أخرى: %1$s
+outro	Outro	الخاتمة
+parallel_fragments	Parallel fragments	الأجزاء المتوازية
+part_audio	Audio	صوت
+part_clip	Clip	مقطع
+part_pct	%1$s %2$s%	%1$s %2$s%
+part_video	Video	فيديو
+pause_all	Pause all	إيقاف الكل مؤقتًا
+pause_on_metered_networks	Pause on metered networks	الإيقاف المؤقت على الشبكات محدودة البيانات
+phase_compatibility	Trying a compatibility download…	جارٍ تجربة تنزيل متوافق…
+phase_converting_audio	Converting audio…	جارٍ تحويل الصوت…
+phase_cover_art	Cover art…	الغلاف…
+phase_cutting	Cutting the selected clip on device…	جارٍ قص المقطع المحدد على الجهاز…
+phase_merging	Merging…	جارٍ الدمج…
+phase_retrying	Retrying safely…	جارٍ إعادة المحاولة بأمان…
+phase_slow_connection	Slow connection — switching method…	الاتصال بطيء — جارٍ تبديل الطريقة…
+phase_starting	Starting download…	جارٍ بدء التنزيل…
+phase_subtitles	Subtitles…	الترجمة…
+phase_tags	Tags & chapters…	الوسوم والفصول…
+player_client	Player client	عميل المشغّل
+playlist	Playlist	قائمة تشغيل
+playlist_choose	Part of a playlist — choose videos	جزء من قائمة تشغيل — اختر الفيديوهات
+playlist_title	%1$s (%2$s)	%1$s (%2$s)
+png	PNG	PNG
+precise_cut	Precise cut (slower)	قص دقيق (أبطأ)
+precise_trimming_by_default	Precise trimming by default	قص دقيق افتراضيًا
+preset_applied	Preset applied: %1$s	تم تطبيق الإعداد المسبق: %1$s
+preset_deleted	Preset deleted: %1$s	تم حذف الإعداد المسبق: %1$s
+preset_name	Preset name	اسم الإعداد المسبق
+preset_saved	Preset saved: %1$s	تم حفظ الإعداد المسبق: %1$s
+presets	Presets	إعدادات مسبقة
+previews	Previews	اللقطات التشويقية
+progress_details	%1$s  ·  %2$s	%1$s  ·  %2$s
+proxy	Proxy	وكيل (Proxy)
+proxy_off	Off  ·  direct connection	متوقف  ·  اتصال مباشر
+q_1080p	1080p	1080p
+q_2k	2K	2K
+q_2k_1440p	2K (1440p)	2K (1440p)
+q_360p	360p	360p
+q_480p	480p	480p
+q_4_faster	4 (faster)	4 (أسرع)
+q_4k	4K	4K
+q_720p	720p	720p
+q_8_fastest	8 (fastest)	8 (الأسرع)
+q_audio_m4a	Original audio (M4A)	الصوت الأصلي (M4A)
+q_audio_m4a_desc	Best quality, no re-encoding	أفضل جودة، بدون إعادة ترميز
+q_mp3_128	MP3 128K	MP3 128K
+q_mp3_128_desc	Plays on speakers, cars and watches	يعمل على مكبرات الصوت والسيارات والساعات
+q_mp3_320	MP3 320K	MP3 320K
+q_mp3_320_desc	Highest MP3 quality	أعلى جودة MP3
+quality	Quality	الجودة
+quality_amp_format	Quality & format	الجودة والصيغة
+quicker_youtube_client_turn	Quicker YouTube client; turn off if a video fails to load	عميل YouTube أسرع؛ أوقفه إذا تعذّر تحميل فيديو
+read_playlists_in_full	Read playlists in full	قراءة قوائم التشغيل بالكامل
+reading_formats	Reading formats… %1$ss	جارٍ قراءة الصيغ… %1$sث
+reading_the_playlist	Reading the playlist…	جارٍ قراءة قائمة التشغيل…
+reading_video_details	Reading video details…	جارٍ قراءة تفاصيل الفيديو…
+ready_paste_a_link	Ready. Paste a link, or browse a site and tap Download.	جاهز. الصق رابطًا، أو تصفّح موقعًا ثم اضغط على تنزيل.
+remember_site	Remember options per site	تذكّر الخيارات لكل موقع
+remember_site_sub	Pre-selects the last quality, subtitles and extras you used on that site	يختار مسبقًا آخر جودة وترجمة وإضافات استخدمتها في ذلك الموقع
+removes_accents_emoji_and	Removes accents, emoji and special characters from file names	يزيل الحركات والرموز التعبيرية والأحرف الخاصة من أسماء الملفات
+rename	Rename	إعادة تسمية
+restore_settings_from_a	Restore settings from a file	استعادة الإعدادات من ملف
+restored_settings	Restored %1$s settings	تمت استعادة %1$s إعدادات
+resume_all	Resume all	استئناف الكل
+routes_downloads_through_a	Routes downloads through a proxy server. Leave empty to connect directly.	يمرّر التنزيلات عبر خادم وكيل. اتركه فارغًا للاتصال المباشر.
+safe_file_names	Safe file names	أسماء ملفات آمنة
+save	Save	حفظ
+save_automatic_subtitles	Save automatic subtitles	حفظ الترجمات التلقائية
+save_preset	Save preset	حفظ إعداد مسبق
+save_settings_to_a	Save settings to a file	حفظ الإعدادات في ملف
+saved_settings	Saved %1$s settings	تم حفظ %1$s إعدادات
+saves_each_chapter_as	Saves each chapter as its own file	يحفظ كل فصل كملف مستقل
+sb_n_categories	%1$s categories removed	تمت إزالة %1$s فئات
+sb_off	Off	متوقف
+sc_downloads	Downloads	التنزيلات
+sc_downloads_long	Open my downloads	فتح تنزيلاتي
+sc_paste	Paste & download	لصق وتنزيل
+sc_paste_long	Download the link I copied	تنزيل الرابط الذي نسخته
+schedule	Schedule	الجدول الزمني
+section_audio	Audio	الصوت
+section_video	Video	الفيديو
+self_promos	Self promos	الترويج الذاتي
+share	Share	مشاركة
+share_report	Share report	مشاركة التقرير
+sharp_on_big_screens	Sharp on big screens	واضح على الشاشات الكبيرة
+shows_a_notification_with	Shows a notification with the saved file name	يعرض إشعارًا باسم الملف المحفوظ
+shows_a_prompt_when	Shows a prompt when a video link is copied	يعرض اقتراحًا عند نسخ رابط فيديو
+sign_in	Sign in	تسجيل الدخول
+sign_in_to_youtube	Sign in to YouTube so downloads can use your account. If Google refuses the sign-in inside the app, import a cookies.txt file instead.	سجّل الدخول إلى YouTube حتى تتمكن التنزيلات من استخدام حسابك. إذا رفضت Google تسجيل الدخول داخل التطبيق، فاستورد ملف cookies.txt بدلًا من ذلك.
+sign_out	Sign out	تسجيل الخروج
+signed_out	Signed out.	تم تسجيل الخروج.
+simultaneous_downloads	Simultaneous downloads	التنزيلات المتزامنة
+skip_certificate_checks	Skip certificate checks	تخطّي التحقق من الشهادات
+skip_sponsors	Skip sponsor segments (SponsorBlock)	تخطّي المقاطع الإعلانية (SponsorBlock)
+slower_but_cuts_exactly	Slower, but cuts exactly at your times	أبطأ، لكنه يقص عند الأوقات التي تحددها بدقة
+slower_to_open_big	Slower to open big playlists, but gets complete per-video details	أبطأ في فتح القوائم الكبيرة، لكنه يجلب تفاصيل كاملة لكل فيديو
+small_size_low_quality	Small size, low quality	حجم صغير، جودة منخفضة
+sort	Sort	فرز
+sort_by	Sort by	ترتيب حسب
+speed	Speed	السرعة
+speed_limit	Speed limit	حد السرعة
+speed_sub	%1$s active  ·  peak %2$s  ·  avg %3$s	%1$s نشط  ·  الذروة %2$s  ·  المتوسط %3$s
+split_by_chapters	Split by chapters	تقسيم حسب الفصول
+sponsorblock_categories	SponsorBlock categories	فئات SponsorBlock
+sponsorblock_remove_these_parts	SponsorBlock: remove these parts	SponsorBlock: أزل هذه الأجزاء
+sponsors	Sponsors	الإعلانات الممولة
+square_cover_art_for	Square cover art for audio	غلاف مربع للصوت
+srt	SRT	SRT
+stable	Stable	مستقرة
+start	Start	البداية
+start_now_message	%1$s\n\nThis download is waiting (%2$s). Start it now, ignoring the schedule, Wi-Fi-only and metered-network pauses?	%1$s\n\nهذا التنزيل في الانتظار (%2$s). هل تريد بدءه الآن، مع تجاهل الجدول الزمني وشرط Wi-Fi والشبكات محدودة البيانات؟
+starting_engine	Starting engine…	جارٍ تشغيل المحرك…
+startup_failed	Startup failed: %1$s	فشل بدء التشغيل: %1$s
+status_failed	Failed: %1$s. Tap to retry.	فشل: %1$s. اضغط لإعادة المحاولة.
+status_paused	Paused	متوقف مؤقتًا
+status_pct	· %1$s%	· %1$s%
+status_processing	Processing…	جارٍ المعالجة…
+status_starting	Starting…	جارٍ البدء…
+status_waiting	Waiting…	في الانتظار…
+sub_arabic	Arabic	العربية
+sub_english	English	الإنجليزية
+sub_french	French	الفرنسية
+sub_original	Original	الأصلية
+sub_spanish	Spanish	الإسبانية
+subs_only	Subtitles only (skip the video)	الترجمة فقط (تخطّي الفيديو)
+subscription_reminders	Subscription reminders	تذكيرات الاشتراك
+subtitle_format	Subtitle format	صيغة الترجمة
+subtitle_language	Subtitle language	لغة الترجمة
+subtitles_translation	Subtitles / translation	الترجمة النصية / الترجمة
+tab_downloaded	Downloaded	تم التنزيل
+tab_downloading	Downloading	قيد التنزيل
+the_end_time_is	The end time is after the end of the video.	وقت النهاية بعد نهاية الفيديو.
+the_end_time_must	The end time must be after the start time.	يجب أن يكون وقت النهاية بعد وقت البداية.
+the_engine_is_still	The engine is still starting. Try again in a moment.	المحرك لا يزال قيد التشغيل. حاول مرة أخرى بعد قليل.
+the_playlist_is_empty	The playlist is empty.	قائمة التشغيل فارغة.
+the_start_time_is	The start time is after the end of the video.	وقت البداية بعد نهاية الفيديو.
+theme	Theme	المظهر
+there_is_no_link	There is no link in the clipboard.	لا يوجد رابط في الحافظة.
+they_will_use_your	They will use your default quality from Settings.	ستستخدم الجودة الافتراضية من الإعدادات.
+this_download_needs_about	This download needs about %1$s but only %2$s is free.	يحتاج هذا التنزيل إلى نحو %1$s، لكن المساحة المتاحة %2$s فقط.
+thumbnail_format	Thumbnail format	صيغة الصورة المصغّرة
+title	Title	العنوان
+title_quality	Title (quality)	العنوان (الجودة)
+title_video_id	Title [video ID]	العنوان [معرّف الفيديو]
+titles_chapters_and_album	Titles, chapters and album art inside the file	العناوين والفصول وغلاف الألبوم داخل الملف
+tries_again_twice_when	Tries again twice when the connection drops	يحاول مرتين إضافيتين عند انقطاع الاتصال
+trim_first_30	First 30s	أول 30 ث
+trim_first_60	First 60s	أول 60 ث
+trim_last_30	Last 30s	آخر 30 ث
+trim_part	Trim a part of the video	قص جزء من الفيديو
+trim_reset	Reset	إعادة ضبط
+trim_summary	%1$s  →  %2$s  ·  clip %3$s	%1$s  ←  %2$s  ·  المقطع %3$s
+trim_type_hint	%1$s\nEnter hours, minutes and seconds (leave End empty for the end)	%1$s\nأدخل الساعات والدقائق والثواني (اترك حقل النهاية فارغًا حتى النهاية)
+turbo_downloads_aria2c	Turbo downloads (aria2c)	تنزيلات فائقة السرعة (aria2c)
+turn_on_anyway	Turn on anyway	التشغيل على أي حال
+tv	TV	TV
+ultra_hd_2160p	4K (2160p)	4K (2160p)
+ultra_hd_very_large	Ultra HD — very large file	Ultra HD — ملف كبير جدًا
+unlimited	Unlimited	غير محدود
+up_to_16_connections	Up to 16 connections per file — much faster; falls back by itself	حتى 16 اتصالًا لكل ملف — أسرع بكثير؛ يعود للوضع العادي تلقائيًا
+update_failed	Update failed — check the connection.	فشل التحديث — تحقق من الاتصال.
+update_yt_dlp_automatically	Update yt-dlp automatically	تحديث yt-dlp تلقائيًا
+updating_engine	Updating engine…	جارٍ تحديث المحرك…
+updating_the_engine	Updating the engine…	جارٍ تحديث المحرك…
+upload_date_title	Upload date - Title	تاريخ الرفع - العنوان
+use_auto_generated_captions	Use auto-generated captions when no manual ones exist	استخدام التسميات التوضيحية التلقائية عند عدم وجود ترجمات يدوية
+use_ipv4_only_fixes	Use IPv4 only; fixes some connection failures	استخدام IPv4 فقط؛ يعالج بعض أعطال الاتصال
+use_my_google_account	Use my Google account	استخدام حسابي في Google
+user_agent	User agent	وكيل المستخدم (User agent)
+very_low_quality	Very low quality	جودة منخفضة جدًا
+view	View	عرض
+view_download_log	View download log	عرض سجل التنزيل
+vtt	VTT	VTT
+wait_for_wi_fi	Wait for Wi-Fi instead of using mobile data	الانتظار حتى يتوفر Wi-Fi بدلًا من استخدام بيانات الهاتف
+waiting_for_wifi	Waiting for Wi-Fi — tap Resume to continue	في انتظار Wi-Fi — اضغط على استئناف للمتابعة
+waiting_metered	Waiting: the network is metered	في الانتظار: الشبكة محدودة البيانات
+waiting_schedule	Waiting for the schedule window	في انتظار نافذة الجدول الزمني
+waits_while_the_connection	Waits while the connection is metered (for example mobile data)	ينتظر ما دام الاتصال محدود البيانات (مثل بيانات الهاتف)
+web	Web	Web
+web_safari	Web Safari	Web Safari
+what_s_new	What's new	ما الجديد
+wi_fi_only	Wi-Fi only	Wi-Fi فقط
+window_end	Window end	نهاية النافذة
+window_start	Window start	بداية النافذة
+writes_the_final_file	Writes the final file directly instead of a .part file first	يكتب الملف النهائي مباشرة بدلًا من ملف ‎.part أولًا
+yes_cancel_all	Yes, cancel all	نعم، إلغاء الكل
+youtube_engine	YouTube engine	محرك YouTube
+yt_dlp_update_channel	yt-dlp update channel	قناة تحديث yt-dlp
+zero_speed	0 KB/s	0 KB/s

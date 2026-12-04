@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.YtClip" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#2F80FF</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#16366E</item>
+        <item name="colorOnPrimaryContainer">#82B3FF</item>
+        <item name="colorSecondaryContainer">#16366E</item>
+        <item name="colorOnSecondaryContainer">#82B3FF</item>
+        <item name="android:colorBackground">#080C1C</item>
+        <item name="colorSurface">#080C1C</item>
+        <item name="colorSurfaceContainer">#0F1730</item>
+        <item name="colorSurfaceContainerHighest">#18224A</item>
+        <item name="colorSurfaceVariant">#212C5A</item>
+        <item name="colorOnSurface">#EEF2FF</item>
+        <item name="colorOnSurfaceVariant">#A5B4E0</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.YtClip.Medium</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <style name="ShapeAppearance.YtClip.Medium" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerSize">20dp</item>
+    </style>
+    <style name="Round12" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+</resources>

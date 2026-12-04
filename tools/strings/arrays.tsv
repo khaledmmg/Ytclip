@@ -1,0 +1,12 @@
+# array	English	Arabic   (one line per item, in order; see tools/gen_strings.py)
+changelog_10_0	10.0	10.0
+changelog_10_0	• The download queue is saved on the device: if Android closes the app, your downloads come back when you open it again.	• تُحفظ قائمة التنزيلات على الجهاز: إذا أغلق Android التطبيق، تعود تنزيلاتك عند فتحه مرة أخرى.
+changelog_10_0	• Android 15's 6-hour background limit is handled: downloads pause and continue when you reopen YtClip.	• تمت معالجة حد العمل في الخلفية (6 ساعات) في Android 15: تتوقف التنزيلات مؤقتًا وتستمر عند إعادة فتح YtClip.
+changelog_10_0	• Tap a waiting download (schedule, Wi-Fi only, metered network) to start it right away.	• اضغط على تنزيل في الانتظار (الجدول الزمني، Wi-Fi فقط، شبكة محدودة البيانات) لبدءه فورًا.
+changelog_10_0	• Files stay hidden from the gallery until they are completely saved.	• تبقى الملفات مخفية عن المعرض حتى يكتمل حفظها.
+changelog_10_0	• Leftover temporary files are cleaned up automatically.	• تُنظَّف الملفات المؤقتة المتبقية تلقائيًا.
+changelog_10_0	• Your Google cookies are never included in system backups.	• لا تُضمَّن ملفات تعريف الارتباط الخاصة بحسابك في Google في النسخ الاحتياطي للنظام أبدًا.
+changelog_10_0	• Schedule window, proxy, custom headers, split by chapters, download log and history, settings backup.	• نافذة زمنية للجدولة، وكيل، ترويسات مخصصة، تقسيم حسب الفصول، سجل التنزيلات والسجل، نسخ احتياطي للإعدادات.
+changelog_10_0	• Presets: save your favourite quality, subtitles and extras, and apply them with one tap.	• إعدادات مسبقة: احفظ خياراتك المفضلة للجودة والترجمة والإضافات، وطبّقها بضغطة واحدة.
+changelog_10_0	• YtClip remembers the last options you used on each site and pre-selects them next time.	• يتذكر YtClip آخر خيارات استخدمتها في كل موقع ويختارها مسبقًا في المرة التالية.
+changelog_10_0	• Arabic interface: it follows your phone's language and is laid out right-to-left.	• واجهة عربية: تتبع لغة الهاتف وتُعرض من اليمين إلى اليسار.
