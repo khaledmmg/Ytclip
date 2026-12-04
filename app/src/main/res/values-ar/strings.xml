@@ -57,7 +57,7 @@
     <string name="crash_title">أُغلق YtClip بشكل غير متوقع في المرة السابقة</string>
     <string name="custom_http_headers">ترويسات HTTP مخصصة</string>
     <string name="data_sync_id">معرّف Data Sync</string>
-    <string name="default">الافتراضي</string>
+    <string name="default_label">الافتراضي</string>
     <string name="default_quality">الجودة الافتراضية</string>
     <string name="delete">حذف</string>
     <string name="delete_preset">حذف الإعداد المسبق؟</string>

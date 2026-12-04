@@ -99,7 +99,7 @@ internal fun MainActivity.setupSettings() {
         if (prefs.getBoolean("nocert", false)) getString(R.string.nocert_on) else getString(R.string.nocert_off)
     }
     switchRow(getString(R.string.pause_on_metered_networks), "metered", false) { getString(R.string.waits_while_the_connection) }
-    addRow(getString(R.string.user_agent), { prefs.getString("ua", "").orEmpty().ifBlank { getString(R.string.default) } }, {
+    addRow(getString(R.string.user_agent), { prefs.getString("ua", "").orEmpty().ifBlank { getString(R.string.default_label) } }, {
         textDialog(getString(R.string.user_agent), "ua", getString(R.string.hint_user_agent), false, getString(R.string.note_user_agent))
     })
     addRow(getString(R.string.custom_http_headers), {

@@ -56,7 +56,7 @@ couldn_t_save	Couldn't save: %1$s	تعذّر الحفظ: %1$s
 crash_title	YtClip closed unexpectedly last time	أُغلق YtClip بشكل غير متوقع في المرة السابقة
 custom_http_headers	Custom HTTP headers	ترويسات HTTP مخصصة
 data_sync_id	Data Sync ID	معرّف Data Sync
-default	Default	الافتراضي
+default_label	Default	الافتراضي
 default_quality	Default quality	الجودة الافتراضية
 delete	Delete	حذف
 delete_preset	Delete preset?	حذف الإعداد المسبق؟
