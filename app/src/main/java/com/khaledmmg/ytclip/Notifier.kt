@@ -20,7 +20,7 @@ internal fun DL.notifyProgress(t: DL.Task) {
     lastNotif = now
     val n = snapshot().count { it.st == DL.St.RUNNING }
     val extra = listOfNotNull(t.speed.takeIf { it.isNotEmpty() }, if (t.eta >= 0) app.getString(R.string.eta_left, fmt(t.eta.toInt())) else null).joinToString(" · ")
-    val text = (if (n > 1) app.getString(R.string.notif_downloading_n, n) else t.title) + (if (extra.isEmpty()) "" else " · $extra")
+    val text = (if (n > 1) app.getString(R.string.notif_downloading_n, n.toString()) else t.title) + (if (extra.isEmpty()) "" else " · $extra")
     runCatching {
         app.getSystemService(NotificationManager::class.java)?.notify(
             KeepAliveService.ID,

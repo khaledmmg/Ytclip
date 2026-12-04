@@ -48,7 +48,7 @@ internal fun MainActivity.setupSettings() {
     switchRow(getString(R.string.square_cover_art_for), "cropsq", false) { getString(R.string.center_crops_the_thumbnail) }
     addRow(getString(R.string.sponsorblock_categories), {
         prefs.getString("sbcats", DL.SB_DEFAULT).orEmpty().split(",").count { it.isNotBlank() }
-            .let { if (it == 0) getString(R.string.sb_off) else getString(R.string.sb_n_categories, it) }
+            .let { if (it == 0) getString(R.string.sb_off) else getString(R.string.sb_n_categories, it.toString()) }
     }, { sbDialog() })
     addRow(getString(R.string.download_folder), { getString(R.string.folder_location, DL.folderName(), DL.folderName()) }, {
         val et = EditText(this).apply { setText(DL.folderName()); setPadding(dp(24), dp(16), dp(24), dp(16)) }
@@ -104,7 +104,7 @@ internal fun MainActivity.setupSettings() {
     })
     addRow(getString(R.string.custom_http_headers), {
         val n = prefs.getString("hdr", "").orEmpty().lines().count { it.contains(':') }
-        if (n == 0) getString(R.string.none) else getString(R.string.header_count, n)
+        if (n == 0) getString(R.string.none) else getString(R.string.header_count, n.toString())
     }, {
         textDialog(getString(R.string.custom_http_headers), "hdr", getString(R.string.hint_headers), true, getString(R.string.note_headers))
     })
@@ -134,13 +134,13 @@ internal fun MainActivity.setupSettings() {
     addRow(getString(R.string.view_download_log), { getString(R.string.last_200_lines) }, { logDialog() })
     addRow(getString(R.string.clear_temporary_files), { getString(R.string.frees_space_running_downloads) }, {
         val freed = DL.clearTemp()
-        say(getString(R.string.freed_space, freed / 1048576))
+        say(getString(R.string.freed_space, (freed / 1048576).toString()))
         refreshSettings()
     })
 
     addGroup(getString(R.string.history))
     switchRow(getString(R.string.don_t_record_downloads), "nohist", false) { getString(R.string.finished_downloads_are_not) }
-    addRow(getString(R.string.download_history), { getString(R.string.history_items, History.all(this).size) }, { historyDialog() })
+    addRow(getString(R.string.download_history), { getString(R.string.history_items, History.all(this).size.toString()) }, { historyDialog() })
     addGroup(getString(R.string.backup))
     addRow(getString(R.string.save_settings_to_a), { getString(R.string.download_settings_only_never) }, {
         saveSettings.launch("ytclip-settings.json")

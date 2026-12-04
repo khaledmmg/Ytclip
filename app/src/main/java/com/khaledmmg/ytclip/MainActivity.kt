@@ -112,12 +112,12 @@ class MainActivity : AppCompatActivity() {
     }
     internal val saveSettings = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) runCatching { SettingsBackup.write(this, uri) }
-            .onSuccess { say(getString(R.string.saved_settings, it)) }
+            .onSuccess { say(getString(R.string.saved_settings, it.toString())) }
             .onFailure { say(getString(R.string.couldn_t_save, msgOf(it, getString(R.string.err_unknown)))) }
     }
     internal val loadSettings = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) runCatching { SettingsBackup.read(this, uri) }
-            .onSuccess { say(getString(R.string.restored_settings, it)); recreate() }
+            .onSuccess { say(getString(R.string.restored_settings, it.toString())); recreate() }
             .onFailure { say(getString(R.string.couldn_t_restore, msgOf(it, getString(R.string.err_unknown)))) }
     }
     internal val prefetch = Runnable {

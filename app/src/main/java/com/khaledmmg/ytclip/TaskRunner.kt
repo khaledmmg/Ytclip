@@ -356,7 +356,7 @@ internal fun DL.runTask(t: DL.Task): DL.Saved {
             break
         } catch (e: Exception) {
             if (t.gone || t.st != DL.St.RUNNING || t.pid in killed) throw e
-            errors += app.getString(R.string.err_attempt, attempt + 1, (e.message ?: e.toString()).takeLast(2200))
+            errors += app.getString(R.string.err_attempt, (attempt + 1).toString(), (e.message ?: e.toString()).takeLast(2200))
         } finally {
             monitor.interrupt()
             runCatching { monitor.join(1200) }
