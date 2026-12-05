@@ -86,7 +86,9 @@ jobs:
           fi
 
       - name: Unit tests
-        run: ./gradlew testDebugUnitTest --refresh-dependencies --stacktrace
+        run: |
+          ./gradlew testDebugUnitTest --refresh-dependencies --stacktrace
+          python3 tools/check_test_results.py app/build/test-results/testDebugUnitTest
 
       - name: Android lint
         run: |
