@@ -15,6 +15,7 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.MediaStore
 import android.util.Size
@@ -34,20 +35,29 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.DateFormat
+import java.util.Date
 
 /**
  * The Downloads tab: the queue list and the library list (RecyclerView with DiffUtil), the actions
- * on a download or a saved file, and the speed meter.
+ * on a download or a saved file (play, share, rename, details, multi-select), and the speed meter.
  */
 
-internal data class Item(val uri: Uri, val name: String, val size: Long, val mime: String, val added: Long, val ms: Long)
+internal data class Item(
+    val uri: Uri, val name: String, val size: Long, val mime: String, val added: Long, val ms: Long,
+    val path: String = ""
+)
 
 internal data class TaskRow(
     val task: DL.Task, val id: Int, val title: String, val hasThumb: Boolean, val dur: String, val durShown: Boolean,
     val status: String, val pct: Int, val indeterminate: Boolean, val active: Boolean, val failed: Boolean, val waiting: Boolean
 )
 
-internal data class FileRow(val item: Item, val cc: Boolean)
+/** [selected] and [selecting] are part of the row so the list redraws when the selection changes. */
+internal data class FileRow(val item: Item, val cc: Boolean, val selected: Boolean, val selecting: Boolean)
+
+/** What the media file itself says about it (read with MediaMetadataRetriever). */
+private data class FileMeta(val w: Int, val h: Int, val bitrate: Long, val tag: String)
 
 // =====================  DOWNLOADS TAB  =====================
 
@@ -59,10 +69,27 @@ internal fun MainActivity.setupDownloads() {
     ui.fileList.layoutManager = LinearLayoutManager(this)
     ui.fileList.adapter = fileAdapter
     ui.dlTabs.addOnButtonCheckedListener { _, id, checked ->
-        if (checked) { showQueue = id == R.id.tabQueue; refreshTasks() }
+        if (checked) {
+            showQueue = id == R.id.tabQueue
+            prefs.edit().putBoolean("showQueue", showQueue).apply()
+            refreshTasks()
+        }
     }
+    ui.dlTabs.check(if (showQueue) R.id.tabQueue else R.id.tabDone)
     ui.pauseAllBtn.setOnClickListener { if (DL.active()) DL.pauseAll() else DL.resumeAll() }
+    ui.retryBtn.setOnClickListener {
+        val n = DL.failedCount()
+        DL.retryFailed()
+        if (n > 0) say(getString(R.string.retried_n, n.toString()))
+    }
+    ui.clearFailBtn.setOnClickListener { DL.clearFailed() }
     ui.fileSearch.doAfterTextChanged { applyFilter() }
+    val filterIds = listOf(R.id.fAll, R.id.fVideo, R.id.fAudio, R.id.fCc)
+    ui.fileFilters.setOnCheckedStateChangeListener { _, ids ->
+        prefs.edit().putInt("fileFilter", filterIds.indexOf(ids.firstOrNull() ?: R.id.fAll).coerceAtLeast(0)).apply()
+        applyFilter()
+    }
+    ui.fileFilters.check(filterIds[prefs.getInt("fileFilter", 0).coerceIn(filterIds.indices)])
     ui.sortBtn.setOnClickListener {
         MaterialAlertDialogBuilder(this).setTitle(getString(R.string.sort_by))
             .setSingleChoiceItems(arrayOf(getString(R.string.newest), getString(R.string.oldest), getString(R.string.largest), getString(R.string.name)), prefs.getInt("sort", 0)) { d, i ->
@@ -74,6 +101,10 @@ internal fun MainActivity.setupDownloads() {
             .setPositiveButton(getString(R.string.yes_cancel_all)) { _, _ -> DL.cancelAll() }
             .setNegativeButton(getString(R.string.no), null).show()
     }
+    ui.selAllBtn.setOnClickListener { selectAll() }
+    ui.selShareBtn.setOnClickListener { shareSelected() }
+    ui.selDeleteBtn.setOnClickListener { deleteSelected() }
+    ui.selCloseBtn.setOnClickListener { clearSelection() }
 }
 
 internal fun MainActivity.taskRow(t: DL.Task): TaskRow {
@@ -111,17 +142,34 @@ internal fun MainActivity.statusText(t: DL.Task): String = when (t.st) {
 
 internal fun MainActivity.refreshTasks() {
     if (!adaptersReady()) return
-    val n = DL.snapshot().size
+    val all = DL.snapshot()
+    val n = all.size
     if (ui.downloadsPane.visibility == View.VISIBLE) { // nothing to redraw while the tab is hidden
-        val rows = DL.snapshot().map { taskRow(it) }
+        val rows = all.map { taskRow(it) }
         if (rows != taskRows) { taskRows = rows; taskAdapter.submitList(rows) }
     }
     ui.tabQueue.text = getString(R.string.downloading_count, n.toString())
     ui.taskList.visibility = if (showQueue) View.VISIBLE else View.GONE
     ui.fileList.visibility = if (showQueue) View.GONE else View.VISIBLE
     ui.queueBar.visibility = if (showQueue && n > 0) View.VISIBLE else View.GONE
-    ui.fileTools.visibility = if (showQueue) View.GONE else View.VISIBLE
+    val selecting = !showQueue && selected.isNotEmpty()
+    ui.fileTools.visibility = if (showQueue || selecting) View.GONE else View.VISIBLE
+    ui.selBar.visibility = if (selecting) View.VISIBLE else View.GONE
+    if (selecting) ui.selCount.text = getString(R.string.n_selected, selected.size.toString())
     ui.pauseAllBtn.text = if (DL.active()) getString(R.string.pause_all) else getString(R.string.resume_all)
+    val failed = all.count { it.st == DL.St.FAILED }
+    ui.failBar.visibility = if (showQueue && failed > 0) View.VISIBLE else View.GONE
+    if (n > 0) { // what is left to download, and how long that takes at the current speed
+        val active = all.count { it.st == DL.St.RUNNING || it.st == DL.St.QUEUED }
+        val left = DL.remainingBytes()
+        val eta = DL.etaSeconds()
+        val summary = when {
+            left <= 0L -> getString(R.string.queue_active, active.toString())
+            eta >= 0L -> getString(R.string.queue_info_eta, active.toString(), fmtSize(left), fmt(eta.coerceAtMost(359_999L).toInt()))
+            else -> getString(R.string.queue_info, active.toString(), fmtSize(left))
+        }
+        ui.queueInfo.text = summary + "\n" + getString(R.string.queue_hint)
+    }
     val empty = if (showQueue) n == 0 else items.isEmpty()
     ui.emptyView.visibility = if (empty) View.VISIBLE else View.GONE
     ui.emptyView.text = if (showQueue) getString(R.string.empty_queue) else getString(R.string.empty_files)
@@ -131,6 +179,7 @@ internal fun MainActivity.refreshTasks() {
 internal fun MainActivity.loadFiles() {
     lifecycleScope.launch {
         allItems = withContext(Dispatchers.IO) { queryFiles() }
+        selected.retainAll(allItems.map { it.uri }.toSet()) // files deleted elsewhere leave the selection
         applyFilter()
         refreshTasks()
     }
@@ -138,7 +187,14 @@ internal fun MainActivity.loadFiles() {
 
 internal fun MainActivity.applyFilter() {
     val q = ui.fileSearch.text.toString().trim().lowercase()
-    val base = if (q.isEmpty()) allItems else allItems.filter { it.name.lowercase().contains(q) }
+    val cc = prefs.getStringSet("cc", emptySet()) ?: emptySet()
+    val searched = if (q.isEmpty()) allItems else allItems.filter { it.name.lowercase().contains(q) }
+    val base = when (prefs.getInt("fileFilter", 0)) {
+        1 -> searched.filter { it.mime.startsWith("video/") }
+        2 -> searched.filter { it.mime.startsWith("audio/") }
+        3 -> searched.filter { cc.contains(it.name.substringBeforeLast('.')) }
+        else -> searched
+    }
     items = when (prefs.getInt("sort", 0)) {
         1 -> base.sortedBy { it.added }
         2 -> base.sortedByDescending { it.size }
@@ -146,24 +202,25 @@ internal fun MainActivity.applyFilter() {
         else -> base.sortedByDescending { it.added }
     }
     ui.fileStats.text = getString(R.string.files_stats, items.size.toString(), fmtSize(items.sumOf { it.size }))
-    val cc = prefs.getStringSet("cc", emptySet()) ?: emptySet()
-    fileAdapter.submitList(items.map { FileRow(it, cc.contains(it.name.substringBeforeLast('.'))) })
+    val selecting = selected.isNotEmpty()
+    fileAdapter.submitList(items.map { FileRow(it, cc.contains(it.name.substringBeforeLast('.')), it.uri in selected, selecting) })
 }
 
 internal fun MainActivity.queryFiles(): List<Item> {
     val out = mutableListOf<Item>()
     val cols = arrayOf(
         MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.SIZE,
-        MediaStore.MediaColumns.MIME_TYPE, MediaStore.MediaColumns.DATE_ADDED, MediaStore.MediaColumns.DURATION
+        MediaStore.MediaColumns.MIME_TYPE, MediaStore.MediaColumns.DATE_ADDED, MediaStore.MediaColumns.DURATION,
+        MediaStore.MediaColumns.RELATIVE_PATH
     )
     for (coll in listOf(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, MediaStore.Audio.Media.EXTERNAL_CONTENT_URI)) {
         contentResolver.query(
-            coll, cols, "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", arrayOf("%${DL.folderName()}/"), null
+            coll, cols, "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", arrayOf("%${DL.folderName()}/%"), null
         )?.use { c ->
             while (c.moveToNext()) {
                 out += Item(
                     ContentUris.withAppendedId(coll, c.getLong(0)), c.getString(1) ?: "file", c.getLong(2),
-                    c.getString(3) ?: "video/mp4", c.getLong(4), c.getLong(5)
+                    c.getString(3) ?: "video/mp4", c.getLong(4), c.getLong(5), c.getString(6) ?: ""
                 )
             }
         }
@@ -172,12 +229,18 @@ internal fun MainActivity.queryFiles(): List<Item> {
 }
 
 internal fun MainActivity.fileMenu(f: Item) {
+    val labels = arrayOf(
+        getString(R.string.play), getString(R.string.open_with), getString(R.string.share),
+        getString(R.string.rename), getString(R.string.details), getString(R.string.delete)
+    )
     MaterialAlertDialogBuilder(this).setTitle(f.name)
-        .setItems(arrayOf(getString(R.string.open), getString(R.string.share), getString(R.string.rename), getString(R.string.delete))) { _, which ->
+        .setItems(labels) { _, which ->
             when (which) {
-                0 -> openUri(f.uri, f.mime)
-                1 -> shareUri(f.uri, f.mime)
-                2 -> renameDialog(f)
+                0 -> playFile(f)
+                1 -> openUri(f.uri, f.mime)
+                2 -> shareUri(f.uri, f.mime)
+                3 -> renameDialog(f)
+                4 -> detailsDialog(f)
                 else -> {
                     val ok = runCatching { contentResolver.delete(f.uri, null, null) }.getOrDefault(0) > 0
                     if (!ok) say(getString(R.string.couldn_t_delete))
@@ -185,6 +248,134 @@ internal fun MainActivity.fileMenu(f: Item) {
                 }
             }
         }.show()
+}
+
+/** Plays a file in the app's own player; another app is used when this device cannot play it. */
+internal fun MainActivity.playFile(f: Item) {
+    runCatching {
+        startActivity(
+            Intent(this, PlayerActivity::class.java).setData(f.uri)
+                .putExtra(PlayerActivity.EXTRA_TITLE, f.name.substringBeforeLast('.'))
+                .putExtra(PlayerActivity.EXTRA_MIME, f.mime)
+        )
+    }.onFailure { openUri(f.uri, f.mime) }
+}
+
+/** Name, type, size, length, resolution, bitrate, date, folder and the tags inside the file. */
+internal fun MainActivity.detailsDialog(f: Item) {
+    lifecycleScope.launch {
+        val meta = withContext(Dispatchers.IO) {
+            val mmr = MediaMetadataRetriever()
+            try {
+                mmr.setDataSource(this@detailsDialog, f.uri)
+                val w = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
+                val h = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
+                val br = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITRATE)?.toLongOrNull() ?: 0L
+                val tag = listOfNotNull(
+                    mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE)?.takeIf { it.isNotBlank() },
+                    mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST)?.takeIf { it.isNotBlank() }
+                ).joinToString(" — ")
+                FileMeta(w, h, br, tag)
+            } catch (e: Exception) {
+                FileMeta(0, 0, 0L, "")
+            } finally {
+                runCatching { mmr.release() }
+            }
+        }
+        val added = if (f.added > 0) DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(f.added * 1000)) else "—"
+        val text = listOf(
+            getString(R.string.detail_name) to f.name,
+            getString(R.string.detail_type) to f.mime,
+            getString(R.string.detail_size) to fmtSize(f.size),
+            getString(R.string.detail_length) to if (f.ms > 0) fmt((f.ms / 1000).toInt()) else "—",
+            getString(R.string.detail_resolution) to if (meta.w > 0 && meta.h > 0) "${meta.w} × ${meta.h}" else "—",
+            getString(R.string.detail_bitrate) to if (meta.bitrate > 0) getString(R.string.bitrate_kbps, (meta.bitrate / 1000).toString()) else "—",
+            getString(R.string.detail_added) to added,
+            getString(R.string.detail_folder) to f.path.ifBlank { "—" },
+            getString(R.string.detail_tags) to meta.tag.ifBlank { "—" }
+        ).joinToString("\n") { "${it.first}: ${it.second}" }
+        MaterialAlertDialogBuilder(this@detailsDialog).setTitle(getString(R.string.file_details)).setMessage(text)
+            .setPositiveButton(getString(R.string.close), null)
+            .setNeutralButton(getString(R.string.copy_details)) { _, _ ->
+                (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+                    .setPrimaryClip(ClipData.newPlainText(getString(R.string.file_details), text))
+                say(getString(R.string.copied))
+            }.show()
+    }
+}
+
+// =====================  library multi-select  =====================
+
+internal fun MainActivity.toggleSelect(f: Item) {
+    if (!selected.remove(f.uri)) selected.add(f.uri)
+    applyFilter()
+    refreshTasks()
+}
+
+internal fun MainActivity.clearSelection() {
+    if (selected.isEmpty() || !adaptersReady()) return
+    selected.clear()
+    applyFilter()
+    refreshTasks()
+}
+
+internal fun MainActivity.selectAll() {
+    selected.clear()
+    selected.addAll(items.map { it.uri })
+    applyFilter()
+    refreshTasks()
+}
+
+internal fun MainActivity.shareSelected() {
+    val picked = items.filter { it.uri in selected }
+    if (picked.isEmpty()) return
+    val mime = if (picked.all { it.mime.startsWith("audio/") }) "audio/*" else "video/*"
+    runCatching {
+        startActivity(
+            Intent.createChooser(
+                Intent(Intent.ACTION_SEND_MULTIPLE).setType(mime)
+                    .putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(picked.map { it.uri }))
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null
+            )
+        )
+    }
+}
+
+internal fun MainActivity.deleteSelected() {
+    val picked = items.filter { it.uri in selected }
+    if (picked.isEmpty()) return
+    MaterialAlertDialogBuilder(this).setTitle(getString(R.string.delete_selected))
+        .setMessage(getString(R.string.delete_n_files, picked.size.toString()))
+        .setPositiveButton(getString(R.string.delete)) { _, _ ->
+            var n = 0
+            picked.forEach { if (runCatching { contentResolver.delete(it.uri, null, null) }.getOrDefault(0) > 0) n++ }
+            selected.clear()
+            say(getString(R.string.deleted_n_files, n.toString()))
+            loadFiles()
+        }
+        .setNegativeButton(getString(R.string.cancel), null).show()
+}
+
+// =====================  queue actions  =====================
+
+/** Long-press on a download: the actions that do not have a button on the row. */
+internal fun MainActivity.taskMenu(t: DL.Task) {
+    val labels = mutableListOf<String>()
+    val actions = mutableListOf<() -> Unit>()
+    if (t.st != DL.St.RUNNING) {
+        labels += getString(R.string.run_next); actions += { DL.runNext(t) }
+    }
+    labels += getString(R.string.copy_link); actions += { copyText(t.link) }
+    labels += getString(R.string.open_link); actions += {
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(t.link))) }
+    }
+    if (t.st == DL.St.FAILED) {
+        labels += getString(R.string.show_error); actions += { errorDialog(t) }
+        labels += getString(R.string.retry_failed); actions += { DL.resume(t) }
+    }
+    MaterialAlertDialogBuilder(this).setTitle(getString(R.string.task_menu_title))
+        .setItems(labels.toTypedArray()) { _, i -> actions[i]() }
+        .setNegativeButton(getString(R.string.close), null).show()
 }
 
 internal fun MainActivity.openUri(u: Uri, mime: String) {
@@ -299,6 +490,7 @@ internal class TaskAdapter(private val act: MainActivity) : ListAdapter<TaskRow,
                 row.waiting -> act.startNowDialog(t) // tap a waiting download to start it now
             }
         }
+        r.root.setOnLongClickListener { act.taskMenu(t); true } // long-press: run next, copy or open the link, error
     }
 }
 
@@ -325,6 +517,8 @@ internal class FileAdapter(private val act: MainActivity) : ListAdapter<FileRow,
         val parts = listOfNotNull(res, if (f.ms > 0) fmt((f.ms / 1000).toInt()) else null).joinToString(" | ")
         r.meta.text = if (parts.isEmpty()) fmtSize(f.size) else act.getString(R.string.meta_size, parts, fmtSize(f.size))
         r.cc.visibility = if (row.cc) View.VISIBLE else View.GONE
+        r.selBox.visibility = if (row.selecting) View.VISIBLE else View.GONE
+        r.selBox.isChecked = row.selected
         r.root.tag = f.uri
         val cached = act.thumbCache.get(f.uri)
         if (cached != null) r.thumb.setImageBitmap(cached) else {
@@ -336,8 +530,9 @@ internal class FileAdapter(private val act: MainActivity) : ListAdapter<FileRow,
                 if (bmp != null) { act.thumbCache.put(f.uri, bmp); if (r.root.tag == f.uri) r.thumb.setImageBitmap(bmp) }
             }
         }
-        r.moreBtn.setOnClickListener { act.fileMenu(f) }
-        r.root.setOnClickListener { act.openUri(f.uri, f.mime) }
-        r.root.setOnLongClickListener { act.fileMenu(f); true }
+        // while files are being picked, a tap only toggles the tick; otherwise it plays, long-press starts picking
+        r.moreBtn.setOnClickListener { if (row.selecting) act.toggleSelect(f) else act.fileMenu(f) }
+        r.root.setOnClickListener { if (row.selecting) act.toggleSelect(f) else act.playFile(f) }
+        r.root.setOnLongClickListener { act.toggleSelect(f); true }
     }
 }

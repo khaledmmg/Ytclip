@@ -73,6 +73,31 @@ fun splitArgs(s: String): List<String> {
     return out
 }
 
+/** Every http(s) link in a text, in the order they appear, without duplicates. */
+fun allUrls(t: String): List<String> = Regex("""https?://\S+""").findAll(t).map { it.value }.distinct().toList()
+
+/**
+ * A stable key for a video: the YouTube video id when the link has one, otherwise the link itself
+ * (without its fragment and a trailing slash). Empty for a blank link.
+ */
+fun videoKey(link: String): String {
+    val t = link.trim()
+    if (t.isEmpty()) return ""
+    val id = Regex("""(?:v=|youtu\.be/|shorts/|embed/|live/)([\w-]{11})""").find(t)?.groupValues?.get(1)
+    return id ?: t.substringBefore('#').trimEnd('/')
+}
+
+/**
+ * A file name typed by the user. Path separators, characters that file systems refuse and the percent
+ * sign (yt-dlp reads it as the start of a template) become spaces. At most 120 characters.
+ */
+fun cleanFileName(s: String): String = s.map { c ->
+    if (c.isISOControl() || c in "/\\:*?\"<>|%") ' ' else c
+}.joinToString("").replace(Regex("\\s+"), " ").trim().take(120).trim()
+
+/** One CSV field: the value is wrapped in quotes and inner quotes are doubled. */
+fun csvCell(s: String): String = "\"" + s.replace("\"", "\"\"") + "\""
+
 /** Background used for dark mode: midnight, with the blue accent (the YtTheme_2_1 style). */
 const val DEFAULT_BG = 2
 /** Accent colour: blue. */

@@ -1,4 +1,13 @@
 # array	English	Arabic   (one line per item, in order; see tools/gen_strings.py)
+changelog_11_0	11.0	11.0
+changelog_11_0	• New built-in player: tap a downloaded file to watch or listen, with speed control, fullscreen and sharing.	• مشغّل مدمج جديد: اضغط على ملف محمَّل لمشاهدته أو الاستماع إليه، مع التحكم في السرعة وملء الشاشة والمشاركة.
+changelog_11_0	• Library: search, filter by video, audio or subtitles, sort, select several files to share or delete, and see file details.	• المكتبة: بحث، تصفية حسب الفيديو أو الصوت أو الترجمة، فرز، تحديد عدة ملفات لمشاركتها أو حذفها، وعرض تفاصيل الملف.
+changelog_11_0	• Queue tools: run a download next, retry or clear failed downloads, and see what is left and how long it takes.	• أدوات قائمة الانتظار: تشغيل تنزيل تالٍ، إعادة محاولة التنزيلات الفاشلة أو مسحها، ومعرفة المتبقي والوقت المتوقع.
+changelog_11_0	• Download sheet: type your own file name, see a warning when a video was already downloaded, and add audio-only with one tap.	• نافذة التنزيل: اكتب اسم الملف بنفسك، وشاهد تحذيرًا عند تنزيل فيديو من قبل، وأضف الصوت فقط بضغطة واحدة.
+changelog_11_0	• Browser: add your own sites, browse incognito (no cookies, no history), and grab every video link on a page.	• المتصفح: أضف مواقعك الخاصة، وتصفّح في الوضع الخفي (بلا ملفات تعريف ارتباط ولا سجل)، والتقط كل روابط الفيديو في الصفحة.
+changelog_11_0	• Share several links at once, or import links from a text file.	• شارك عدة روابط دفعة واحدة، أو استورد روابط من ملف نصي.
+changelog_11_0	• Settings: search, app language (system, English, Arabic), download statistics and history export as CSV.	• الإعدادات: بحث، لغة التطبيق (النظام، الإنجليزية، العربية)، إحصاءات التنزيلات وتصدير السجل بصيغة CSV.
+changelog_11_0	• New launcher shortcut: paste a link and download it as audio.	• اختصار جديد في المشغّل: الصق رابطًا ونزّله كملف صوتي.
 changelog_10_0	10.0	10.0
 changelog_10_0	• The download queue is saved on the device: if Android closes the app, your downloads come back when you open it again.	• تُحفظ قائمة التنزيلات على الجهاز: إذا أغلق Android التطبيق، تعود تنزيلاتك عند فتحه مرة أخرى.
 changelog_10_0	• Android 15's 6-hour background limit is handled: downloads pause and continue when you reopen YtClip.	• تمت معالجة حد العمل في الخلفية (6 ساعات) في Android 15: تتوقف التنزيلات مؤقتًا وتستمر عند إعادة فتح YtClip.

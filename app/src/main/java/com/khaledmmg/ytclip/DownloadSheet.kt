@@ -60,6 +60,7 @@ internal fun MainActivity.setupSheet() {
     ui.scrim.setOnClickListener { hideSheet() }
     ui.sheetClose.setOnClickListener { hideSheet() }
     ui.downloadBtn.setOnClickListener { enqueueFromSheet() }
+    ui.audioBtn.setOnClickListener { enqueueFromSheet(audioOnly = true) }
     ui.playlistBtn.setOnClickListener { hideSheet(); openPlaylist(link) }
     ui.range.values = listOf(0f, 100f)
     ui.range.isEnabled = false
@@ -120,6 +121,8 @@ internal fun MainActivity.openSheet(l: String) {
     selStart = 0; selEnd = 0
     ui.range.isEnabled = false
     selKey = ""; fullFile = null; ui.qualityNote.text = ""
+    ui.fileName.setText("")
+    ui.dupNote.visibility = if (Done.has(this, l)) View.VISIBLE else View.GONE // the duplicate check
     val site = if (prefs.getBoolean("siteDefaults", true)) Presets.site(prefs, siteOf(l)) else null
     wantKey = site?.quality ?: prefChoice().key
     buildQuality(null)
@@ -296,7 +299,7 @@ internal fun MainActivity.deletePresetDialog(p: Preset) {
         .setNegativeButton(getString(R.string.cancel), null).show()
 }
 
-internal fun MainActivity.enqueueFromSheet(force: Boolean = false) {
+internal fun MainActivity.enqueueFromSheet(force: Boolean = false, audioOnly: Boolean = false) {
     if (link.isEmpty()) return
     val trim = ui.trimSwitch.isChecked
     val (a, e) = trimRange()
@@ -304,7 +307,9 @@ internal fun MainActivity.enqueueFromSheet(force: Boolean = false) {
     if (trim && duration > 0 && a >= duration) return say(getString(R.string.the_start_time_is))
     if (trim && duration > 0 && e > duration) return say(getString(R.string.the_end_time_is))
     val sub = if (ui.subsSwitch.isChecked) subCode() else null
-    val q = qOpts.firstOrNull { it.key == selKey } ?: prefChoice()
+    val picked = qOpts.firstOrNull { it.key == selKey } ?: prefChoice()
+    // "Audio only": the audio format that is selected, otherwise M4A (or MP3 when Settings asks for MP3)
+    val q = if (!audioOnly || picked.audio) picked else qOpts.firstOrNull { it.key == "a_m4a" } ?: audioChoice()
     val est = (q.size * clipFraction()).toLong()
     val free = runCatching { StatFs(Environment.getExternalStorageDirectory().path).availableBytes }.getOrDefault(Long.MAX_VALUE)
     if (!force && est > 0 && est * 1.1 > free) {
@@ -315,7 +320,8 @@ internal fun MainActivity.enqueueFromSheet(force: Boolean = false) {
         return
     }
     val o = DL.Opts(q.audio, q.h, trim, a, e, ui.precise.isChecked, sub, ui.embedSubs.isChecked, true,
-        (ui.extrasOnly.isChecked && sub != null), ui.sponsorCheck.isChecked, q.afmt, q.abr) // cover art is always embedded
+        (ui.extrasOnly.isChecked && sub != null), ui.sponsorCheck.isChecked, q.afmt, q.abr,
+        cleanFileName(ui.fileName.text.toString())) // cover art is always embedded
     if (prefs.getBoolean("siteDefaults", true)) Presets.saveSite(prefs, siteOf(link), currentPreset())
     val dir = File(DL.tasksRoot(), UUID.randomUUID().toString()).apply { mkdirs() }
     val bmp = (ui.thumb.drawable as? BitmapDrawable)?.bitmap
@@ -648,9 +654,14 @@ internal fun MainActivity.openPlaylist(l: String) {
     }
 }
 
+/** The audio format for one-tap audio downloads: MP3 when Settings asks for MP3, otherwise M4A. */
+internal fun MainActivity.audioChoice(): QOpt =
+    if (prefs.getInt("quality", 0) == 8) QOpt("a_mp3_128", "", "", 0, true, 0, "mp3", "128K", "")
+    else QOpt("a_m4a", "", "", 0, true, 0, "m4a", "", "")
+
 /** Adds links straight to the queue with the default quality (no sheet). */
-internal fun MainActivity.quickAdd(urls: List<String>, titles: List<String> = emptyList()) {
-    val q = prefChoice()
+internal fun MainActivity.quickAdd(urls: List<String>, titles: List<String> = emptyList(), audio: Boolean = false) {
+    val q = if (audio) audioChoice() else prefChoice()
     urls.forEachIndexed { i, u ->
         val dir = File(DL.tasksRoot(), UUID.randomUUID().toString()).apply { mkdirs() }
         val o = DL.Opts(q.audio, q.h, false, 0, 0, prefs.getBoolean("precise", false), null, false, true, false, false, q.afmt, q.abr)
@@ -666,5 +677,6 @@ internal fun MainActivity.batchDialog(urls: List<String>) {
     MaterialAlertDialogBuilder(this).setTitle(getString(R.string.download_n_links, urls.size.toString()))
         .setMessage(getString(R.string.they_will_use_your))
         .setPositiveButton(getString(R.string.download_all)) { _, _ -> quickAdd(urls) }
+        .setNeutralButton(getString(R.string.audio_only_btn)) { _, _ -> quickAdd(urls, audio = true) }
         .setNegativeButton(getString(R.string.cancel), null).show()
 }

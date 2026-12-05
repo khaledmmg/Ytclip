@@ -5,6 +5,11 @@
         <intent android:action="com.khaledmmg.ytclip.PASTE" android:targetPackage="com.khaledmmg.ytclip"
             android:targetClass="com.khaledmmg.ytclip.MainActivity" />
     </shortcut>
+    <shortcut android:shortcutId="audio" android:enabled="true" android:icon="@drawable/ic_sc_audio"
+        android:shortcutShortLabel="@string/sc_audio" android:shortcutLongLabel="@string/sc_audio_long">
+        <intent android:action="com.khaledmmg.ytclip.PASTE_AUDIO" android:targetPackage="com.khaledmmg.ytclip"
+            android:targetClass="com.khaledmmg.ytclip.MainActivity" />
+    </shortcut>
     <shortcut android:shortcutId="downloads" android:enabled="true" android:icon="@drawable/ic_sc_download"
         android:shortcutShortLabel="@string/sc_downloads" android:shortcutLongLabel="@string/sc_downloads_long">
         <intent android:action="com.khaledmmg.ytclip.OPEN_DOWNLOADS" android:targetPackage="com.khaledmmg.ytclip"

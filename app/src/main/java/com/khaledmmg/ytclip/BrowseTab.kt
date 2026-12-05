@@ -24,6 +24,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.widget.doAfterTextChanged
@@ -42,8 +43,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * The Browse tab: the built-in browser, search suggestions, recent searches, the theme picker
- * and the Google account dialogs.
+ * The Browse tab: the built-in browser, search suggestions, recent searches, the theme picker,
+ * custom sites, incognito mode, the link grabber and the Google account dialogs.
  */
 
 // =====================  theme picker  =====================
@@ -92,16 +93,12 @@ internal fun MainActivity.themeDialog() {
 // =====================  BROWSE  =====================
 
 internal fun MainActivity.setupBrowse() {
-    ui.tabs.addTab(ui.tabs.newTab().setText(getString(R.string.home)))
-    sites.forEach { ui.tabs.addTab(ui.tabs.newTab().setText(it.first)) }
     ui.tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
         override fun onTabSelected(tab: TabLayout.Tab?) { showSite(tab?.position ?: 0) }
         override fun onTabUnselected(tab: TabLayout.Tab?) {}
         override fun onTabReselected(tab: TabLayout.Tab?) { if ((tab?.position ?: 0) > 0) showSite(tab!!.position) }
     })
-    sites.forEachIndexed { i, s ->
-        ui.siteChips.addView(Chip(this).apply { text = s.first; setOnClickListener { goWeb(i + 1, null) } })
-    }
+    renderSites()
     ui.searchGo.setOnClickListener { submitSearch() }
     ui.searchBox.doAfterTextChanged { ui.root.removeCallbacks(suggestRun); ui.root.postDelayed(suggestRun, 250) }
     ui.searchBox.setOnFocusChangeListener { _, f -> if (f) fetchSuggestions(ui.searchBox.text.toString().trim()) }
@@ -113,8 +110,10 @@ internal fun MainActivity.setupBrowse() {
         if (t.isNotEmpty()) { ui.searchBox.setText(extractUrl(t).ifEmpty { t }); submitSearch() }
     }
     ui.dlFab.setOnClickListener { openSheet(browseUrl) }
+    ui.grabFab.setOnClickListener { grabLinks() }
     ui.accountBtn.setOnClickListener { accountDialog() }
     ui.themeBtn.setOnClickListener { themeDialog() }
+    ui.incognitoBtn.setOnClickListener { setIncognito(!incognito) }
 
     val ua = WebSettings.getDefaultUserAgent(this).replace("; wv", "").replace(Regex("""Version/\d+\.\d+\s"""), "")
     ui.web.settings.apply { javaScriptEnabled = true; domStorageEnabled = true; userAgentString = ua }
@@ -138,10 +137,61 @@ internal fun MainActivity.setupBrowse() {
     updateAccountIcon()
 }
 
+/** (Re)builds the site tabs and the chips on the home screen from [sites]. */
+internal fun MainActivity.renderSites() {
+    ui.tabs.removeAllTabs()
+    ui.tabs.addTab(ui.tabs.newTab().setText(getString(R.string.home)))
+    sites.forEach { ui.tabs.addTab(ui.tabs.newTab().setText(it.first)) }
+    ui.siteChips.removeAllViews()
+    val custom = CustomSites.load(prefs).map { it.first }
+    sites.forEachIndexed { i, s ->
+        ui.siteChips.addView(Chip(this).apply {
+            text = s.first
+            setOnClickListener { goWeb(i + 1, null) }
+            if (s.first in custom) setOnLongClickListener { removeSiteDialog(s.first); true } // long-press removes an added site
+        })
+    }
+    ui.siteChips.addView(Chip(this).apply {
+        text = getString(R.string.add_site)
+        setOnClickListener { addSiteDialog() }
+    })
+}
+
+/** Adds a site tab to the browser. */
+internal fun MainActivity.addSiteDialog() {
+    val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    val name = EditText(this).apply { hint = getString(R.string.site_name); setPadding(dp(24), dp(16), dp(24), dp(8)) }
+    val url = EditText(this).apply { hint = getString(R.string.site_address); setPadding(dp(24), dp(8), dp(24), dp(16)) }
+    box.addView(name); box.addView(url)
+    MaterialAlertDialogBuilder(this).setTitle(getString(R.string.add_site)).setView(box)
+        .setPositiveButton(getString(R.string.save)) { _, _ ->
+            val added = CustomSites.add(prefs, name.text.toString(), url.text.toString())
+            if (added == null) {
+                say(getString(R.string.site_invalid))
+            } else {
+                sites = defaultSites + added
+                renderSites()
+                say(getString(R.string.site_added, name.text.toString().trim().take(20)))
+            }
+        }
+        .setNegativeButton(getString(R.string.cancel), null).show()
+}
+
+internal fun MainActivity.removeSiteDialog(name: String) {
+    MaterialAlertDialogBuilder(this).setTitle(getString(R.string.remove_site, name))
+        .setPositiveButton(getString(R.string.delete)) { _, _ ->
+            sites = defaultSites + CustomSites.remove(prefs, name)
+            renderSites()
+            say(getString(R.string.site_removed, name))
+        }
+        .setNegativeButton(getString(R.string.cancel), null).show()
+}
+
 internal fun MainActivity.showSite(pos: Int) {
     if (pos == 0) {
         ui.web.visibility = View.GONE
         ui.dlFab.hide()
+        ui.grabFab.hide()
         fadeIn(ui.homePane)
     } else {
         ui.homePane.visibility = View.GONE
@@ -149,12 +199,52 @@ internal fun MainActivity.showSite(pos: Int) {
         ui.web.loadUrl(pendingUrl ?: sites[pos - 1].second)
         pendingUrl = null
     }
+    // while a site is open the theme button makes room for the incognito button
+    ui.incognitoBtn.visibility = if (pos != 0 || incognito) View.VISIBLE else View.GONE
+    ui.themeBtn.visibility = if (pos != 0 || !incognito) View.VISIBLE else View.GONE
 }
 
 internal fun MainActivity.goWeb(tab: Int, url: String?) {
     pendingUrl = url
     ui.nav.selectedItemId = R.id.nav_browse
     if (ui.tabs.selectedTabPosition == tab) showSite(tab) else ui.tabs.getTabAt(tab)?.select()
+}
+
+/**
+ * Incognito mode: the browser sends and accepts no cookies (so nothing is signed in), the page history is
+ * cleared and searches are not remembered. Downloads started meanwhile do not use the account either.
+ */
+internal fun MainActivity.setIncognito(on: Boolean) {
+    incognito = on
+    DL.incognito = on
+    val cm = CookieManager.getInstance()
+    cm.setAcceptCookie(!on)
+    cm.setAcceptThirdPartyCookies(ui.web, !on)
+    ui.web.clearHistory() // nothing typed or visited stays behind
+    val attr = if (on) com.google.android.material.R.attr.colorPrimary else com.google.android.material.R.attr.colorOnSurfaceVariant
+    ui.incognitoBtn.imageTintList = ColorStateList.valueOf(MaterialColors.getColor(ui.root, attr))
+    val pos = ui.tabs.selectedTabPosition
+    ui.incognitoBtn.visibility = if (pos != 0 || on) View.VISIBLE else View.GONE
+    ui.themeBtn.visibility = if (pos != 0 || !on) View.VISIBLE else View.GONE
+    say(getString(if (on) R.string.incognito_on else R.string.incognito_off))
+}
+
+/** Collects every video link on the open page and offers them as a batch. */
+internal fun MainActivity.grabLinks() {
+    val re = if (ytRe.containsMatchIn(browseUrl)) """(youtube\.com\/(watch|shorts)|youtu\.be\/)"""
+    else """(^|\/)(video|videos|watch|reel|reels|shorts|clip|clips|tv|status|posts)(\/|\?|$)|[?&]v="""
+    val js = "(function(){var o=[],s={},re=/" + re + "/;var a=document.querySelectorAll('a[href]');" +
+        "for(var i=0;i<a.length;i++){var h=a[i].href||'';if(re.test(h)&&!s[h]){s[h]=1;o.push(h)}}" +
+        "return JSON.stringify(o.slice(0,200))})()"
+    ui.web.evaluateJavascript(js) { res ->
+        // the script returns a string, so the result is a JSON string that itself holds the array
+        val urls = runCatching {
+            val inner = JSONArray(res).getString(0)
+            val arr = JSONArray(inner)
+            (0 until arr.length()).map { arr.getString(it) }
+        }.getOrDefault(emptyList())
+        if (urls.isEmpty()) say(getString(R.string.no_links_on_page)) else batchDialog(urls)
+    }
 }
 
 internal fun MainActivity.submitSearch() {
@@ -176,7 +266,9 @@ internal fun MainActivity.onBrowse(u: String?) {
     val yt = ytRe.containsMatchIn(browseUrl)
     val other = !browseUrl.contains("youtube.com") && !browseUrl.contains("google.") &&
         Regex("""https?://[^/]+/.+""").containsMatchIn(browseUrl)
-    if (ui.web.visibility == View.VISIBLE && (yt || other)) ui.dlFab.show() else ui.dlFab.hide()
+    val browsing = ui.web.visibility == View.VISIBLE
+    if (browsing && (yt || other)) ui.dlFab.show() else ui.dlFab.hide()
+    if (browsing) ui.grabFab.show() else ui.grabFab.hide()
     // start reading the video's details while the user is still watching, so Download is instant
     ui.root.removeCallbacks(prefetch)
     if (yt) ui.root.postDelayed(prefetch, 1500)
@@ -217,6 +309,7 @@ internal fun MainActivity.accountDialog() {
 internal fun MainActivity.recents(): List<String> = (prefs.getString("recents", "") ?: "").split("\n").filter { it.isNotBlank() }
 
 internal fun MainActivity.addRecent(t: String) {
+    if (incognito) return // nothing is remembered in incognito mode
     val l = (listOf(t) + recents().filter { !it.equals(t, ignoreCase = true) }).take(8)
     prefs.edit().putString("recents", l.joinToString("\n")).apply()
 }
@@ -248,7 +341,7 @@ internal fun MainActivity.fetchSuggestions(q: String) {
         if (DL.ready && ytRe.containsMatchIn(l)) { DL.info(l); Thread { runCatching { FastMeta.get(l) } }.start() }
         showRows(emptyList()); return
     }
-    if (q.isEmpty()) { showRows(recents(), true); return }
+    if (q.isEmpty()) { showRows(if (incognito) emptyList() else recents(), true); return }
     lifecycleScope.launch {
         val list = withContext(Dispatchers.IO) {
             runCatching {

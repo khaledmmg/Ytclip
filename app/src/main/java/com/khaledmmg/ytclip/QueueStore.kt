@@ -41,7 +41,7 @@ internal fun DL.saveQueue() {
                         .put("audio", o.audio).put("h", o.h).put("trim", o.trim).put("a", o.a).put("bEnd", o.bEnd)
                         .put("accurate", o.accurate).put("subLang", o.subLang ?: JSONObject.NULL)
                         .put("embedSubs", o.embedSubs).put("thumb", o.thumb).put("skipVideo", o.skipVideo)
-                        .put("sponsor", o.sponsor).put("afmt", o.afmt).put("abr", o.abr))
+                        .put("sponsor", o.sponsor).put("afmt", o.afmt).put("abr", o.abr).put("name", o.name))
             )
         }
         val doc = JSONObject().put("nextId", nextId).put("tasks", arr)
@@ -76,7 +76,7 @@ internal fun DL.restoreQueue() {
             o.optBoolean("accurate"),
             if (o.isNull("subLang")) null else o.optString("subLang").takeIf { it.isNotEmpty() },
             o.optBoolean("embedSubs"), o.optBoolean("thumb", true), o.optBoolean("skipVideo"),
-            o.optBoolean("sponsor"), o.optString("afmt", "m4a"), o.optString("abr")
+            o.optBoolean("sponsor"), o.optString("afmt", "m4a"), o.optString("abr"), o.optString("name")
         )
         val t = DL.Task(id, link, j.optString("title").ifEmpty { link }, null, opts, null, null, dir)
         val st = runCatching { DL.St.valueOf(j.optString("st", "QUEUED")) }.getOrDefault(DL.St.QUEUED)

@@ -9,6 +9,9 @@
 
 package com.khaledmmg.ytclip
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
@@ -59,6 +62,13 @@ internal fun MainActivity.shareText(text: String) {
     runCatching {
         startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
     }
+}
+
+/** Copies a link to the clipboard. */
+internal fun MainActivity.copyText(text: String) {
+    (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+        .setPrimaryClip(ClipData.newPlainText(getString(R.string.clip_label_link), text))
+    say(getString(R.string.link_copied))
 }
 
 // =====================  helpers  =====================
