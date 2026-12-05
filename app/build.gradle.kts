@@ -57,7 +57,7 @@ dependencies {
     implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.17.2")
     implementation("io.github.junkfood02.youtubedl-android:aria2c:$yt")
     implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
