@@ -54,7 +54,7 @@ dependencies {
     val yt = "0.18.1"
     implementation("io.github.junkfood02.youtubedl-android:library:$yt")
     // ffmpeg is 0.17.2: the 0.18.x line publishes no ffmpeg artifact (the reference app uses 0.17.2 too)
-    implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.17.2")
+    implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1")
     implementation("io.github.junkfood02.youtubedl-android:aria2c:$yt")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
