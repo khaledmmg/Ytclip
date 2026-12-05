@@ -7,6 +7,8 @@ Checks an Android APK before it is published. Standard library only.
 Always runs: file present, SHA-256, archive CRC, required entries, native ABI list, engine libraries.
 Needs Android build-tools (aapt2 or aapt, apksigner): package id, version code and name, SDK levels,
 permissions, launcher activity, and the signature. Use --require-tools in CI so those checks cannot be skipped.
+An unsigned APK (a release build without a signing key) is reported as a warning; pass --require-signature
+where the APK must be signed (a release that is going to be published).
 
 Exit code 0 = every mandatory check passed. 1 = at least one failed.
 """
@@ -150,6 +152,7 @@ def main():
     ap.add_argument("apk")
     ap.add_argument("--gradle-file", help="app/build.gradle.kts, for the expected package and versions")
     ap.add_argument("--require-tools", action="store_true", help="fail if aapt2/apksigner are missing")
+    ap.add_argument("--require-signature", action="store_true", help="fail if the APK is not signed")
     ap.add_argument("--allow-abi", action="append", default=[], metavar="ABI",
                     help="extra native ABI to accept (repeatable), e.g. x86_64 for an emulator build")
     args = ap.parse_args()
@@ -245,6 +248,10 @@ def main():
         if proc.returncode == 0:
             dn = re.search(r"certificate DN: (.*)", proc.stdout)
             rep.ok("Signature", dn.group(1).strip() if dn else "verified")
+        elif args.require_signature:
+            rep.fail("Signature", "expected a signed APK: " + (proc.stderr or proc.stdout).strip()[:200])
+        elif re.search(r"not signed|Missing META-INF", proc.stderr + proc.stdout, re.I):
+            rep.warn("Signature", "the APK is not signed (no signing key configured)")
         else:
             rep.fail("Signature", (proc.stderr or proc.stdout).strip()[:200])
     elif args.require_tools:
