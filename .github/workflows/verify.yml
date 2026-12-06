@@ -14,7 +14,10 @@ permissions:
 
 concurrency:
   group: verify-${{ github.ref }}
-  cancel-in-progress: true
+  # A new commit on a pull request replaces the run that is still going. Commits on main are never
+  # cancelled: each one gets its own result, so merging several pull requests in a row does not leave
+  # cancelled runs behind.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
