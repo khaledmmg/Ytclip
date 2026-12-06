@@ -80,7 +80,7 @@ cd YtClip
 python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts
 ```
 
-Requirements: JDK 17 and the Android SDK (compile SDK 35 with build-tools). Gradle 9.9.3 comes from the wrapper (Android Gradle Plugin 9.5.3, Kotlin 2.4.21), and its download is checked against the official SHA-256 checksum.
+Requirements: JDK 17 and the Android SDK (compile SDK 36 with build-tools). Gradle 9.9.3 comes from the wrapper (Android Gradle Plugin 9.5.3, Kotlin 2.4.21), and its download is checked against the official SHA-256 checksum.
 
 *Signing (optional).* Set these environment variables before `assembleRelease`, or add the matching repository
 secrets to the **Build APK** workflow:
@@ -260,7 +260,7 @@ cd YtClip
 python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts
 ```
 
-المتطلبات: JDK 17 وAndroid SDK (compile SDK 35 مع build-tools). يأتي Gradle 9.9.3 من الـ wrapper (مع Android Gradle Plugin 9.5.3 وKotlin 2.4.21)، ويُتحقق من تنزيله ببصمة SHA-256 الرسمية.
+المتطلبات: JDK 17 وAndroid SDK (compile SDK 36 مع build-tools). يأتي Gradle 9.9.3 من الـ wrapper (مع Android Gradle Plugin 9.5.3 وKotlin 2.4.21)، ويُتحقق من تنزيله ببصمة SHA-256 الرسمية.
 
 *التوقيع (اختياري).* اضبط متغيرات البيئة التالية قبل `assembleRelease`، أو أضف الأسرار المقابلة إلى سير العمل **Build APK**:
 

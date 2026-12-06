@@ -216,7 +216,7 @@ class MainActivity : AppCompatActivity() {
         DL.onSaved = { loadFiles() }
         showLastCrash()
         ui.logo.text = SpannableString("YtClip").apply {
-            setSpan(ForegroundColorSpan(MaterialColors.getColor(ui.root, com.google.android.material.R.attr.colorPrimary)), 0, 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(ForegroundColorSpan(MaterialColors.getColor(ui.root, androidx.appcompat.R.attr.colorPrimary)), 0, 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         fadeIn(ui.homePane)
         if (startTab != 0) { ui.nav.selectedItemId = startTab; startTab = 0 }
