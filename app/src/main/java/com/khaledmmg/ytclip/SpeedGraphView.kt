@@ -37,7 +37,7 @@ class SpeedGraphView @JvmOverloads constructor(context: Context, attrs: Attribut
         val w = width.toFloat()
         val h = height.toFloat()
         if (samples.isEmpty() || w <= 0f || h <= 0f) return
-        val col = MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimary)
+        val col = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary)
         val peak = (samples.maxOrNull() ?: 1L).coerceAtLeast(1L).toFloat()
         val step = w / (maxSamples - 1)
         val area = Path()

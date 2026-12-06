@@ -221,7 +221,7 @@ internal fun MainActivity.setIncognito(on: Boolean) {
     cm.setAcceptCookie(!on)
     cm.setAcceptThirdPartyCookies(ui.web, !on)
     ui.web.clearHistory() // nothing typed or visited stays behind
-    val attr = if (on) com.google.android.material.R.attr.colorPrimary else com.google.android.material.R.attr.colorOnSurfaceVariant
+    val attr = if (on) androidx.appcompat.R.attr.colorPrimary else com.google.android.material.R.attr.colorOnSurfaceVariant
     ui.incognitoBtn.imageTintList = ColorStateList.valueOf(MaterialColors.getColor(ui.root, attr))
     val pos = ui.tabs.selectedTabPosition
     ui.incognitoBtn.visibility = if (pos != 0 || on) View.VISIBLE else View.GONE
@@ -283,7 +283,7 @@ internal fun MainActivity.clipText(): String {
 
 internal fun MainActivity.updateAccountIcon() {
     // never pass null here: it would strip the icon's own tint and leave a black icon on a dark bar
-    val attr = if (DL.linked()) com.google.android.material.R.attr.colorPrimary else com.google.android.material.R.attr.colorOnSurfaceVariant
+    val attr = if (DL.linked()) androidx.appcompat.R.attr.colorPrimary else com.google.android.material.R.attr.colorOnSurfaceVariant
     ui.accountBtn.imageTintList = ColorStateList.valueOf(MaterialColors.getColor(ui.root, attr))
 }
 
