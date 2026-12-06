@@ -78,4 +78,45 @@ class UtilTest {
         assertEquals("", siteOf(""))
         assertEquals("", siteOf("not a link"))
     }
+
+    @Test
+    fun allUrlsFindsEveryLinkOnce() {
+        assertEquals(listOf("https://a.b/c", "http://d.e/f"), allUrls("see https://a.b/c and http://d.e/f"))
+        assertEquals(listOf("https://a.b/c"), allUrls("https://a.b/c https://a.b/c"))
+        assertEquals(emptyList<String>(), allUrls("no links here"))
+        assertEquals(emptyList<String>(), allUrls(""))
+    }
+
+    @Test
+    fun videoKeyIsTheSameForEveryLinkOfAYouTubeVideo() {
+        assertEquals("dQw4w9WgXcQ", videoKey("https://www.youtube.com/watch?v=dQw4w9WgXcQ"))
+        assertEquals("dQw4w9WgXcQ", videoKey("https://youtu.be/dQw4w9WgXcQ"))
+        assertEquals("dQw4w9WgXcQ", videoKey("https://www.youtube.com/shorts/dQw4w9WgXcQ"))
+        assertEquals("dQw4w9WgXcQ", videoKey("https://www.youtube.com/embed/dQw4w9WgXcQ"))
+        assertEquals("dQw4w9WgXcQ", videoKey("https://m.youtube.com/watch?v=dQw4w9WgXcQ&t=42s"))
+        assertEquals("dQw4w9WgXcQ", videoKey(" https://www.youtube.com/watch?v=dQw4w9WgXcQ#comments "))
+        // other sites: the link itself, without its fragment and trailing slash
+        assertEquals("https://www.tiktok.com/@user/video/1", videoKey("https://www.tiktok.com/@user/video/1/#top"))
+        assertEquals("https://www.tiktok.com/@user/video/1", videoKey("https://www.tiktok.com/@user/video/1/"))
+        assertEquals("", videoKey(""))
+        assertEquals("", videoKey("   "))
+    }
+
+    @Test
+    fun cleanFileNameRemovesWhatAFileNameCannotHold() {
+        assertEquals("My clip 1", cleanFileName("  My   clip/1  "))
+        assertEquals("a b c d e f g h i", cleanFileName("a\\b:c*?d\"e<f>g|h%i"))
+        assertEquals("100 percent", cleanFileName("100% percent"))
+        assertEquals("no control", cleanFileName("no\ncontrol\t"))
+        assertEquals(120, cleanFileName("x".repeat(300)).length)
+        assertEquals("", cleanFileName("///"))
+    }
+
+    @Test
+    fun csvCellQuotesAndDoublesInnerQuotes() {
+        assertEquals("\"plain\"", csvCell("plain"))
+        assertEquals("\"say \"\"hi\"\"\"", csvCell("say \"hi\""))
+        assertEquals("\"a,b\"", csvCell("a,b"))
+        assertEquals("\"\"", csvCell(""))
+    }
 }

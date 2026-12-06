@@ -21,6 +21,10 @@
                 <ImageButton android:id="@+id/themeBtn" android:layout_width="48dp" android:layout_height="48dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/theme" android:src="@drawable/ic_palette" />
+                <ImageButton android:id="@+id/incognitoBtn" android:layout_width="48dp" android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/incognito" android:src="@drawable/ic_incognito"
+                    android:visibility="gone" />
                 <ImageButton android:id="@+id/accountBtn" android:layout_width="48dp"
                     android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/cd_google_account" android:src="@drawable/ic_account" />
@@ -72,6 +76,11 @@
                     android:id="@+id/dlFab" android:layout_width="wrap_content"
                     android:layout_height="wrap_content" android:layout_gravity="bottom|end"
                     android:layout_margin="16dp" android:text="@string/download" android:visibility="gone" />
+                <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                    android:id="@+id/grabFab" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:layout_gravity="bottom|end"
+                    android:layout_marginBottom="80dp" android:layout_marginEnd="16dp"
+                    android:text="@string/grab_links" android:visibility="gone" />
             </FrameLayout>
         </LinearLayout>
 
@@ -123,19 +132,69 @@
                         android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:layout_marginStart="8dp" android:text="@string/sort" />
                 </LinearLayout>
+                <com.google.android.material.chip.ChipGroup android:id="@+id/fileFilters"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    app:selectionRequired="true" app:singleSelection="true">
+                    <com.google.android.material.chip.Chip android:id="@+id/fAll"
+                        style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:checked="true" android:text="@string/filter_all" />
+                    <com.google.android.material.chip.Chip android:id="@+id/fVideo"
+                        style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:text="@string/filter_video" />
+                    <com.google.android.material.chip.Chip android:id="@+id/fAudio"
+                        style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:text="@string/filter_audio" />
+                    <com.google.android.material.chip.Chip android:id="@+id/fCc"
+                        style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:text="@string/filter_subtitled" />
+                </com.google.android.material.chip.ChipGroup>
                 <TextView android:id="@+id/fileStats" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:paddingBottom="4dp" android:paddingTop="4dp"
                     android:textAppearance="?attr/textAppearanceBodySmall" />
             </LinearLayout>
-            <LinearLayout android:id="@+id/queueBar" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:orientation="horizontal"
+            <LinearLayout android:id="@+id/selBar" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal"
                 android:paddingStart="12dp" android:paddingEnd="12dp" android:visibility="gone">
-                <Button android:id="@+id/pauseAllBtn" style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp" android:layout_weight="1" android:text="@string/pause_all" />
-                <Button android:id="@+id/cancelAllBtn" style="?attr/materialButtonOutlinedStyle"
-                    android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:text="@string/cancel_all" />
+                <TextView android:id="@+id/selCount" android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:textAppearance="?attr/textAppearanceTitleSmall" />
+                <Button android:id="@+id/selAllBtn" style="?attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="0dp"
+                    android:paddingStart="8dp" android:paddingEnd="8dp" android:text="@string/select_all" android:textSize="13sp" />
+                <Button android:id="@+id/selShareBtn" style="?attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="0dp"
+                    android:paddingStart="8dp" android:paddingEnd="8dp" android:text="@string/share" android:textSize="13sp" />
+                <Button android:id="@+id/selDeleteBtn" style="?attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="0dp"
+                    android:paddingStart="8dp" android:paddingEnd="8dp" android:text="@string/delete" android:textSize="13sp" />
+                <ImageButton android:id="@+id/selCloseBtn" android:layout_width="44dp" android:layout_height="44dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/close" android:src="@drawable/ic_close" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/queueBar" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical"
+                android:paddingStart="12dp" android:paddingEnd="12dp" android:visibility="gone">
+                <TextView android:id="@+id/queueInfo" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:paddingBottom="6dp"
+                    android:textAppearance="?attr/textAppearanceBodySmall" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <Button android:id="@+id/pauseAllBtn" style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp" android:layout_weight="1" android:text="@string/pause_all" />
+                    <Button android:id="@+id/cancelAllBtn" style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:text="@string/cancel_all" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/failBar" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="horizontal"
+                    android:paddingTop="8dp" android:visibility="gone">
+                    <Button android:id="@+id/retryBtn" style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp" android:layout_weight="1" android:text="@string/retry_failed" />
+                    <Button android:id="@+id/clearFailBtn" style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:text="@string/clear_failed" />
+                </LinearLayout>
             </LinearLayout>
             <TextView android:id="@+id/emptyView" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:gravity="center" android:padding="32dp"
@@ -147,11 +206,18 @@
         </LinearLayout>
 
         <!-- ============ SETTINGS (download settings only) ============ -->
-        <ScrollView android:id="@+id/settingsPane" android:layout_width="match_parent"
-            android:layout_height="match_parent" android:visibility="gone">
-            <LinearLayout android:id="@+id/settingsBox" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:orientation="vertical" />
-        </ScrollView>
+        <LinearLayout android:id="@+id/settingsPane" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:orientation="vertical" android:visibility="gone">
+            <EditText android:id="@+id/settingsSearch" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginEnd="12dp"
+                android:layout_marginStart="12dp" android:layout_marginTop="8dp" android:hint="@string/search_settings"
+                android:imeOptions="actionSearch" android:importantForAutofill="no" android:inputType="text"
+                android:maxLines="1" />
+            <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+                <LinearLayout android:id="@+id/settingsBox" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical" />
+            </ScrollView>
+        </LinearLayout>
 
         <!-- ============ DOWNLOAD SHEET ============ -->
         <View android:id="@+id/scrim" android:layout_width="match_parent" android:layout_height="match_parent"
@@ -189,6 +255,13 @@
                     <TextView android:id="@+id/metaView" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:layout_marginTop="2dp"
                         android:textAppearance="?attr/textAppearanceBodyMedium" />
+                    <TextView android:id="@+id/dupNote" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="6dp"
+                        android:text="@string/already_downloaded" android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorError" android:visibility="gone" />
+                    <EditText android:id="@+id/fileName" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="6dp" android:hint="@string/file_name_hint"
+                        android:importantForAutofill="no" android:inputType="text" android:maxLines="1" />
 
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:layout_marginTop="14dp" android:text="@string/presets"
@@ -295,9 +368,15 @@
                 <TextView android:id="@+id/sizeNote" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:layout_marginTop="12dp"
                         android:gravity="center" android:textAppearance="?attr/textAppearanceBodyMedium" />
-                <Button android:id="@+id/downloadBtn" android:layout_width="match_parent"
-                        android:layout_height="56dp" android:layout_marginTop="16dp"
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:orientation="horizontal">
+                    <Button android:id="@+id/audioBtn" style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="0dp" android:layout_height="56dp" android:layout_marginEnd="8dp"
+                        android:layout_weight="1" android:text="@string/audio_only_btn" />
+                    <Button android:id="@+id/downloadBtn" android:layout_width="0dp"
+                        android:layout_height="56dp" android:layout_weight="1.6"
                         android:text="@string/download" android:textSize="16sp" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

@@ -1,6 +1,5 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
 }
 
 // arm64-v8a only by default (keeps the APK small). For an x86_64 emulator: -Pytclip.abis=arm64-v8a,x86_64
@@ -9,7 +8,12 @@ val abis: List<String> = (project.findProperty("ytclip.abis") as String?)
     ?: listOf("arm64-v8a")
 
 // Optional signing of the release build: set these environment variables (see .github/workflows/build.yml).
-val releaseKeystore = providers.environmentVariable("YTCLIP_KEYSTORE_FILE").orNull
+// A path that does not exist is ignored, so a build without a signing key produces an unsigned APK instead of failing.
+val keystorePath = providers.environmentVariable("YTCLIP_KEYSTORE_FILE").orNull
+val releaseKeystore = keystorePath?.takeIf { it.isNotBlank() && file(it).isFile }
+if (!keystorePath.isNullOrBlank() && releaseKeystore == null) {
+    logger.warn("YTCLIP_KEYSTORE_FILE points to a file that does not exist; the release APK will be unsigned.")
+}
 
 android {
     namespace = "com.khaledmmg.ytclip"
@@ -18,17 +22,22 @@ android {
         applicationId = "com.khaledmmg.ytclip"
         minSdk = 29
         targetSdk = 35
-        versionCode = 20
-        versionName = "10.0"
+        versionCode = 21
+        versionName = "11.0"
         ndk { abiFilters += abis }
     }
     signingConfigs {
         create("release") {
-            if (!releaseKeystore.isNullOrBlank()) {
+            if (releaseKeystore != null) {
                 storeFile = file(releaseKeystore)
                 storePassword = providers.environmentVariable("YTCLIP_KEYSTORE_PASSWORD").orNull
                 keyAlias = providers.environmentVariable("YTCLIP_KEY_ALIAS").orNull
                 keyPassword = providers.environmentVariable("YTCLIP_KEY_PASSWORD").orNull
+                val missing = listOf("YTCLIP_KEYSTORE_PASSWORD", "YTCLIP_KEY_ALIAS", "YTCLIP_KEY_PASSWORD")
+                    .filter { providers.environmentVariable(it).orNull.isNullOrBlank() }
+                if (missing.isNotEmpty()) {
+                    throw GradleException("A signing key is configured but these are missing: ${missing.joinToString(", ")}")
+                }
             }
         }
     }
@@ -45,9 +54,20 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
     buildFeatures { viewBinding = true }
     packaging { jniLibs { useLegacyPackaging = true } }  // needed so yt-dlp/python/ffmpeg can run
+    // With built-in Kotlin only android.sourceSets may add Kotlin source directories. The sources live in
+    // src/main/java and src/test/java, so those folders are registered as Kotlin directories explicitly.
+    sourceSets {
+        getByName("main") { kotlin.directories += "src/main/java" }
+        getByName("test") { kotlin.directories += "src/test/java" }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
 }
 
 dependencies {
@@ -57,7 +77,7 @@ dependencies {
     implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.17.2")
     implementation("io.github.junkfood02.youtubedl-android:aria2c:$yt")
     implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.recyclerview:recyclerview:1.4.0")

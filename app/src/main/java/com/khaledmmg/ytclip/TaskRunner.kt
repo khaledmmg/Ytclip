@@ -232,7 +232,9 @@ internal fun DL.runTask(t: DL.Task): DL.Saved {
                 addOption("--downloader-args", "aria2c:--file-allocation=none") // no fake full-size files: real bytes only
             }
             val tag = if (o.audio || o.skipVideo) "" else " (%(height)sP)"
-            addOption("-o", "${t.dir.absolutePath}/${DL.nameTemplate()}$tag.%(ext)s")
+            // a name typed by the user is used as it is; otherwise the pattern chosen in Settings
+            val outName = if (o.name.isNotEmpty()) "${o.name}.%(ext)s" else "${DL.nameTemplate()}$tag.%(ext)s"
+            addOption("-o", "${t.dir.absolutePath}/$outName")
             if (prefs.getBoolean("restrict", false)) addOption("--restrict-filenames")
             if (prefs.getBoolean("nopart", false)) addOption("--no-part")
             if (!simple) addOption("--concurrent-fragments", FRAGS[prefs.getInt("frag", 2).coerceIn(0, 3)])

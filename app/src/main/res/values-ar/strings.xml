@@ -7,39 +7,51 @@
     <string name="account_imported">استخدام ملف تعريف الارتباط المستورد</string>
     <string name="account_not_linked">غير مرتبط — اضغط على أيقونة الحساب في التصفح</string>
     <string name="account_signed_in">تم تسجيل الدخول عبر تبويب التصفح</string>
+    <string name="add_site">إضافة موقع</string>
     <string name="added_n_downloads">تمت إضافة %1$s تنزيلات</string>
     <string name="added_to_downloads">تمت الإضافة إلى التنزيلات</string>
     <string name="advanced_add_yt_dlp">إعداد متقدم. أضف وسائط yt-dlp مفصولة بمسافات، مثل: --sleep-interval 2. كل وسيط يأخذ قيمة واحدة. مسار الإخراج وملفات تعريف الارتباط ومحرك التنزيل يديرها التطبيق ولا يمكن تغييرها هنا.</string>
+    <string name="already_downloaded">لقد حمّلت هذا الفيديو من قبل.</string>
     <string name="android_vr">Android VR</string>
     <string name="animations">الحركات</string>
+    <string name="app_language">لغة التطبيق</string>
     <string name="app_name">YtClip</string>
     <string name="app_version">الإصدار %1$s  ·  اضغط لمعرفة ما تغيّر</string>
+    <string name="appearance_amp_privacy">المظهر والخصوصية</string>
     <string name="ask_before_downloading">السؤال قبل التنزيل</string>
     <string name="audio_m4a">صوت M4A</string>
     <string name="audio_mp3_128k">صوت MP3 128K</string>
+    <string name="audio_only">صوت فقط</string>
+    <string name="audio_only_btn">صوت فقط</string>
     <string name="auto">تلقائي</string>
     <string name="auto_retry">إعادة المحاولة تلقائيًا</string>
     <string name="background_theme_label">الخلفية  (جرافيت · أسود خالص · منتصف الليل · فاتح · تلقائي)</string>
     <string name="backup">النسخ الاحتياطي</string>
     <string name="behaviour">السلوك</string>
     <string name="best_up_to_4k">الأفضل (حتى 4K)</string>
+    <string name="bitrate_kbps">%1$s ك.ب/ث</string>
     <string name="cancel">إلغاء</string>
     <string name="cancel_all">إلغاء الكل</string>
     <string name="cancel_all_downloads">إلغاء جميع التنزيلات؟</string>
     <string name="cc_badge">CC</string>
+    <string name="cd_fullscreen">ملء الشاشة</string>
     <string name="cd_google_account">حساب Google</string>
     <string name="cd_more">المزيد</string>
     <string name="cd_paste">لصق</string>
     <string name="cd_pause">إيقاف مؤقت</string>
+    <string name="cd_play">تشغيل أو إيقاف مؤقت</string>
     <string name="cd_search">بحث</string>
     <string name="cd_thumbnail">الصورة المصغّرة</string>
+    <string name="cd_video">فيديو</string>
     <string name="center_crops_the_thumbnail">يقص الصورة المصغّرة من المنتصف لتصبح مربعة</string>
     <string name="channel_title">القناة - العنوان</string>
     <string name="checks_once_a_day">يتحقق مرة واحدة يوميًا، باستخدام القناة أدناه</string>
     <string name="clear">مسح</string>
+    <string name="clear_failed">مسح الفاشلة</string>
     <string name="clear_history">مسح السجل</string>
     <string name="clear_picture_fast_playback">صورة واضحة، تشغيل سريع</string>
     <string name="clear_temporary_files">مسح الملفات المؤقتة</string>
+    <string name="clip_label_link">رابط</string>
     <string name="clip_of_about">مقطع %1$s من %2$s  ·  نحو %3$s</string>
     <string name="close">إغلاق</string>
     <string name="connection_lost_retrying">انقطع الاتصال — إعادة المحاولة (%1$s/2)…</string>
@@ -47,6 +59,8 @@
     <string name="cookies_imported">تم استيراد ملفات تعريف الارتباط</string>
     <string name="copied">تم النسخ</string>
     <string name="copy">نسخ</string>
+    <string name="copy_details">نسخ</string>
+    <string name="copy_link">نسخ الرابط</string>
     <string name="couldn_t_delete">تعذّر حذف هذا الملف.</string>
     <string name="couldn_t_import">تعذّر استيراد الملف: %1$s</string>
     <string name="couldn_t_read_details">تعذّرت قراءة التفاصيل (%1$s). لا يزال بإمكانك تجربة التنزيل.</string>
@@ -60,7 +74,20 @@
     <string name="default_label">الافتراضي</string>
     <string name="default_quality">الجودة الافتراضية</string>
     <string name="delete">حذف</string>
+    <string name="delete_n_files">حذف %1$s ملفات؟</string>
     <string name="delete_preset">حذف الإعداد المسبق؟</string>
+    <string name="delete_selected">حذف المحدد</string>
+    <string name="deleted_n_files">تم حذف %1$s ملفات</string>
+    <string name="detail_added">تاريخ الإضافة</string>
+    <string name="detail_bitrate">معدل البت</string>
+    <string name="detail_folder">المجلد</string>
+    <string name="detail_length">المدة</string>
+    <string name="detail_name">الاسم</string>
+    <string name="detail_resolution">الدقة</string>
+    <string name="detail_size">الحجم</string>
+    <string name="detail_tags">الوسوم</string>
+    <string name="detail_type">النوع</string>
+    <string name="details">التفاصيل</string>
     <string name="dismiss">تجاهل</string>
     <string name="don_t_record_downloads">عدم تسجيل التنزيلات</string>
     <string name="done">تم</string>
@@ -110,6 +137,8 @@
     <string name="err_unknown">خطأ غير معروف</string>
     <string name="error_text">%1$s\n%2$s\n\n%3$s</string>
     <string name="eta_left">باقٍ %1$s</string>
+    <string name="export_history">تصدير السجل بصيغة CSV</string>
+    <string name="export_history_sub">يحفظ قائمة التنزيلات المكتملة كملف جدول بيانات</string>
     <string name="extra_args_blocked">غير مسموح به هنا: %1$s</string>
     <string name="extra_args_needs_flag">\"%1$s\" يحتاج إلى علامة أمامه، على سبيل المثال --sleep-interval 2</string>
     <string name="extra_args_none">لا شيء  ·  للمستخدمين المتقدمين</string>
@@ -119,10 +148,17 @@
     <string name="extras">إضافات</string>
     <string name="fast_144p">سريع (144p)</string>
     <string name="fast_reading_recommended">قراءة سريعة (موصى بها)</string>
+    <string name="file_details">تفاصيل الملف</string>
     <string name="file_name">اسم الملف</string>
+    <string name="file_name_hint">اسم الملف (اختياري)</string>
+    <string name="file_too_large">هذا الملف كبير جدًا (أكثر من 5 ميغابايت).</string>
     <string name="files_amp_playlists">الملفات وقوائم التشغيل</string>
     <string name="files_stats">%1$s ملف  ·  %2$s</string>
     <string name="fillers">الحشو</string>
+    <string name="filter_all">الكل</string>
+    <string name="filter_audio">صوت</string>
+    <string name="filter_subtitled">ترجمة</string>
+    <string name="filter_video">فيديو</string>
     <string name="finished_downloads_are_not">لا تُضاف التنزيلات المكتملة إلى السجل</string>
     <string name="folder_location">Movies/%1$s  ·  Music/%2$s</string>
     <string name="folder_name">اسم المجلد</string>
@@ -133,6 +169,7 @@
     <string name="full_video_about">الفيديو كاملًا  ·  نحو %1$s</string>
     <string name="good_for_phones">مناسب للهواتف</string>
     <string name="google_account_linked">حساب Google مرتبط</string>
+    <string name="grab_links">التقاط الروابط</string>
     <string name="header_count">%1$s ترويسة</string>
     <string name="high_1080p">عالٍ (1080p)</string>
     <string name="high_720p">عالٍ (720p)</string>
@@ -144,17 +181,26 @@
     <string name="hint_user_agent">Mozilla/5.0 …</string>
     <string name="hint_yea">player_skip=webpage</string>
     <string name="history">السجل</string>
+    <string name="history_exported">تم تصدير %1$s إدخالات</string>
     <string name="history_items">%1$s عنصر  ·  اضغط للعرض</string>
     <string name="home">الرئيسية</string>
     <string name="import_cookies_txt">استيراد cookies.txt</string>
+    <string name="import_links">استيراد روابط من ملف نصي</string>
+    <string name="import_links_sub">تُعرض كل الروابط في الملف كدفعة واحدة (حتى 200)</string>
+    <string name="incognito">وضع التصفح الخفي</string>
+    <string name="incognito_off">متوقف: المتصفح يبقيك مسجلاً</string>
+    <string name="incognito_on">مفعّل: بلا ملفات تعريف ارتباط ولا سجل ولا عمليات بحث محفوظة</string>
     <string name="intro">المقدمة</string>
     <string name="jpg">JPG</string>
     <string name="keep_waiting">مواصلة الانتظار</string>
     <string name="keeps_a_short_log">يحتفظ بسجل قصير للتنزيلات المكتملة والفاشلة</string>
+    <string name="lang_arabic">العربية</string>
+    <string name="lang_english">English</string>
     <string name="language_code_e_g">رمز اللغة، مثل de وtr وru وhi</string>
     <string name="largest">الأكبر حجمًا</string>
     <string name="last_200_lines">آخر 200 سطر</string>
     <string name="length_x">المدة %1$s</string>
+    <string name="link_copied">تم نسخ الرابط</string>
     <string name="link_copied_download_it">تم نسخ رابط — هل تريد تنزيله؟</string>
     <string name="link_your_google_account">اربط حسابك في Google</string>
     <string name="live_or_unknown_length">بث مباشر أو مدة غير معروفة</string>
@@ -173,6 +219,7 @@
     <string name="mobile_web">Mobile web</string>
     <string name="mode_slider">شريط التمرير</string>
     <string name="mode_type">كتابة الوقت</string>
+    <string name="n_selected">%1$s محدد</string>
     <string name="name">الاسم</string>
     <string name="nav_browse">تصفّح</string>
     <string name="nav_downloads">التنزيلات</string>
@@ -182,6 +229,9 @@
     <string name="nightly">ليلية</string>
     <string name="no">لا</string>
     <string name="no_downloads_yet">لا توجد تنزيلات بعد</string>
+    <string name="no_history_to_export">لا يوجد سجل لتصديره بعد.</string>
+    <string name="no_links_in_file">لم يُعثر على روابط في هذا الملف.</string>
+    <string name="no_links_on_page">لم يُعثر على روابط فيديو في هذه الصفحة.</string>
     <string name="no_partial_files">بدون ملفات جزئية</string>
     <string name="nocert_confirm_message">لن يتحقق YtClip من شهادات HTTPS، لذا يمكن لأي شخص على الشبكة نفسها قراءة تنزيلاتك وتغييرها، وكذلك الشيفرة التي يحمّلها yt-dlp.\n\nيكون حلّال YouTube (شيفرة تُحمَّل من الخارج) متوقفًا أثناء تشغيل هذا الخيار، وقد تصبح التنزيلات بطيئة.</string>
     <string name="nocert_confirm_title">إيقاف التحقق من الشهادات؟</string>
@@ -216,6 +266,8 @@
     <string name="oldest">الأقدم</string>
     <string name="only_the_quick_qualities">تتوفر لهذا الفيديو الجودات السريعة فقط.</string>
     <string name="open">فتح</string>
+    <string name="open_link">فتح الرابط</string>
+    <string name="open_with">فتح بواسطة…</string>
     <string name="optional_features">ميزات اختيارية</string>
     <string name="other">أخرى…</string>
     <string name="other_with_code">أخرى: %1$s</string>
@@ -237,7 +289,9 @@
     <string name="phase_starting">جارٍ بدء التنزيل…</string>
     <string name="phase_subtitles">الترجمة…</string>
     <string name="phase_tags">الوسوم والفصول…</string>
+    <string name="play">تشغيل</string>
     <string name="player_client">عميل المشغّل</string>
+    <string name="player_error">تعذّر تشغيل هذا الملف هنا.</string>
     <string name="playlist">قائمة تشغيل</string>
     <string name="playlist_choose">جزء من قائمة تشغيل — اختر الفيديوهات</string>
     <string name="playlist_title">%1$s (%2$s)</string>
@@ -270,6 +324,10 @@
     <string name="q_mp3_320_desc">أعلى جودة MP3</string>
     <string name="quality">الجودة</string>
     <string name="quality_amp_format">الجودة والصيغة</string>
+    <string name="queue_active">%1$s نشط</string>
+    <string name="queue_hint">اضغط مطولاً على تنزيل لمزيد من الإجراءات</string>
+    <string name="queue_info">%1$s نشط · %2$s متبقٍ</string>
+    <string name="queue_info_eta">%1$s نشط · %2$s متبقٍ · حوالي %3$s</string>
     <string name="quicker_youtube_client_turn">عميل YouTube أسرع؛ أوقفه إذا تعذّر تحميل فيديو</string>
     <string name="read_playlists_in_full">قراءة قوائم التشغيل بالكامل</string>
     <string name="reading_formats">جارٍ قراءة الصيغ… %1$sث</string>
@@ -278,12 +336,16 @@
     <string name="ready_paste_a_link">جاهز. الصق رابطًا، أو تصفّح موقعًا ثم اضغط على تنزيل.</string>
     <string name="remember_site">تذكّر الخيارات لكل موقع</string>
     <string name="remember_site_sub">يختار مسبقًا آخر جودة وترجمة وإضافات استخدمتها في ذلك الموقع</string>
+    <string name="remove_site">إزالة %1$s؟</string>
     <string name="removes_accents_emoji_and">يزيل الحركات والرموز التعبيرية والأحرف الخاصة من أسماء الملفات</string>
     <string name="rename">إعادة تسمية</string>
     <string name="restore_settings_from_a">استعادة الإعدادات من ملف</string>
     <string name="restored_settings">تمت استعادة %1$s إعدادات</string>
     <string name="resume_all">استئناف الكل</string>
+    <string name="retried_n">إعادة محاولة %1$s تنزيلات</string>
+    <string name="retry_failed">إعادة المحاولة</string>
     <string name="routes_downloads_through_a">يمرّر التنزيلات عبر خادم وكيل. اتركه فارغًا للاتصال المباشر.</string>
+    <string name="run_next">تشغيل التالي</string>
     <string name="safe_file_names">أسماء ملفات آمنة</string>
     <string name="save">حفظ</string>
     <string name="save_automatic_subtitles">حفظ الترجمات التلقائية</string>
@@ -293,17 +355,22 @@
     <string name="saves_each_chapter_as">يحفظ كل فصل كملف مستقل</string>
     <string name="sb_n_categories">تمت إزالة %1$s فئات</string>
     <string name="sb_off">متوقف</string>
+    <string name="sc_audio">صوت</string>
+    <string name="sc_audio_long">لصق وتنزيل الصوت</string>
     <string name="sc_downloads">التنزيلات</string>
     <string name="sc_downloads_long">فتح تنزيلاتي</string>
     <string name="sc_paste">لصق وتنزيل</string>
     <string name="sc_paste_long">تنزيل الرابط الذي نسخته</string>
     <string name="schedule">الجدول الزمني</string>
+    <string name="search_settings">ابحث في الإعدادات</string>
     <string name="section_audio">الصوت</string>
     <string name="section_video">الفيديو</string>
+    <string name="select_all">تحديد الكل</string>
     <string name="self_promos">الترويج الذاتي</string>
     <string name="share">مشاركة</string>
     <string name="share_report">مشاركة التقرير</string>
     <string name="sharp_on_big_screens">واضح على الشاشات الكبيرة</string>
+    <string name="show_error">عرض الخطأ</string>
     <string name="shows_a_notification_with">يعرض إشعارًا باسم الملف المحفوظ</string>
     <string name="shows_a_prompt_when">يعرض اقتراحًا عند نسخ رابط فيديو</string>
     <string name="sign_in">تسجيل الدخول</string>
@@ -311,6 +378,11 @@
     <string name="sign_out">تسجيل الخروج</string>
     <string name="signed_out">تم تسجيل الخروج.</string>
     <string name="simultaneous_downloads">التنزيلات المتزامنة</string>
+    <string name="site_added">تمت إضافة %1$s</string>
+    <string name="site_address">العنوان (https://example.com)</string>
+    <string name="site_invalid">اسم الموقع أو عنوانه غير صالح.</string>
+    <string name="site_name">الاسم</string>
+    <string name="site_removed">تمت إزالة %1$s</string>
     <string name="skip_certificate_checks">تخطّي التحقق من الشهادات</string>
     <string name="skip_sponsors">تخطّي المقاطع الإعلانية (SponsorBlock)</string>
     <string name="slower_but_cuts_exactly">أبطأ، لكنه يقص عند الأوقات التي تحددها بدقة</string>
@@ -332,6 +404,16 @@
     <string name="start_now_message">%1$s\n\nهذا التنزيل في الانتظار (%2$s). هل تريد بدءه الآن، مع تجاهل الجدول الزمني وشرط Wi-Fi والشبكات محدودة البيانات؟</string>
     <string name="starting_engine">جارٍ تشغيل المحرك…</string>
     <string name="startup_failed">فشل بدء التشغيل: %1$s</string>
+    <string name="stat_failed">فاشلة في قائمة الانتظار</string>
+    <string name="stat_finished">التنزيلات المكتملة</string>
+    <string name="stat_library">الملفات في المكتبة</string>
+    <string name="stat_library_size">حجم المكتبة</string>
+    <string name="stat_queue">في قائمة الانتظار</string>
+    <string name="stat_today">اليوم</string>
+    <string name="stat_video_audio">فيديو / صوت</string>
+    <string name="stat_week">آخر 7 أيام</string>
+    <string name="statistics">إحصاءات</string>
+    <string name="statistics_sub">أعداد التنزيلات والمكتبة</string>
     <string name="status_failed">فشل: %1$s. اضغط لإعادة المحاولة.</string>
     <string name="status_paused">متوقف مؤقتًا</string>
     <string name="status_pct">· %1$s%%</string>
@@ -348,14 +430,17 @@
     <string name="subtitle_format">صيغة الترجمة</string>
     <string name="subtitle_language">لغة الترجمة</string>
     <string name="subtitles_translation">الترجمة النصية / الترجمة</string>
+    <string name="system_default">افتراضي النظام</string>
     <string name="tab_downloaded">تم التنزيل</string>
     <string name="tab_downloading">قيد التنزيل</string>
+    <string name="task_menu_title">إجراءات التنزيل</string>
     <string name="the_end_time_is">وقت النهاية بعد نهاية الفيديو.</string>
     <string name="the_end_time_must">يجب أن يكون وقت النهاية بعد وقت البداية.</string>
     <string name="the_engine_is_still">المحرك لا يزال قيد التشغيل. حاول مرة أخرى بعد قليل.</string>
     <string name="the_playlist_is_empty">قائمة التشغيل فارغة.</string>
     <string name="the_start_time_is">وقت البداية بعد نهاية الفيديو.</string>
     <string name="theme">المظهر</string>
+    <string name="theme_sub">الألوان والحركات</string>
     <string name="there_is_no_link">لا يوجد رابط في الحافظة.</string>
     <string name="they_will_use_your">ستستخدم الجودة الافتراضية من الإعدادات.</string>
     <string name="this_download_needs_about">يحتاج هذا التنزيل إلى نحو %1$s، لكن المساحة المتاحة %2$s فقط.</string>
@@ -408,6 +493,17 @@
     <string name="youtube_engine">محرك YouTube</string>
     <string name="yt_dlp_update_channel">قناة تحديث yt-dlp</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_11_0">
+        <item>11.0</item>
+        <item>• مشغّل مدمج جديد: اضغط على ملف محمَّل لمشاهدته أو الاستماع إليه، مع التحكم في السرعة وملء الشاشة والمشاركة.</item>
+        <item>• المكتبة: بحث، تصفية حسب الفيديو أو الصوت أو الترجمة، فرز، تحديد عدة ملفات لمشاركتها أو حذفها، وعرض تفاصيل الملف.</item>
+        <item>• أدوات قائمة الانتظار: تشغيل تنزيل تالٍ، إعادة محاولة التنزيلات الفاشلة أو مسحها، ومعرفة المتبقي والوقت المتوقع.</item>
+        <item>• نافذة التنزيل: اكتب اسم الملف بنفسك، وشاهد تحذيرًا عند تنزيل فيديو من قبل، وأضف الصوت فقط بضغطة واحدة.</item>
+        <item>• المتصفح: أضف مواقعك الخاصة، وتصفّح في الوضع الخفي (بلا ملفات تعريف ارتباط ولا سجل)، والتقط كل روابط الفيديو في الصفحة.</item>
+        <item>• شارك عدة روابط دفعة واحدة، أو استورد روابط من ملف نصي.</item>
+        <item>• الإعدادات: بحث، لغة التطبيق (النظام، الإنجليزية، العربية)، إحصاءات التنزيلات وتصدير السجل بصيغة CSV.</item>
+        <item>• اختصار جديد في المشغّل: الصق رابطًا ونزّله كملف صوتي.</item>
+    </string-array>
     <string-array name="changelog_10_0">
         <item>10.0</item>
         <item>• تُحفظ قائمة التنزيلات على الجهاز: إذا أغلق Android التطبيق، تعود تنزيلاتك عند فتحه مرة أخرى.</item>

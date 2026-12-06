@@ -20,6 +20,9 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -29,12 +32,23 @@ import kotlinx.coroutines.withContext
 
 /** The Settings tab: every settings row and the dialogs behind them. */
 
+/** One settings group: its header, its card and the rows inside it with their titles (for the search box). */
+internal class SettingGroup(val header: View, val card: View, val rows: MutableList<Pair<View, String>>)
+
 // =====================  SETTINGS (download settings only)  =====================
 
 internal fun MainActivity.setupSettings() {
-    ui.settingsBox.addView(TextView(this).apply {
+    settingGroups.clear()
+    settingsTitle = TextView(this).apply {
         text = getString(R.string.download_settings); textSize = 26f; setTypeface(typeface, Typeface.BOLD)
         setPadding(dp(22), dp(24), dp(22), dp(2))
+    }
+    ui.settingsBox.addView(settingsTitle)
+    addGroup(getString(R.string.appearance_amp_privacy))
+    addRow(getString(R.string.app_language), { languageLabel() }, { languageDialog() })
+    addRow(getString(R.string.theme), { getString(R.string.theme_sub) }, { themeDialog() })
+    addRow(getString(R.string.incognito), { getString(if (incognito) R.string.incognito_on else R.string.incognito_off) }, {
+        setIncognito(!incognito); refreshSettings()
     })
     addGroup(getString(R.string.quality_amp_format))
     choiceRow(getString(R.string.default_quality), "quality", listOf(getString(R.string.best_up_to_4k), getString(R.string.q_4k), getString(R.string.q_2k), getString(R.string.q_1080p), getString(R.string.q_720p), getString(R.string.q_480p), getString(R.string.q_360p), getString(R.string.audio_m4a), getString(R.string.audio_mp3_128k)), 0)
@@ -128,6 +142,9 @@ internal fun MainActivity.setupSettings() {
     addGroup(getString(R.string.files_amp_playlists))
     switchRow(getString(R.string.no_partial_files), "nopart", false) { getString(R.string.writes_the_final_file) }
     switchRow(getString(R.string.read_playlists_in_full), "noflat", false) { getString(R.string.slower_to_open_big) }
+    addRow(getString(R.string.import_links), { getString(R.string.import_links_sub) }, {
+        pickLinks.launch(arrayOf("*/*"))
+    })
 
     addGroup(getString(R.string.logs_amp_storage))
     switchRow(getString(R.string.log_downloads), "log", false) { getString(R.string.keeps_a_short_log) }
@@ -141,6 +158,10 @@ internal fun MainActivity.setupSettings() {
     addGroup(getString(R.string.history))
     switchRow(getString(R.string.don_t_record_downloads), "nohist", false) { getString(R.string.finished_downloads_are_not) }
     addRow(getString(R.string.download_history), { getString(R.string.history_items, History.all(this).size.toString()) }, { historyDialog() })
+    addRow(getString(R.string.statistics), { getString(R.string.statistics_sub) }, { statsDialog() })
+    addRow(getString(R.string.export_history), { getString(R.string.export_history_sub) }, {
+        if (History.all(this).isEmpty()) say(getString(R.string.no_history_to_export)) else saveHistory.launch("ytclip-history.csv")
+    })
     addGroup(getString(R.string.backup))
     addRow(getString(R.string.save_settings_to_a), { getString(R.string.download_settings_only_never) }, {
         saveSettings.launch("ytclip-settings.json")
@@ -151,6 +172,46 @@ internal fun MainActivity.setupSettings() {
     addGroup(getString(R.string.about))
     addRow(getString(R.string.what_s_new), { getString(R.string.app_version, appVersion()) }, { changelogDialog() })
     group = null
+    // the search box hides every row whose title does not contain the typed text
+    ui.settingsSearch.doAfterTextChanged { applySettingsFilter(it?.toString().orEmpty()) }
+}
+
+/** Shows only the settings rows whose title contains [query]; an empty query shows everything again. */
+internal fun MainActivity.applySettingsFilter(query: String) {
+    val needle = query.trim().lowercase()
+    settingGroups.forEach { g ->
+        var any = false
+        g.rows.forEach { (row, title) ->
+            val show = needle.isEmpty() || title.lowercase().contains(needle)
+            row.visibility = if (show) View.VISIBLE else View.GONE
+            if (show) any = true
+        }
+        g.header.visibility = if (any) View.VISIBLE else View.GONE
+        g.card.visibility = if (any) View.VISIBLE else View.GONE
+    }
+    settingsTitle?.visibility = if (needle.isEmpty()) View.VISIBLE else View.GONE
+}
+
+internal fun MainActivity.languageLabel(): String = when (prefs.getString("lang", "").orEmpty()) {
+    "en" -> getString(R.string.lang_english)
+    "ar" -> getString(R.string.lang_arabic)
+    else -> getString(R.string.system_default)
+}
+
+/** App language: follow the system, English or Arabic. The activity is recreated with the new language. */
+internal fun MainActivity.languageDialog() {
+    val tags = listOf("", "en", "ar")
+    val labels = arrayOf(getString(R.string.system_default), getString(R.string.lang_english), getString(R.string.lang_arabic))
+    val cur = prefs.getString("lang", "").orEmpty()
+    MaterialAlertDialogBuilder(this).setTitle(getString(R.string.app_language))
+        .setSingleChoiceItems(labels, tags.indexOf(cur).coerceAtLeast(0)) { d, i ->
+            d.dismiss()
+            if (tags[i] != cur) {
+                prefs.edit().putString("lang", tags[i]).apply()
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tags[i]))
+            }
+        }
+        .setNegativeButton(getString(R.string.cancel), null).show()
 }
 
 @Suppress("DEPRECATION")
@@ -158,7 +219,7 @@ internal fun MainActivity.appVersion(): String = runCatching { packageManager.ge
 
 /** Short list of what changed, shown from Settings > About. */
 internal fun MainActivity.changelogDialog() {
-    val text = resources.getStringArray(R.array.changelog_10_0).joinToString("\n")
+    val text = (resources.getStringArray(R.array.changelog_11_0) + resources.getStringArray(R.array.changelog_10_0)).joinToString("\n")
     MaterialAlertDialogBuilder(this).setTitle(getString(R.string.what_s_new)).setMessage(text)
         .setPositiveButton(getString(R.string.close), null).show()
 }
@@ -282,15 +343,18 @@ internal fun MainActivity.editExtraArgs() {
 
 /** iOS-style inset group: a small header and a rounded card that holds the rows. */
 internal fun MainActivity.addGroup(title: String) {
-    ui.settingsBox.addView(TextView(this).apply {
+    val header = TextView(this).apply {
         text = title.uppercase(); textSize = 12f; alpha = 0.6f; letterSpacing = 0.06f
         setPadding(dp(22), dp(20), dp(22), dp(6))
-    })
+    }
+    ui.settingsBox.addView(header)
     val inner = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     val card = com.google.android.material.card.MaterialCardView(this, null, com.google.android.material.R.attr.materialCardViewFilledStyle)
     card.addView(inner, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, W))
     ui.settingsBox.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, W).apply { setMargins(dp(12), 0, dp(12), 0) })
     group = inner
+    groupRows = mutableListOf()
+    settingGroups += SettingGroup(header, card, groupRows)
 }
 
 internal fun MainActivity.addRow(title: String, sub: () -> String, tap: () -> Unit, sw: MaterialSwitch? = null) {
@@ -313,6 +377,7 @@ internal fun MainActivity.addRow(title: String, sub: () -> String, tap: () -> Un
         if (g.childCount > 0) g.addView(View(this).apply { setBackgroundColor(0x22808080) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { marginStart = dp(16) })
         g.addView(row)
     } else ui.settingsBox.addView(row)
+    groupRows += row to title
     refreshers += { s.text = sub() }
 }
 

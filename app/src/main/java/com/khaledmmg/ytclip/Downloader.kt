@@ -56,10 +56,11 @@ object DL {
 
     // The list of flags the "Extra yt-dlp options" box may not use, and the check of that text, live in ExtraArgs.
 
+    /** [name] is a file name typed by the user; empty means the pattern chosen in Settings. */
     class Opts(
         val audio: Boolean, val h: Int, val trim: Boolean, val a: Int, val bEnd: Int, val accurate: Boolean,
         val subLang: String?, val embedSubs: Boolean, val thumb: Boolean, val skipVideo: Boolean,
-        val sponsor: Boolean, val afmt: String, val abr: String
+        val sponsor: Boolean, val afmt: String, val abr: String, val name: String = ""
     )
 
     class Task(
@@ -106,6 +107,8 @@ object DL {
     @Volatile var turboOk = false
     @Volatile var ffmpegOk = false
     @Volatile var version = ""
+    /** True while the browser is in incognito mode: downloads must not use the browser's cookies. */
+    @Volatile var incognito = false
 
     private var starting = false
     private var svcRunning = false
@@ -148,6 +151,11 @@ object DL {
                 }
                 ready = true
                 runCatching { DL.restoreQueue(); DL.sweepOrphans() }
+                // the first start after the duplicate check was added: take its list from the existing history
+                if (!prefs.getBoolean("done_seeded", false)) {
+                    History.all(app).asReversed().forEach { Done.add(app, it.link) }
+                    prefs.edit().putBoolean("done_seeded", true).apply()
+                }
                 change()
                 pump()
                 bgTasks()
@@ -352,6 +360,7 @@ object DL {
                 DL.notifyDone(app.getString(R.string.notif_saved, s.name) + (if (t.note.isEmpty()) "" else " · ${t.note}"), s.uri, s.mime)
                 if (!prefs.getBoolean("nohist", false)) runCatching {
                     History.add(app, History.Item(t.title.ifBlank { t.link }, t.link, s.name, t.o.audio, System.currentTimeMillis()))
+                    Done.add(app, t.link)
                 }
                 if (prefs.getBoolean("log", false)) DownloadLog.add(app, "OK  ${t.title.ifBlank { t.link }} -> ${s.name}")
                 runCatching { onSaved?.invoke() }
@@ -410,6 +419,30 @@ object DL {
     fun cancelAll() { tasks.toList().forEach { cancel(it) } }
     fun pauseAll() { tasks.toList().forEach { pause(it) } }
     fun resumeAll() { tasks.toList().forEach { if (it.st == St.PAUSED || it.st == St.FAILED) resume(it) } }
+
+    /** Moves a waiting download to the front of the line: it starts before the other queued downloads. */
+    fun runNext(t: Task) {
+        if (t.st == St.RUNNING || !tasks.remove(t)) return
+        tasks.add(t) // the queue is newest first and starts the oldest, so the last entry runs next
+        DL.saveQueue()
+        change(); pump()
+    }
+
+    fun retryFailed() { tasks.toList().filter { it.st == St.FAILED }.forEach { resume(it) } }
+    fun clearFailed() { tasks.toList().filter { it.st == St.FAILED }.forEach { cancel(it) } }
+    fun failedCount() = tasks.count { it.st == St.FAILED }
+
+    /** Bytes still expected for the downloads that are queued or running (0 when their sizes are not known). */
+    fun remainingBytes(): Long = snapshot().filter { it.st == St.RUNNING || it.st == St.QUEUED }.sumOf { t ->
+        if (t.est <= 0L) 0L else (t.est * (1.0 - t.pct.coerceIn(0f, 100f) / 100.0)).toLong()
+    }
+
+    /** Seconds until the running downloads are done at the current total speed, or -1 when that cannot be told. */
+    fun etaSeconds(): Long {
+        val sp = totalSpeed()
+        val left = remainingBytes()
+        return if (sp > 0L && left > 0L) left / sp else -1L
+    }
 
     /** Why the download must wait now (outside the schedule window, or metered network), or null to run. */
     private fun waitReason(t: Task): String? {

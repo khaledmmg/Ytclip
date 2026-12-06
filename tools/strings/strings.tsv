@@ -407,3 +407,88 @@ yes_cancel_all	Yes, cancel all	نعم، إلغاء الكل
 youtube_engine	YouTube engine	محرك YouTube
 yt_dlp_update_channel	yt-dlp update channel	قناة تحديث yt-dlp
 zero_speed	0 KB/s	0 KB/s
+add_site	Add site	إضافة موقع
+already_downloaded	You already downloaded this video.	لقد حمّلت هذا الفيديو من قبل.
+app_language	App language	لغة التطبيق
+appearance_amp_privacy	Appearance and privacy	المظهر والخصوصية
+audio_only	Audio only	صوت فقط
+audio_only_btn	Audio only	صوت فقط
+bitrate_kbps	%1$s kbps	%1$s ك.ب/ث
+cd_fullscreen	Fullscreen	ملء الشاشة
+cd_play	Play or pause	تشغيل أو إيقاف مؤقت
+cd_video	Video	فيديو
+clear_failed	Clear failed	مسح الفاشلة
+clip_label_link	Link	رابط
+copy_details	Copy	نسخ
+copy_link	Copy link	نسخ الرابط
+delete_n_files	Delete %1$s files?	حذف %1$s ملفات؟
+delete_selected	Delete selected	حذف المحدد
+deleted_n_files	Deleted %1$s files	تم حذف %1$s ملفات
+detail_added	Added	تاريخ الإضافة
+detail_bitrate	Bitrate	معدل البت
+detail_folder	Folder	المجلد
+detail_length	Length	المدة
+detail_name	Name	الاسم
+detail_resolution	Resolution	الدقة
+detail_size	Size	الحجم
+detail_tags	Tags	الوسوم
+detail_type	Type	النوع
+details	Details	التفاصيل
+export_history	Export history as CSV	تصدير السجل بصيغة CSV
+export_history_sub	Saves the list of finished downloads as a spreadsheet file	يحفظ قائمة التنزيلات المكتملة كملف جدول بيانات
+file_details	File details	تفاصيل الملف
+file_name_hint	File name (optional)	اسم الملف (اختياري)
+file_too_large	That file is too large (over 5 MB).	هذا الملف كبير جدًا (أكثر من 5 ميغابايت).
+filter_all	All	الكل
+filter_audio	Audio	صوت
+filter_subtitled	Subtitles	ترجمة
+filter_video	Video	فيديو
+grab_links	Grab links	التقاط الروابط
+history_exported	Exported %1$s entries	تم تصدير %1$s إدخالات
+import_links	Import links from a text file	استيراد روابط من ملف نصي
+import_links_sub	Every link in the file is offered as one batch (up to 200)	تُعرض كل الروابط في الملف كدفعة واحدة (حتى 200)
+incognito	Incognito mode	وضع التصفح الخفي
+incognito_off	Off: the browser keeps you signed in	متوقف: المتصفح يبقيك مسجلاً
+incognito_on	On: no cookies, no history, no saved searches	مفعّل: بلا ملفات تعريف ارتباط ولا سجل ولا عمليات بحث محفوظة
+lang_arabic	العربية	العربية
+lang_english	English	English
+link_copied	Link copied	تم نسخ الرابط
+n_selected	%1$s selected	%1$s محدد
+no_history_to_export	There is no history to export yet.	لا يوجد سجل لتصديره بعد.
+no_links_in_file	No links were found in that file.	لم يُعثر على روابط في هذا الملف.
+no_links_on_page	No video links were found on this page.	لم يُعثر على روابط فيديو في هذه الصفحة.
+open_link	Open link	فتح الرابط
+open_with	Open with…	فتح بواسطة…
+play	Play	تشغيل
+player_error	This file could not be played here.	تعذّر تشغيل هذا الملف هنا.
+queue_active	%1$s active	%1$s نشط
+queue_hint	Long-press a download for more actions	اضغط مطولاً على تنزيل لمزيد من الإجراءات
+queue_info	%1$s active · %2$s left	%1$s نشط · %2$s متبقٍ
+queue_info_eta	%1$s active · %2$s left · about %3$s	%1$s نشط · %2$s متبقٍ · حوالي %3$s
+remove_site	Remove %1$s?	إزالة %1$s؟
+retried_n	Retrying %1$s downloads	إعادة محاولة %1$s تنزيلات
+retry_failed	Retry failed	إعادة المحاولة
+run_next	Run next	تشغيل التالي
+sc_audio	Audio	صوت
+sc_audio_long	Paste & download audio	لصق وتنزيل الصوت
+search_settings	Search settings	ابحث في الإعدادات
+select_all	Select all	تحديد الكل
+show_error	Show error	عرض الخطأ
+site_added	Added %1$s	تمت إضافة %1$s
+site_address	Address (https://example.com)	العنوان (https://example.com)
+site_invalid	That is not a valid site name or address.	اسم الموقع أو عنوانه غير صالح.
+site_name	Name	الاسم
+site_removed	Removed %1$s	تمت إزالة %1$s
+stat_failed	Failed in the queue	فاشلة في قائمة الانتظار
+stat_finished	Finished downloads	التنزيلات المكتملة
+stat_library	Files in the library	الملفات في المكتبة
+stat_library_size	Library size	حجم المكتبة
+stat_queue	Waiting in the queue	في قائمة الانتظار
+stat_today	Today	اليوم
+stat_video_audio	Video / audio	فيديو / صوت
+stat_week	Last 7 days	آخر 7 أيام
+statistics	Statistics	إحصاءات
+statistics_sub	Counts of your downloads and library	أعداد التنزيلات والمكتبة
+system_default	System default	افتراضي النظام
+task_menu_title	Download actions	إجراءات التنزيل
+theme_sub	Colours and animations	الألوان والحركات

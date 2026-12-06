@@ -30,12 +30,17 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.khaledmmg.ytclip.databinding.ActivityMainBinding
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 class MainActivity : AppCompatActivity() {
@@ -44,6 +49,8 @@ class MainActivity : AppCompatActivity() {
     internal val W = ViewGroup.LayoutParams.WRAP_CONTENT
     internal var items = listOf<Item>()
     internal var showQueue = true
+    internal val selected = mutableSetOf<Uri>() // files picked in the library (multi-select)
+    internal var incognito = false              // browser incognito mode; never saved, so it is off at every start
 
     // download-sheet state
     internal var link = ""
@@ -59,7 +66,11 @@ class MainActivity : AppCompatActivity() {
     internal var cntBps = 0
     private var startTab = 0
     private var pasteRequest = false
+    private var pasteAudio = false
     internal var group: LinearLayout? = null
+    internal var groupRows = mutableListOf<Pair<View, String>>()       // rows of the settings group being built
+    internal val settingGroups = mutableListOf<SettingGroup>()         // every settings group, for the search box
+    internal var settingsTitle: View? = null
     internal val suggestRun = Runnable { fetchSuggestions(ui.searchBox.text.toString().trim()) }
     internal val previews = HashMap<String, Pair<String, Bitmap?>>()
     internal val lens = HashMap<String, Int>()
@@ -77,7 +88,7 @@ class MainActivity : AppCompatActivity() {
 
     internal var browseUrl = ""
     internal var pendingUrl: String? = null
-    private var sharedLink = ""
+    private var sharedLinks = listOf<String>()
     private var lastClip = ""
     private var lastClipTs = -1L
     internal var sheetGen = 0
@@ -88,10 +99,12 @@ class MainActivity : AppCompatActivity() {
     internal var taskRows = listOf<TaskRow>()
     internal val prefs by lazy { getSharedPreferences("ytclip", MODE_PRIVATE) }
 
-    internal val sites = listOf(
+    internal val defaultSites = listOf(
         "YouTube" to "https://m.youtube.com", "Facebook" to "https://m.facebook.com",
         "Instagram" to "https://www.instagram.com", "TikTok" to "https://www.tiktok.com", "X" to "https://x.com"
     )
+    /** The tabs of the browser: the built-in sites followed by the ones the user added. */
+    internal var sites = defaultSites
     internal val bgPreview = listOf(0xFF0F0F10, 0xFF000000, 0xFF080C1C, 0xFFF5F5F7).map { it.toInt() }
     internal val accents = listOf(
         0xFFFFD60A, 0xFF2F80FF, 0xFF00E676, 0xFFFF3B3B, 0xFF8B5CFF,
@@ -120,6 +133,30 @@ class MainActivity : AppCompatActivity() {
             .onSuccess { say(getString(R.string.restored_settings, it.toString())); recreate() }
             .onFailure { say(getString(R.string.couldn_t_restore, msgOf(it, getString(R.string.err_unknown)))) }
     }
+    /** Picks a text file and offers every link in it as a batch. */
+    internal val pickLinks = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        lifecycleScope.launch {
+            val size = withContext(Dispatchers.IO) {
+                runCatching { contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } }.getOrNull() ?: -1L
+            }
+            val text = withContext(Dispatchers.IO) {
+                if (size > 5L * 1024 * 1024) "" else // a huge file is certainly not a list of links
+                    runCatching { contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull().orEmpty()
+            }
+            val urls = allUrls(text).take(200)
+            if (urls.isNotEmpty()) batchDialog(urls)
+            else say(getString(if (size > 5L * 1024 * 1024) R.string.file_too_large else R.string.no_links_in_file))
+        }
+    }
+    internal val saveHistory = registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri == null) return@registerForActivityResult
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { runCatching { exportHistory(uri) } }
+                .onSuccess { say(getString(R.string.history_exported, it.toString())) }
+                .onFailure { say(getString(R.string.couldn_t_save, msgOf(it, getString(R.string.err_unknown)))) }
+        }
+    }
     internal val prefetch = Runnable {
         if (DL.ready && ytRe.containsMatchIn(browseUrl)) {
             DL.info(browseUrl)
@@ -132,6 +169,12 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         DL.attach(this)
         installCrashHandler()
+        // The language chosen in Settings. AppCompat applies it to this process; below Android 13 the system
+        // does not keep it, so it is stored in the settings and applied again at every start.
+        val wantLang = prefs.getString("lang", "").orEmpty()
+        if (AppCompatDelegate.getApplicationLocales().toLanguageTags() != wantLang) {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(wantLang))
+        }
         night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         var bgIdx = prefs.getInt("bg", DEFAULT_MODE)
         if (bgIdx == 4) bgIdx = if (night) DEFAULT_BG else 3 // "Auto" follows the system; dark uses midnight blue
@@ -141,6 +184,8 @@ class MainActivity : AppCompatActivity() {
         ui = ActivityMainBinding.inflate(layoutInflater)
         setContentView(ui.root)
         handleShare(intent)
+        sites = defaultSites + CustomSites.load(prefs)
+        showQueue = prefs.getBoolean("showQueue", true)
         setupBrowse(); setupSheet(); buildTrimTools(); setupDownloads(); setupSettings()
 
         ui.nav.setOnItemSelectedListener { item ->
@@ -159,6 +204,7 @@ class MainActivity : AppCompatActivity() {
             override fun handleOnBackPressed() {
                 when {
                     ui.sheet.visibility == View.VISIBLE -> hideSheet()
+                    selected.isNotEmpty() -> clearSelection()
                     ui.nav.selectedItemId != R.id.nav_browse -> ui.nav.selectedItemId = R.id.nav_browse
                     ui.web.visibility == View.VISIBLE && ui.web.canGoBack() -> ui.web.goBack()
                     ui.web.visibility == View.VISIBLE -> ui.tabs.getTabAt(0)?.select()
@@ -179,8 +225,9 @@ class MainActivity : AppCompatActivity() {
             if (err != null) say(getString(R.string.startup_failed, err))
             else {
                 say(getString(R.string.ready_paste_a_link), false)
-                if (sharedLink.isNotEmpty()) openSheet(sharedLink)
+                if (sharedLinks.isNotEmpty()) openShared()
                 if (pasteRequest && hasWindowFocus()) doPaste()
+                if (pasteAudio && hasWindowFocus()) doPasteAudio()
             }
         }
         refreshTasks()
@@ -195,15 +242,33 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleShare(intent)
-        if (sharedLink.isNotEmpty() && DL.ready) openSheet(sharedLink)
+        if (DL.ready) {
+            if (sharedLinks.isNotEmpty()) openShared()
+            if (pasteRequest && hasWindowFocus()) doPaste()
+            if (pasteAudio && hasWindowFocus()) doPasteAudio()
+        }
         if (startTab != 0) { ui.nav.selectedItemId = startTab; startTab = 0 }
     }
 
+    /** Links that came from Share or from opening a link with YtClip: one opens the sheet, several open the batch dialog. */
+    private fun openShared() {
+        val links = sharedLinks
+        sharedLinks = emptyList()
+        if (links.size > 1) batchDialog(links) else if (links.size == 1) openSheet(links[0])
+    }
+
     private fun handleShare(i: Intent?) {
-        if (i?.action == Intent.ACTION_SEND) sharedLink = extractUrl(i.getStringExtra(Intent.EXTRA_TEXT).orEmpty())
-        else if (i?.action == Intent.ACTION_VIEW) sharedLink = i.dataString.orEmpty()
-        else if (i?.action == "$packageName.OPEN_DOWNLOADS") startTab = R.id.nav_downloads
-        else if (i?.action == "$packageName.PASTE") pasteRequest = true
+        when (i?.action) {
+            Intent.ACTION_SEND -> {
+                val text = i.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+                sharedLinks = allUrls(text)
+                if (sharedLinks.isEmpty() && text.isNotBlank()) say(getString(R.string.there_is_no_link))
+            }
+            Intent.ACTION_VIEW -> sharedLinks = listOfNotNull(i.dataString?.takeIf { it.isNotBlank() })
+            "$packageName.OPEN_DOWNLOADS" -> startTab = R.id.nav_downloads
+            "$packageName.PASTE" -> pasteRequest = true
+            "$packageName.PASTE_AUDIO" -> pasteAudio = true
+        }
     }
 
     override fun onResume() {
@@ -221,6 +286,7 @@ class MainActivity : AppCompatActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus && pasteRequest && DL.ready) { doPaste(); return }
+        if (hasFocus && pasteAudio && DL.ready) { doPasteAudio(); return }
         if (!hasFocus || !DL.ready || ui.nav.selectedItemId != R.id.nav_browse || ui.sheet.visibility == View.VISIBLE) return
         if (!prefs.getBoolean("clipwatch", true)) return // optional: Settings > Optional features
         // Read the clipboard only when its content changed since the last look (Android shows a toast on every read).
@@ -242,6 +308,13 @@ class MainActivity : AppCompatActivity() {
         pasteRequest = false
         val u = extractUrl(clipText())
         if (u.isNotEmpty()) openSheet(u) else say(getString(R.string.there_is_no_link))
+    }
+
+    /** From the "Paste & download audio" launcher shortcut: the link in the clipboard is queued as audio. */
+    private fun doPasteAudio() {
+        pasteAudio = false
+        val u = extractUrl(clipText())
+        if (u.isNotEmpty()) quickAdd(listOf(u), audio = true) else say(getString(R.string.there_is_no_link))
     }
 
     // =====================  notifications, crash report  =====================

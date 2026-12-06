@@ -7,40 +7,52 @@
     <string name="account_imported">Using the imported cookies file</string>
     <string name="account_not_linked">Not linked — tap the account icon in Browse</string>
     <string name="account_signed_in">Signed in through the Browse tab</string>
+    <string name="add_site">Add site</string>
     <string name="added_n_downloads">Added %1$s downloads</string>
     <string name="added_to_downloads">Added to downloads</string>
     <string name="advanced_add_yt_dlp">Advanced. Add yt-dlp flags separated by spaces, for example: --sleep-interval 2. Each flag takes one value. Output path, cookies and the download engine are managed by the app and cannot be changed here.</string>
+    <string name="already_downloaded">You already downloaded this video.</string>
     <string name="android_vr">Android VR</string>
     <string name="animations">Animations</string>
+    <string name="app_language">App language</string>
     <string name="app_name">YtClip</string>
     <string name="app_version">Version %1$s  ·  tap to see what changed</string>
+    <string name="appearance_amp_privacy">Appearance and privacy</string>
     <string name="ask_before_downloading">Ask before downloading</string>
     <string name="audio_m4a">Audio M4A</string>
     <string name="audio_mp3_128k">Audio MP3 128K</string>
+    <string name="audio_only">Audio only</string>
+    <string name="audio_only_btn">Audio only</string>
     <string name="auto">Auto</string>
     <string name="auto_retry">Auto-retry</string>
     <string name="background_theme_label">Background  (Graphite · Pure black · Midnight · Light · Auto)</string>
     <string name="backup">Backup</string>
     <string name="behaviour">Behaviour</string>
     <string name="best_up_to_4k">Best (up to 4K)</string>
+    <string name="bitrate_kbps">%1$s kbps</string>
     <string name="cancel">Cancel</string>
     <string name="cancel_all">Cancel all</string>
     <string name="cancel_all_downloads">Cancel all downloads?</string>
     <string name="cc_badge">CC</string>
+    <string name="cd_fullscreen">Fullscreen</string>
     <string name="cd_google_account">Google account</string>
     <string name="cd_more">More</string>
     <string name="cd_paste">Paste</string>
     <string name="cd_pause">Pause</string>
+    <string name="cd_play">Play or pause</string>
     <string name="cd_search">Search</string>
     <string name="cd_thumbnail">Thumbnail</string>
+    <string name="cd_video">Video</string>
     <string name="center_crops_the_thumbnail">Center-crops the thumbnail to a square</string>
     <string name="channel_title">Channel - Title</string>
     <string name="checks_once_a_day">Checks once a day, using the channel below</string>
     <string name="clear">Clear</string>
+    <string name="clear_failed">Clear failed</string>
     <string name="clear_history">Clear history</string>
     <string name="clear_picture_fast_playback">Clear picture, fast playback</string>
     <string name="clear_temporary_files">Clear temporary files</string>
     <string name="clip_label_error" translatable="false">YtClip error</string>
+    <string name="clip_label_link">Link</string>
     <string name="clip_of_about">Clip %1$s of %2$s  ·  about %3$s</string>
     <string name="close">Close</string>
     <string name="connection_lost_retrying">Connection lost — retrying (%1$s/2)…</string>
@@ -48,6 +60,8 @@
     <string name="cookies_imported">Cookies imported</string>
     <string name="copied">Copied</string>
     <string name="copy">Copy</string>
+    <string name="copy_details">Copy</string>
+    <string name="copy_link">Copy link</string>
     <string name="couldn_t_delete">Couldn\'t delete this file.</string>
     <string name="couldn_t_import">Couldn\'t import the file: %1$s</string>
     <string name="couldn_t_read_details">Couldn\'t read details (%1$s). You can still try Download.</string>
@@ -61,7 +75,20 @@
     <string name="default_label">Default</string>
     <string name="default_quality">Default quality</string>
     <string name="delete">Delete</string>
+    <string name="delete_n_files">Delete %1$s files?</string>
     <string name="delete_preset">Delete preset?</string>
+    <string name="delete_selected">Delete selected</string>
+    <string name="deleted_n_files">Deleted %1$s files</string>
+    <string name="detail_added">Added</string>
+    <string name="detail_bitrate">Bitrate</string>
+    <string name="detail_folder">Folder</string>
+    <string name="detail_length">Length</string>
+    <string name="detail_name">Name</string>
+    <string name="detail_resolution">Resolution</string>
+    <string name="detail_size">Size</string>
+    <string name="detail_tags">Tags</string>
+    <string name="detail_type">Type</string>
+    <string name="details">Details</string>
     <string name="dismiss">Dismiss</string>
     <string name="don_t_record_downloads">Don\'t record downloads</string>
     <string name="done">Done</string>
@@ -111,6 +138,8 @@
     <string name="err_unknown">Unknown error</string>
     <string name="error_text">%1$s\n%2$s\n\n%3$s</string>
     <string name="eta_left">%1$s left</string>
+    <string name="export_history">Export history as CSV</string>
+    <string name="export_history_sub">Saves the list of finished downloads as a spreadsheet file</string>
     <string name="extra_args_blocked">Not allowed here: %1$s</string>
     <string name="extra_args_needs_flag">\"%1$s\" needs a flag in front of it, for example --sleep-interval 2</string>
     <string name="extra_args_none">None  ·  for advanced users</string>
@@ -120,10 +149,17 @@
     <string name="extras">Extras</string>
     <string name="fast_144p">Fast (144p)</string>
     <string name="fast_reading_recommended">Fast reading (recommended)</string>
+    <string name="file_details">File details</string>
     <string name="file_name">File name</string>
+    <string name="file_name_hint">File name (optional)</string>
+    <string name="file_too_large">That file is too large (over 5 MB).</string>
     <string name="files_amp_playlists">Files &amp; playlists</string>
     <string name="files_stats">%1$s files  ·  %2$s</string>
     <string name="fillers">Fillers</string>
+    <string name="filter_all">All</string>
+    <string name="filter_audio">Audio</string>
+    <string name="filter_subtitled">Subtitles</string>
+    <string name="filter_video">Video</string>
     <string name="finished_downloads_are_not">Finished downloads are not added to the history</string>
     <string name="folder_location">Movies/%1$s  ·  Music/%2$s</string>
     <string name="folder_name">Folder name</string>
@@ -134,6 +170,7 @@
     <string name="full_video_about">Full video  ·  about %1$s</string>
     <string name="good_for_phones">Good for phones</string>
     <string name="google_account_linked">Google account linked</string>
+    <string name="grab_links">Grab links</string>
     <string name="header_count">%1$s header(s)</string>
     <string name="high_1080p">High (1080p)</string>
     <string name="high_720p">High (720p)</string>
@@ -145,17 +182,26 @@
     <string name="hint_user_agent">Mozilla/5.0 …</string>
     <string name="hint_yea">player_skip=webpage</string>
     <string name="history">History</string>
+    <string name="history_exported">Exported %1$s entries</string>
     <string name="history_items">%1$s items  ·  tap to view</string>
     <string name="home">Home</string>
     <string name="import_cookies_txt">Import cookies.txt</string>
+    <string name="import_links">Import links from a text file</string>
+    <string name="import_links_sub">Every link in the file is offered as one batch (up to 200)</string>
+    <string name="incognito">Incognito mode</string>
+    <string name="incognito_off">Off: the browser keeps you signed in</string>
+    <string name="incognito_on">On: no cookies, no history, no saved searches</string>
     <string name="intro">Intro</string>
     <string name="jpg">JPG</string>
     <string name="keep_waiting">Keep waiting</string>
     <string name="keeps_a_short_log">Keeps a short log of finished and failed downloads</string>
+    <string name="lang_arabic">العربية</string>
+    <string name="lang_english">English</string>
     <string name="language_code_e_g">Language code, e.g. de, tr, ru, hi</string>
     <string name="largest">Largest</string>
     <string name="last_200_lines">Last 200 lines</string>
     <string name="length_x">Length %1$s</string>
+    <string name="link_copied">Link copied</string>
     <string name="link_copied_download_it">Link copied — download it?</string>
     <string name="link_your_google_account">Link your Google account</string>
     <string name="live_or_unknown_length">Live or unknown length</string>
@@ -174,6 +220,7 @@
     <string name="mobile_web">Mobile web</string>
     <string name="mode_slider">Slider</string>
     <string name="mode_type">Type time</string>
+    <string name="n_selected">%1$s selected</string>
     <string name="name">Name</string>
     <string name="nav_browse">Browse</string>
     <string name="nav_downloads">Downloads</string>
@@ -183,6 +230,9 @@
     <string name="nightly">Nightly</string>
     <string name="no">No</string>
     <string name="no_downloads_yet">No downloads yet</string>
+    <string name="no_history_to_export">There is no history to export yet.</string>
+    <string name="no_links_in_file">No links were found in that file.</string>
+    <string name="no_links_on_page">No video links were found on this page.</string>
     <string name="no_partial_files">No partial files</string>
     <string name="nocert_confirm_message">YtClip will not verify HTTPS certificates, so anyone on the same network can read and change your downloads and the code yt-dlp loads.\n\nThe YouTube solver (downloaded code) is switched off while this is on, and downloads may become slow.</string>
     <string name="nocert_confirm_title">Turn off certificate checks?</string>
@@ -217,6 +267,8 @@
     <string name="oldest">Oldest</string>
     <string name="only_the_quick_qualities">Only the quick qualities are available for this video.</string>
     <string name="open">Open</string>
+    <string name="open_link">Open link</string>
+    <string name="open_with">Open with…</string>
     <string name="optional_features">Optional features</string>
     <string name="other">Other…</string>
     <string name="other_with_code">Other: %1$s</string>
@@ -238,7 +290,9 @@
     <string name="phase_starting">Starting download…</string>
     <string name="phase_subtitles">Subtitles…</string>
     <string name="phase_tags">Tags &amp; chapters…</string>
+    <string name="play">Play</string>
     <string name="player_client">Player client</string>
+    <string name="player_error">This file could not be played here.</string>
     <string name="playlist">Playlist</string>
     <string name="playlist_choose">Part of a playlist — choose videos</string>
     <string name="playlist_title">%1$s (%2$s)</string>
@@ -271,6 +325,10 @@
     <string name="q_mp3_320_desc">Highest MP3 quality</string>
     <string name="quality">Quality</string>
     <string name="quality_amp_format">Quality &amp; format</string>
+    <string name="queue_active">%1$s active</string>
+    <string name="queue_hint">Long-press a download for more actions</string>
+    <string name="queue_info">%1$s active · %2$s left</string>
+    <string name="queue_info_eta">%1$s active · %2$s left · about %3$s</string>
     <string name="quicker_youtube_client_turn">Quicker YouTube client; turn off if a video fails to load</string>
     <string name="read_playlists_in_full">Read playlists in full</string>
     <string name="reading_formats">Reading formats… %1$ss</string>
@@ -279,12 +337,16 @@
     <string name="ready_paste_a_link">Ready. Paste a link, or browse a site and tap Download.</string>
     <string name="remember_site">Remember options per site</string>
     <string name="remember_site_sub">Pre-selects the last quality, subtitles and extras you used on that site</string>
+    <string name="remove_site">Remove %1$s?</string>
     <string name="removes_accents_emoji_and">Removes accents, emoji and special characters from file names</string>
     <string name="rename">Rename</string>
     <string name="restore_settings_from_a">Restore settings from a file</string>
     <string name="restored_settings">Restored %1$s settings</string>
     <string name="resume_all">Resume all</string>
+    <string name="retried_n">Retrying %1$s downloads</string>
+    <string name="retry_failed">Retry failed</string>
     <string name="routes_downloads_through_a">Routes downloads through a proxy server. Leave empty to connect directly.</string>
+    <string name="run_next">Run next</string>
     <string name="safe_file_names">Safe file names</string>
     <string name="save">Save</string>
     <string name="save_automatic_subtitles">Save automatic subtitles</string>
@@ -294,17 +356,22 @@
     <string name="saves_each_chapter_as">Saves each chapter as its own file</string>
     <string name="sb_n_categories">%1$s categories removed</string>
     <string name="sb_off">Off</string>
+    <string name="sc_audio">Audio</string>
+    <string name="sc_audio_long">Paste &amp; download audio</string>
     <string name="sc_downloads">Downloads</string>
     <string name="sc_downloads_long">Open my downloads</string>
     <string name="sc_paste">Paste &amp; download</string>
     <string name="sc_paste_long">Download the link I copied</string>
     <string name="schedule">Schedule</string>
+    <string name="search_settings">Search settings</string>
     <string name="section_audio">Audio</string>
     <string name="section_video">Video</string>
+    <string name="select_all">Select all</string>
     <string name="self_promos">Self promos</string>
     <string name="share">Share</string>
     <string name="share_report">Share report</string>
     <string name="sharp_on_big_screens">Sharp on big screens</string>
+    <string name="show_error">Show error</string>
     <string name="shows_a_notification_with">Shows a notification with the saved file name</string>
     <string name="shows_a_prompt_when">Shows a prompt when a video link is copied</string>
     <string name="sign_in">Sign in</string>
@@ -312,6 +379,11 @@
     <string name="sign_out">Sign out</string>
     <string name="signed_out">Signed out.</string>
     <string name="simultaneous_downloads">Simultaneous downloads</string>
+    <string name="site_added">Added %1$s</string>
+    <string name="site_address">Address (https://example.com)</string>
+    <string name="site_invalid">That is not a valid site name or address.</string>
+    <string name="site_name">Name</string>
+    <string name="site_removed">Removed %1$s</string>
     <string name="skip_certificate_checks">Skip certificate checks</string>
     <string name="skip_sponsors">Skip sponsor segments (SponsorBlock)</string>
     <string name="slower_but_cuts_exactly">Slower, but cuts exactly at your times</string>
@@ -333,6 +405,16 @@
     <string name="start_now_message">%1$s\n\nThis download is waiting (%2$s). Start it now, ignoring the schedule, Wi-Fi-only and metered-network pauses?</string>
     <string name="starting_engine">Starting engine…</string>
     <string name="startup_failed">Startup failed: %1$s</string>
+    <string name="stat_failed">Failed in the queue</string>
+    <string name="stat_finished">Finished downloads</string>
+    <string name="stat_library">Files in the library</string>
+    <string name="stat_library_size">Library size</string>
+    <string name="stat_queue">Waiting in the queue</string>
+    <string name="stat_today">Today</string>
+    <string name="stat_video_audio">Video / audio</string>
+    <string name="stat_week">Last 7 days</string>
+    <string name="statistics">Statistics</string>
+    <string name="statistics_sub">Counts of your downloads and library</string>
     <string name="status_failed">Failed: %1$s. Tap to retry.</string>
     <string name="status_paused">Paused</string>
     <string name="status_pct">· %1$s%%</string>
@@ -349,14 +431,17 @@
     <string name="subtitle_format">Subtitle format</string>
     <string name="subtitle_language">Subtitle language</string>
     <string name="subtitles_translation">Subtitles / translation</string>
+    <string name="system_default">System default</string>
     <string name="tab_downloaded">Downloaded</string>
     <string name="tab_downloading">Downloading</string>
+    <string name="task_menu_title">Download actions</string>
     <string name="the_end_time_is">The end time is after the end of the video.</string>
     <string name="the_end_time_must">The end time must be after the start time.</string>
     <string name="the_engine_is_still">The engine is still starting. Try again in a moment.</string>
     <string name="the_playlist_is_empty">The playlist is empty.</string>
     <string name="the_start_time_is">The start time is after the end of the video.</string>
     <string name="theme">Theme</string>
+    <string name="theme_sub">Colours and animations</string>
     <string name="there_is_no_link">There is no link in the clipboard.</string>
     <string name="they_will_use_your">They will use your default quality from Settings.</string>
     <string name="this_download_needs_about">This download needs about %1$s but only %2$s is free.</string>
@@ -409,6 +494,17 @@
     <string name="youtube_engine">YouTube engine</string>
     <string name="yt_dlp_update_channel">yt-dlp update channel</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_11_0">
+        <item>11.0</item>
+        <item>• New built-in player: tap a downloaded file to watch or listen, with speed control, fullscreen and sharing.</item>
+        <item>• Library: search, filter by video, audio or subtitles, sort, select several files to share or delete, and see file details.</item>
+        <item>• Queue tools: run a download next, retry or clear failed downloads, and see what is left and how long it takes.</item>
+        <item>• Download sheet: type your own file name, see a warning when a video was already downloaded, and add audio-only with one tap.</item>
+        <item>• Browser: add your own sites, browse incognito (no cookies, no history), and grab every video link on a page.</item>
+        <item>• Share several links at once, or import links from a text file.</item>
+        <item>• Settings: search, app language (system, English, Arabic), download statistics and history export as CSV.</item>
+        <item>• New launcher shortcut: paste a link and download it as audio.</item>
+    </string-array>
     <string-array name="changelog_10_0">
         <item>10.0</item>
         <item>• The download queue is saved on the device: if Android closes the app, your downloads come back when you open it again.</item>

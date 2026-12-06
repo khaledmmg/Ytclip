@@ -47,6 +47,7 @@ internal fun DL.nameTemplate(): String = when (prefs.getInt("fname", 0)) {
 
 /** Path of a cookies file for yt-dlp, or null when no account should be used. */
 internal fun DL.cookiesArg(): String? {
+    if (incognito) return null // the browser is in incognito mode: stay anonymous for downloads too
     if (!prefs.getBoolean("use_account", true)) return null
     if (imported()) return cookieFile.absolutePath
     if (!signedIn()) return null
