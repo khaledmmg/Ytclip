@@ -39,29 +39,39 @@ jobs:
       - name: Check that the string resources are up to date
         run: python3 tools/gen_strings.py --check
 
+      # Every Gradle call is copied into a log file, so the step "Show why the build failed" can turn the
+      # reason of a failure into annotations on this run.
       - name: Unit tests
         run: |
-          ./gradlew testDebugUnitTest --refresh-dependencies --stacktrace
-          python3 tools/check_test_results.py app/build/test-results/testDebugUnitTest
+          set -o pipefail # a failed command must fail the step, not only show up in the log
+          ./gradlew testDebugUnitTest --refresh-dependencies --stacktrace 2>&1 | tee build-tests.log
+          python3 tools/check_test_results.py app/build/test-results/testDebugUnitTest 2>&1 | tee -a build-tests.log
 
       - name: Android lint
         run: |
-          if ! ./gradlew lintDebug --stacktrace; then
+          set -o pipefail
+          if ! ./gradlew lintDebug --stacktrace 2>&1 | tee build-lint.log; then
             echo "::group::Lint report"
-            cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+            cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt | tee -a build-lint.log
             echo "::endgroup::"
             exit 1
           fi
 
       - name: Assemble debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --stacktrace 2>&1 | tee build-assemble.log
 
       - name: Verify the APK
         run: |
           set -o pipefail # a failed check must fail the step, not only show up in the report
           python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk \
             --gradle-file app/build.gradle.kts --require-tools \
-            | tee apk-report.md
+            2> build-verify.log | tee apk-report.md
+
+      - name: Show why the build failed
+        if: failure()
+        run: python3 tools/ci_failure_notes.py build-tests.log build-lint.log build-assemble.log build-verify.log apk-report.md
 
       - name: Keep the build report
         if: always()
