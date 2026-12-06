@@ -4,8 +4,9 @@
     python3 tools/ci_failure_notes.py build-tests.log [more logs...]
 
 Every log is searched for the part that explains the failure: Gradle's "What went wrong" block, failed
-tasks, compiler and lint errors. At most ten annotations are written, so the reason shows on the run page
-and through the API without opening the log. The script always exits with 0: it only reports.
+tasks, compiler and lint errors, and the failed rows of the APK report (apk-report.md). At most ten
+annotations are written, so the reason shows on the run page and through the API without opening the log.
+The script always exits with 0: it only reports.
 """
 import re
 import sys
@@ -18,6 +19,8 @@ MAX_ERROR_LINES = 12
 TASK_FAILED = re.compile(r"^> Task .* FAILED$")
 COMPILER_LINE = re.compile(r"^[ew]: ")
 ERROR_LINE = re.compile(r"\b(error|Error|FAIL|FAILED):")
+REPORT_ROW = re.compile(r"^\|\s*FAIL\s*\|")          # a failed row of the APK report
+REPORT_SUMMARY = re.compile(r"mandatory check\(s\) failed")
 SECTION_END = re.compile(r"^\s*\* (Try|Get more help|Exception is|Suppressed)")
 
 
@@ -43,7 +46,8 @@ def error_lines(lines):
         s = line.strip()
         if not s:
             continue
-        if TASK_FAILED.match(s) or COMPILER_LINE.match(s) or ERROR_LINE.search(s) or s.startswith("FAILURE:"):
+        if (TASK_FAILED.match(s) or COMPILER_LINE.match(s) or ERROR_LINE.search(s)
+                or REPORT_ROW.match(s) or REPORT_SUMMARY.search(s) or s.startswith("FAILURE:")):
             if s not in out:
                 out.append(s)
     return out
