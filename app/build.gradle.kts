@@ -17,7 +17,7 @@ if (!keystorePath.isNullOrBlank() && releaseKeystore == null) {
 
 android {
     namespace = "com.khaledmmg.ytclip"
-    compileSdk = 35
+    compileSdk = 36 // Material 1.14.0 needs androidx.core 1.16.0, which requires compiling against API 36
     defaultConfig {
         applicationId = "com.khaledmmg.ytclip"
         minSdk = 29
@@ -76,9 +76,9 @@ dependencies {
     // ffmpeg is 0.17.2: the 0.18.x line publishes no ffmpeg artifact (the reference app uses 0.17.2 too)
     implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.17.2")
     implementation("io.github.junkfood02.youtubedl-android:aria2c:$yt")
-    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.core:core-ktx:1.16.0")
     implementation("androidx.appcompat:appcompat:1.8.0")
-    implementation("com.google.android.material:material:1.12.0")
+    implementation("com.google.android.material:material:1.14.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
     testImplementation("junit:junit:4.13.2")
