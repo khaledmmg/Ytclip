@@ -82,6 +82,11 @@ internal fun MainActivity.setupSettings() {
     switchRow(getString(R.string.auto_retry), "retry", true) { getString(R.string.tries_again_twice_when) }
     switchRow(getString(R.string.precise_trimming_by_default), "precise", false) { getString(R.string.slower_but_cuts_exactly) }
     switchRow(getString(R.string.remember_site), "siteDefaults", true) { getString(R.string.remember_site_sub) }
+    addRow(getString(R.string.background_run), {
+        if (Background.exempt(this)) getString(R.string.background_allowed) else getString(R.string.background_tap_to_allow)
+    }, {
+        if (Background.exempt(this)) Background.openSettings(this) else Background.ask(this)
+    })
     addGroup(getString(R.string.account_amp_engine))
     switchRow(getString(R.string.use_my_google_account), "use_account", true) {
         when {

@@ -16,6 +16,9 @@ import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.app.job.JobInfo
+import android.app.job.JobScheduler
+import android.content.ComponentName
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -56,11 +59,16 @@ object DL {
 
     // The list of flags the "Extra yt-dlp options" box may not use, and the check of that text, live in ExtraArgs.
 
-    /** [name] is a file name typed by the user; empty means the pattern chosen in Settings. */
+    /**
+     * [name] is a file name typed by the user; empty means the pattern chosen in Settings.
+     * [fid] is the id of one exact stream the user chose (empty = the best stream for [h]); [fidAudio] says
+     * that this stream already carries sound.
+     */
     class Opts(
         val audio: Boolean, val h: Int, val trim: Boolean, val a: Int, val bEnd: Int, val accurate: Boolean,
         val subLang: String?, val embedSubs: Boolean, val thumb: Boolean, val skipVideo: Boolean,
-        val sponsor: Boolean, val afmt: String, val abr: String, val name: String = ""
+        val sponsor: Boolean, val afmt: String, val abr: String, val name: String = "",
+        val fid: String = "", val fidAudio: Boolean = false
     )
 
     class Task(
@@ -86,7 +94,6 @@ object DL {
         @Volatile var notBefore = 0L
         @Volatile var duration = 0
         @Volatile var note = ""
-        @Volatile var parked = false   // true while the queue waits for the app to be opened again (Android's background limit)
         @Volatile var startNow = false // true when the user asked to run this download now, ignoring schedule / Wi-Fi / metered waits
         @Volatile var waiting = false  // true while the download waits for the schedule window, Wi-Fi or an unmetered network
         val pid get() = "ytclip-task-$id"
@@ -113,6 +120,9 @@ object DL {
     private var starting = false
     private var svcRunning = false
     private var fgsBlocked = false // true after Android refused or stopped the foreground service (background limits)
+    private var held = false       // true while the watchdog job has stopped the downloads and waits for its next run
+    /** Status texts from the background start-up (engine update); the open activity shows them. */
+    var onStatus: ((String) -> Unit)? = null
     private var lastUi = 0L
     internal var lastNotif = 0L
     private val waiting = mutableListOf<(String?) -> Unit>()
@@ -127,10 +137,16 @@ object DL {
 
     fun attach(ctx: Context) { app = ctx.applicationContext as Application }
 
-    fun boot(ctx: Context, status: (String) -> Unit, done: (String?) -> Unit) {
+    /**
+     * Starts the engine and brings back the saved queue. Safe to call from the activity and from the
+     * background service (after the system restarted it): [done] runs on the main thread with the error, or null.
+     */
+    fun boot(ctx: Context, done: (String?) -> Unit) {
         app = ctx.applicationContext as Application
         KeepAliveService.onCancel = { main.post { cancelAll() } }
         KeepAliveService.onTimeout = { onFgsTimeout() }
+        KeepAliveService.onStopped = { onServiceStopped() }
+        KeepAliveService.onFailed = { onServiceFailed() }
         if (ready) { done(null); return }
         waiting += done
         if (starting) return
@@ -138,16 +154,10 @@ object DL {
         scope.launch {
             var err: String? = null
             try {
-                val due = prefs.getBoolean("autoupd", true) && System.currentTimeMillis() - prefs.getLong("upd", 0L) > 24 * 3600 * 1000L
                 withContext(Dispatchers.IO) {
                     YoutubeDL.getInstance().init(app)
                     ffmpegOk = runCatching { FFmpeg.getInstance().init(app); true }.getOrDefault(false)
                     turboOk = runCatching { Aria2c.getInstance().init(app) }.isSuccess
-                    if (due) { // update yt-dlp at most once a day
-                        main.post { status(app.getString(R.string.updating_engine)) }
-                        runCatching { YoutubeDL.getInstance().updateYoutubeDL(app, updateChannel()) }
-                            .onSuccess { prefs.edit().putLong("upd", System.currentTimeMillis()).apply() }
-                    }
                 }
                 ready = true
                 runCatching { DL.restoreQueue(); DL.sweepOrphans() }
@@ -185,33 +195,77 @@ object DL {
     fun snapshot(): List<Task> = synchronized(tasks) { tasks.toList() }
 
     /**
-     * Android 15 stops a dataSync foreground service after 6 hours in 24 hours. Park the queue so nothing is lost;
-     * it continues by itself the next time the app is opened (which resets Android's timer).
+     * Android 15 stops a dataSync foreground service after 6 hours in 24 hours. The downloads are not stopped:
+     * they keep running in this process, and the watchdog job keeps it alive until the app is opened again
+     * (which resets Android's timer and lets the service start again).
      */
     fun onFgsTimeout() {
         if (!::app.isInitialized) return
         fgsBlocked = true
         svcRunning = false
-        snapshot().forEach { t ->
-            if (t.st == St.RUNNING || t.st == St.QUEUED) {
-                if (t.st == St.RUNNING) destroy(t.pid)
-                t.st = St.QUEUED
-                t.parked = true
-                t.waiting = false
-                t.err = ""
-                t.phase = ""
-                t.bps = 0L; t.speed = ""; t.eta = -1L
-            }
-        }
-        DL.saveQueue()
+        armWatchdog(0L)
         change()
         runCatching { DL.notifyDone(app.getString(R.string.notif_paused_by_android)) }
     }
 
-    /** The app came to the foreground: Android resets the foreground-service timer, so parked downloads may continue. */
+    /** The app came to the foreground: Android resets the foreground-service timer, so downloads may continue. */
     fun onAppForeground() {
         fgsBlocked = false
-        snapshot().forEach { it.parked = false }
+        held = false
+        pump()
+    }
+
+    /** True while the foreground service keeps this process alive. */
+    fun serviceAlive() = svcRunning
+
+    /** The service ended by itself (no download left, or Android stopped it). */
+    fun onServiceStopped() {
+        svcRunning = false
+    }
+
+    /** Android refused to show the service in the foreground: do not try again until the app is opened. */
+    fun onServiceFailed() {
+        svcRunning = false
+        fgsBlocked = true
+        runCatching { DL.notifyDone(app.getString(R.string.notif_waiting_open_app)) }
+    }
+
+    /**
+     * Schedules the system job that brings the engine back when this process is killed while downloads are
+     * unfinished (after a few minutes, and after a restart of the phone). It does nothing when the engine runs.
+     */
+    fun armWatchdog(delayMs: Long = 120_000L) {
+        if (!appReady()) return
+        runCatching {
+            val js = app.getSystemService(JobScheduler::class.java) ?: return
+            val job = JobInfo.Builder(ResumeJob.ID, ComponentName(app, ResumeJob::class.java))
+                .setPersisted(true)
+                .setMinimumLatency(delayMs)
+                .setOverrideDeadline(delayMs + 10 * 60_000L)
+                .setBackoffCriteria(30_000L, JobInfo.BACKOFF_POLICY_LINEAR)
+                .build()
+            js.schedule(job)
+        }
+    }
+
+    /** The watchdog job was stopped by the system: stop the running downloads so its next run continues them. */
+    fun holdForJob() {
+        held = true
+        snapshot().forEach { t ->
+            if (t.st == St.RUNNING) {
+                t.st = St.QUEUED
+                t.bps = 0L; t.speed = ""; t.eta = -1L; t.phase = ""; t.waiting = false
+                destroy(t.pid)
+            }
+        }
+        DL.saveQueue()
+        change()
+    }
+
+    /** The watchdog job runs again, or the app is open: the queue may continue. */
+    fun release() {
+        if (!held) return
+        held = false
         pump()
     }
 
@@ -235,11 +289,27 @@ object DL {
         return version
     }
 
-    /** Reads the engine version and pre-processes YouTube's current player once, so the first real video is quick. */
+    /**
+     * Work that must not delay the first download: reading the engine version, updating yt-dlp (at most once a
+     * day) and pre-processing YouTube's current player once, so the first real video is quick. The update and
+     * the warm-up wait until no download is running, so they never compete with one.
+     */
     private fun bgTasks() {
         scope.launch(Dispatchers.IO) {
             version = runCatching { readVersion() }.getOrDefault("")
             main.post { change() }
+            var waited = 0
+            while (active() && waited < 60) {
+                kotlinx.coroutines.delay(5_000)
+                waited++
+            }
+            if (active()) return@launch // downloads keep running: try again the next time the app starts
+            val due = prefs.getBoolean("autoupd", true) && System.currentTimeMillis() - prefs.getLong("upd", 0L) > 24 * 3600 * 1000L
+            if (due) {
+                main.post { onStatus?.invoke(app.getString(R.string.updating_engine)) }
+                runCatching { YoutubeDL.getInstance().updateYoutubeDL(app, updateChannel()) }
+                    .onSuccess { prefs.edit().putLong("upd", System.currentTimeMillis()).apply() }
+            }
             if (System.currentTimeMillis() - prefs.getLong("warm", 0L) > 12 * 3600_000L) {
                 runCatching { DL.extract("https://www.youtube.com/watch?v=jNQXAC9IVRw", "ytclip-warm", false) }
                     .onSuccess { it.delete(); prefs.edit().putLong("warm", System.currentTimeMillis()).apply() }
@@ -306,20 +376,25 @@ object DL {
 
     fun pump() {
         if (!ready) return // the engine is still starting: queued downloads wait for it
+        if (held) return   // the watchdog job stopped the downloads: they continue on its next run
         val max = prefs.getInt("parallel", 1) + 1
         var running = tasks.count { it.st == St.RUNNING }
         for (t in tasks.reversed()) { // oldest first
             if (running >= max) break
-            if (t.st == St.QUEUED && !t.busy && !t.parked && System.currentTimeMillis() >= t.notBefore) { running++; begin(t) }
+            if (t.st == St.QUEUED && !t.busy && System.currentTimeMillis() >= t.notBefore) { running++; begin(t) }
         }
         val svc = Intent(app, KeepAliveService::class.java)
         if (active() && !fgsBlocked) {
             if (!svcRunning) {
                 val started = runCatching { ContextCompat.startForegroundService(app, svc) }.isSuccess
-                if (started) svcRunning = true
-                else {
-                    // Android does not allow a foreground service from the background (for example the 6 h dataSync limit is used up)
+                if (started) {
+                    svcRunning = true
+                    armWatchdog()
+                } else {
+                    // Android does not allow a foreground service from the background (for example the 6 h dataSync limit is used up).
+                    // The downloads still run in this process; the watchdog job keeps it alive in short windows.
                     fgsBlocked = true
+                    armWatchdog(0L)
                     runCatching { DL.notifyDone(app.getString(R.string.notif_waiting_open_app)) }
                 }
             }

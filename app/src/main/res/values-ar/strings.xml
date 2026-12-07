@@ -11,6 +11,8 @@
     <string name="added_n_downloads">تمت إضافة %1$s تنزيلات</string>
     <string name="added_to_downloads">تمت الإضافة إلى التنزيلات</string>
     <string name="advanced_add_yt_dlp">إعداد متقدم. أضف وسائط yt-dlp مفصولة بمسافات، مثل: --sleep-interval 2. كل وسيط يأخذ قيمة واحدة. مسار الإخراج وملفات تعريف الارتباط ومحرك التنزيل يديرها التطبيق ولا يمكن تغييرها هنا.</string>
+    <string name="all_formats">كل الصيغ</string>
+    <string name="allow">السماح</string>
     <string name="already_downloaded">لقد حمّلت هذا الفيديو من قبل.</string>
     <string name="android_vr">Android VR</string>
     <string name="animations">الحركات</string>
@@ -25,6 +27,11 @@
     <string name="audio_only_btn">صوت فقط</string>
     <string name="auto">تلقائي</string>
     <string name="auto_retry">إعادة المحاولة تلقائيًا</string>
+    <string name="background_allowed">مسموح: يستمر التحميل عند إغلاق التطبيق</string>
+    <string name="background_ask_message">قد يوقف Android تطبيق YtClip عند إغلاقه. اسمح له بالتشغيل في الخلفية حتى تكتمل التحميلات.</string>
+    <string name="background_ask_title">هل تريد استمرار التحميل؟</string>
+    <string name="background_run">التشغيل في الخلفية</string>
+    <string name="background_tap_to_allow">اضغط للسماح: يستمر التحميل عند إغلاق التطبيق</string>
     <string name="background_theme_label">الخلفية  (جرافيت · أسود خالص · منتصف الليل · فاتح · تلقائي)</string>
     <string name="backup">النسخ الاحتياطي</string>
     <string name="behaviour">السلوك</string>
@@ -243,6 +250,7 @@
     <string name="normal_480p">عادي (480p)</string>
     <string name="normal_quality_small_file">جودة عادية، ملف صغير</string>
     <string name="not_a_cookies_file">هذا الملف ليس ملف cookies.txt (بصيغة Netscape).</string>
+    <string name="not_now">ليس الآن</string>
     <string name="not_set">غير محدد</string>
     <string name="note_dsid">مطلوب لبعض الحسابات فقط. اتركه فارغًا في غير ذلك.</string>
     <string name="note_headers">ترويسة واحدة في كل سطر، بالصيغة Name: value.</string>
@@ -252,10 +260,10 @@
     <string name="note_yea">إعداد متقدم. يُكتب كأزواج key=value مفصولة بفواصل منقوطة.</string>
     <string name="notif_channel_downloads">التنزيلات</string>
     <string name="notif_downloading_n">جارٍ تنزيل %1$s ملفات</string>
-    <string name="notif_paused_by_android">تم إيقاف التنزيلات مؤقتًا بسبب حد العمل في الخلفية في Android — افتح YtClip للمتابعة</string>
+    <string name="notif_paused_by_android">قيّد Android وقت العمل في الخلفية. يستمر التحميل ما دام YtClip قادرًا على العمل — اسمح له بالتشغيل في الخلفية لتجنّب الانقطاع</string>
     <string name="notif_saved">تم الحفظ: %1$s</string>
     <string name="notif_starting">جارٍ البدء…</string>
-    <string name="notif_waiting_open_app">التنزيلات في الانتظار — افتح YtClip للمتابعة</string>
+    <string name="notif_waiting_open_app">لم يسمح Android لـ YtClip بالعمل في الخلفية. يستمر التحميل على دفعات قصيرة — اسمح لـ YtClip بالتشغيل في الخلفية أو افتح التطبيق</string>
     <string name="notify_when_a_download">إشعار عند اكتمال التنزيل</string>
     <string name="nudge_minus">−%1$sث</string>
     <string name="nudge_plus">+%1$sث</string>
@@ -334,6 +342,7 @@
     <string name="reading_the_playlist">جارٍ قراءة قائمة التشغيل…</string>
     <string name="reading_video_details">جارٍ قراءة تفاصيل الفيديو…</string>
     <string name="ready_paste_a_link">جاهز. الصق رابطًا، أو تصفّح موقعًا ثم اضغط على تنزيل.</string>
+    <string name="recommended">مقترحة</string>
     <string name="remember_site">تذكّر الخيارات لكل موقع</string>
     <string name="remember_site_sub">يختار مسبقًا آخر جودة وترجمة وإضافات استخدمتها في ذلك الموقع</string>
     <string name="remove_site">إزالة %1$s؟</string>
@@ -364,6 +373,7 @@
     <string name="schedule">الجدول الزمني</string>
     <string name="search_settings">ابحث في الإعدادات</string>
     <string name="section_audio">الصوت</string>
+    <string name="section_streams">كل المسارات</string>
     <string name="section_video">الفيديو</string>
     <string name="select_all">تحديد الكل</string>
     <string name="self_promos">الترويج الذاتي</string>

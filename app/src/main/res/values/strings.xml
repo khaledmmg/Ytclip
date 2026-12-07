@@ -11,6 +11,8 @@
     <string name="added_n_downloads">Added %1$s downloads</string>
     <string name="added_to_downloads">Added to downloads</string>
     <string name="advanced_add_yt_dlp">Advanced. Add yt-dlp flags separated by spaces, for example: --sleep-interval 2. Each flag takes one value. Output path, cookies and the download engine are managed by the app and cannot be changed here.</string>
+    <string name="all_formats">All formats</string>
+    <string name="allow">Allow</string>
     <string name="already_downloaded">You already downloaded this video.</string>
     <string name="android_vr">Android VR</string>
     <string name="animations">Animations</string>
@@ -25,6 +27,11 @@
     <string name="audio_only_btn">Audio only</string>
     <string name="auto">Auto</string>
     <string name="auto_retry">Auto-retry</string>
+    <string name="background_allowed">Allowed: downloads keep running when the app is closed</string>
+    <string name="background_ask_message">Android may stop YtClip when you close the app. Allow it to run in the background so downloads finish.</string>
+    <string name="background_ask_title">Keep downloads running?</string>
+    <string name="background_run">Run in the background</string>
+    <string name="background_tap_to_allow">Tap to allow: downloads keep running when the app is closed</string>
     <string name="background_theme_label">Background  (Graphite · Pure black · Midnight · Light · Auto)</string>
     <string name="backup">Backup</string>
     <string name="behaviour">Behaviour</string>
@@ -244,6 +251,7 @@
     <string name="normal_480p">Normal (480p)</string>
     <string name="normal_quality_small_file">Normal quality, small file</string>
     <string name="not_a_cookies_file">That file is not a cookies.txt file (Netscape format).</string>
+    <string name="not_now">Not now</string>
     <string name="not_set">Not set</string>
     <string name="note_dsid">Only needed for some accounts. Leave empty otherwise.</string>
     <string name="note_headers">One header per line, as Name: value.</string>
@@ -253,10 +261,10 @@
     <string name="note_yea">Advanced. Written as key=value pairs, separated by semicolons.</string>
     <string name="notif_channel_downloads">Downloads</string>
     <string name="notif_downloading_n">Downloading %1$s files</string>
-    <string name="notif_paused_by_android">Downloads paused by Android\'s background limit — open YtClip to continue</string>
+    <string name="notif_paused_by_android">Android limited the background time. Downloads keep going while YtClip can run — allow it to run in the background to avoid interruptions</string>
     <string name="notif_saved">Saved: %1$s</string>
     <string name="notif_starting">Starting…</string>
-    <string name="notif_waiting_open_app">Downloads are waiting — open YtClip to continue</string>
+    <string name="notif_waiting_open_app">Android did not let YtClip run in the background. Downloads continue in short bursts — allow YtClip to run in the background or open the app</string>
     <string name="notify_when_a_download">Notify when a download finishes</string>
     <string name="nudge_minus">−%1$ss</string>
     <string name="nudge_plus">+%1$ss</string>
@@ -335,6 +343,7 @@
     <string name="reading_the_playlist">Reading the playlist…</string>
     <string name="reading_video_details">Reading video details…</string>
     <string name="ready_paste_a_link">Ready. Paste a link, or browse a site and tap Download.</string>
+    <string name="recommended">Recommended</string>
     <string name="remember_site">Remember options per site</string>
     <string name="remember_site_sub">Pre-selects the last quality, subtitles and extras you used on that site</string>
     <string name="remove_site">Remove %1$s?</string>
@@ -365,6 +374,7 @@
     <string name="schedule">Schedule</string>
     <string name="search_settings">Search settings</string>
     <string name="section_audio">Audio</string>
+    <string name="section_streams">Every stream</string>
     <string name="section_video">Video</string>
     <string name="select_all">Select all</string>
     <string name="self_promos">Self promos</string>

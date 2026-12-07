@@ -22,6 +22,13 @@ backup	Backup	النسخ الاحتياطي
 behaviour	Behaviour	السلوك
 best_up_to_4k	Best (up to 4K)	الأفضل (حتى 4K)
 cancel	Cancel	إلغاء
+allow	Allow	السماح
+not_now	Not now	ليس الآن
+background_run	Run in the background	التشغيل في الخلفية
+background_allowed	Allowed: downloads keep running when the app is closed	مسموح: يستمر التحميل عند إغلاق التطبيق
+background_tap_to_allow	Tap to allow: downloads keep running when the app is closed	اضغط للسماح: يستمر التحميل عند إغلاق التطبيق
+background_ask_title	Keep downloads running?	هل تريد استمرار التحميل؟
+background_ask_message	Android may stop YtClip when you close the app. Allow it to run in the background so downloads finish.	قد يوقف Android تطبيق YtClip عند إغلاقه. اسمح له بالتشغيل في الخلفية حتى تكتمل التحميلات.
 cancel_all	Cancel all	إلغاء الكل
 cancel_all_downloads	Cancel all downloads?	إلغاء جميع التنزيلات؟
 cc_badge	CC	CC
@@ -201,10 +208,10 @@ note_user_agent	Leave empty to use the default.	اتركه فارغًا لاست
 note_yea	Advanced. Written as key=value pairs, separated by semicolons.	إعداد متقدم. يُكتب كأزواج key=value مفصولة بفواصل منقوطة.
 notif_channel_downloads	Downloads	التنزيلات
 notif_downloading_n	Downloading %1$s files	جارٍ تنزيل %1$s ملفات
-notif_paused_by_android	Downloads paused by Android's background limit — open YtClip to continue	تم إيقاف التنزيلات مؤقتًا بسبب حد العمل في الخلفية في Android — افتح YtClip للمتابعة
+notif_paused_by_android	Android limited the background time. Downloads keep going while YtClip can run — allow it to run in the background to avoid interruptions	قيّد Android وقت العمل في الخلفية. يستمر التحميل ما دام YtClip قادرًا على العمل — اسمح له بالتشغيل في الخلفية لتجنّب الانقطاع
 notif_saved	Saved: %1$s	تم الحفظ: %1$s
 notif_starting	Starting…	جارٍ البدء…
-notif_waiting_open_app	Downloads are waiting — open YtClip to continue	التنزيلات في الانتظار — افتح YtClip للمتابعة
+notif_waiting_open_app	Android did not let YtClip run in the background. Downloads continue in short bursts — allow YtClip to run in the background or open the app	لم يسمح Android لـ YtClip بالعمل في الخلفية. يستمر التحميل على دفعات قصيرة — اسمح لـ YtClip بالتشغيل في الخلفية أو افتح التطبيق
 notify_when_a_download	Notify when a download finishes	إشعار عند اكتمال التنزيل
 nudge_minus	−%1$ss	−%1$sث
 nudge_plus	+%1$ss	+%1$sث
@@ -297,6 +304,9 @@ sc_downloads_long	Open my downloads	فتح تنزيلاتي
 sc_paste	Paste & download	لصق وتنزيل
 sc_paste_long	Download the link I copied	تنزيل الرابط الذي نسخته
 schedule	Schedule	الجدول الزمني
+recommended	Recommended	مقترحة
+all_formats	All formats	كل الصيغ
+section_streams	Every stream	كل المسارات
 section_audio	Audio	الصوت
 section_video	Video	الفيديو
 self_promos	Self promos	الترويج الذاتي

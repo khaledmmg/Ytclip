@@ -5,6 +5,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Lets the watchdog job survive a restart of the phone and the user allow YtClip to run in the background -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
         android:label="YtClip" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"
@@ -45,5 +48,8 @@
             android:theme="@style/Theme.YtClip.Player" />
         <service android:name=".KeepAliveService" android:exported="false"
             android:foregroundServiceType="dataSync" />
+        <!-- Brings the engine back when the process was killed while downloads were unfinished. -->
+        <service android:name=".ResumeJob" android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

@@ -37,9 +37,27 @@ class KeepAliveService : Service() {
             startForeground(ID, build(this, getString(R.string.notif_starting), null), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } catch (e: Exception) {
             // Android refused the foreground service (for example the 6 h dataSync limit is used up): do not crash.
+            onFailed?.invoke()
             stopSelf()
+            return START_NOT_STICKY
         }
-        return START_NOT_STICKY
+        // Started again by the system after the process was killed, or by the watchdog job: bring the engine up,
+        // so the queue saved on disk continues by itself.
+        if (!DL.appReady()) DL.attach(this)
+        if (DL.ready) DL.pump() else DL.boot(this) {}
+        // STICKY: if the process is killed while downloads run, the system starts this service again.
+        return START_STICKY
+    }
+
+    /** The app was swiped away: the downloads continue in this service. The watchdog job brings them back if the process is killed. */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (DL.appReady() && DL.active()) DL.armWatchdog(60_000L)
+        super.onTaskRemoved(rootIntent)
+    }
+
+    override fun onDestroy() {
+        onStopped?.invoke()
+        super.onDestroy()
     }
 
     /**
@@ -56,6 +74,8 @@ class KeepAliveService : Service() {
         const val ID = 1
         var onCancel: (() -> Unit)? = null
         var onTimeout: (() -> Unit)? = null
+        var onStopped: (() -> Unit)? = null
+        var onFailed: (() -> Unit)? = null
 
         fun build(c: Context, text: String, pct: Int?, done: Boolean = false, uri: Uri? = null, mime: String? = null): Notification {
             val open = if (done && uri != null) {
