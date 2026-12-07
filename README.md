@@ -63,9 +63,9 @@ YtClip needs **Android 10 (API 29) or newer** on an **arm64-v8a** device.
 1. Fork this repository on GitHub (or push it to your own repository).
 2. Open **Actions → Build APK → Run workflow**. The workflow runs the unit tests and Android lint, builds the shrunk
    release APK, verifies it and writes its SHA-256 checksum.
-3. With a signing key configured (secrets below) and *publish* left on, a GitHub **Release** tagged `v<version>` is
-   created with the APK, the checksum and the verification report. Without a key the APK stays unsigned: download it
-   from the workflow run's **Artifacts** (`ytclip-release-apk`).
+3. With *publish* left on, a GitHub **Release** tagged `v<version>` is created with the signed APK, the checksum and
+   the verification report. With *publish* off, download the APK from the workflow run's **Artifacts**
+   (`ytclip-release-apk`).
 4. The **Verify Android build** workflow runs on every push and pull request and keeps a debug APK
    (`ytclip-debug-apk`) for 7 days.
 
@@ -75,15 +75,19 @@ YtClip needs **Android 10 (API 29) or newer** on an **arm64-v8a** device.
 git clone <repository-url>
 cd YtClip
 ./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
-./gradlew assembleRelease        # shrunk with R8; unsigned unless a key is configured
+./gradlew assembleRelease        # shrunk with R8 and signed
 ./gradlew testDebugUnitTest lintDebug
 python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts
 ```
 
 Requirements: JDK 17 and the Android SDK (compile SDK 36 with build-tools). Gradle 9.9.3 comes from the wrapper (Android Gradle Plugin 9.5.3, Kotlin 2.5.0), and its download is checked against the official SHA-256 checksum.
 
-*Signing (optional).* Set these environment variables before `assembleRelease`, or add the matching repository
-secrets to the **Build APK** workflow:
+*Signing.* Android refuses to install an unsigned package, so the release APK is always signed. Without a key of
+your own it is signed with the public development key in `keystore/ytclip-dev.p12`: anyone who can read the
+repository can build an APK that Android would accept as an update to YtClip. For a real release, create your own
+key (`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`),
+keep it private, and set these environment variables before `assembleRelease` or add the matching repository secrets
+to the **Build APK** workflow:
 
 | Environment variable | GitHub secret | Meaning |
 |---|---|---|
@@ -91,6 +95,9 @@ secrets to the **Build APK** workflow:
 | `YTCLIP_KEYSTORE_PASSWORD` | `YTCLIP_KEYSTORE_PASSWORD` | keystore password |
 | `YTCLIP_KEY_ALIAS` | `YTCLIP_KEY_ALIAS` | key alias |
 | `YTCLIP_KEY_PASSWORD` | `YTCLIP_KEY_PASSWORD` | key password |
+
+An APK signed with your own key cannot update one signed with the development key: uninstall YtClip once before
+switching.
 
 *Emulator / x86_64.* The APK contains `arm64-v8a` native libraries only. For an x86_64 emulator build both ABIs:
 
@@ -246,7 +253,7 @@ are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 1. انسخ هذا المستودع (Fork) على GitHub أو ارفعه إلى مستودعك.
 2. افتح **Actions ← Build APK ← Run workflow**. يشغّل سير العمل اختبارات الوحدة وAndroid lint، ويبني ملف الإصدار بعد تصغيره، ويتحقق منه ويكتب بصمة SHA-256.
-3. إذا كان مفتاح التوقيع مُعدًّا (الأسرار أدناه) وبقي خيار *publish* مفعّلًا، يُنشأ **Release** بوسم `v<الإصدار>` يضم الملف والبصمة وتقرير التحقق. وبدون مفتاح يبقى الملف غير موقَّع: نزّله من **Artifacts** في صفحة التشغيل (`ytclip-release-apk`).
+3. إذا بقي خيار *publish* مفعّلًا، يُنشأ **Release** بوسم `v<الإصدار>` يضم الملف الموقَّع والبصمة وتقرير التحقق. وإذا أوقفته، نزّل الملف من **Artifacts** في صفحة التشغيل (`ytclip-release-apk`).
 4. أما سير العمل **Verify Android build** فيعمل عند كل دفع وطلب دمج، ويحتفظ بملف تصحيح (`ytclip-debug-apk`) لمدة 7 أيام.
 
 **البناء على جهازك**
@@ -255,14 +262,14 @@ are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 git clone <repository-url>
 cd YtClip
 ./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
-./gradlew assembleRelease        # مصغَّر بـ R8؛ غير موقَّع ما لم تُعدّ مفتاحًا
+./gradlew assembleRelease        # مصغَّر بـ R8 وموقَّع
 ./gradlew testDebugUnitTest lintDebug
 python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts
 ```
 
 المتطلبات: JDK 17 وAndroid SDK (compile SDK 36 مع build-tools). يأتي Gradle 9.9.3 من الـ wrapper (مع Android Gradle Plugin 9.5.3 وKotlin 2.5.0)، ويُتحقق من تنزيله ببصمة SHA-256 الرسمية.
 
-*التوقيع (اختياري).* اضبط متغيرات البيئة التالية قبل `assembleRelease`، أو أضف الأسرار المقابلة إلى سير العمل **Build APK**:
+*التوقيع.* يرفض Android تثبيت أي حزمة غير موقَّعة، لذلك يُوقَّع ملف الإصدار دائمًا. وبدون مفتاحك الخاص يُوقَّع بمفتاح التطوير العام في `keystore/ytclip-dev.p12`: أي شخص يستطيع قراءة المستودع يستطيع بناء ملف يقبله Android كتحديث لـ YtClip. للإصدار الحقيقي أنشئ مفتاحك الخاص (`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`)، واحتفظ به سرًّا، واضبط متغيرات البيئة التالية قبل `assembleRelease` أو أضف الأسرار المقابلة إلى سير العمل **Build APK**:
 
 | متغير البيئة | سر GitHub | المعنى |
 |---|---|---|
@@ -270,6 +277,8 @@ python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-f
 | `YTCLIP_KEYSTORE_PASSWORD` | `YTCLIP_KEYSTORE_PASSWORD` | كلمة مرور keystore |
 | `YTCLIP_KEY_ALIAS` | `YTCLIP_KEY_ALIAS` | اسم المفتاح |
 | `YTCLIP_KEY_PASSWORD` | `YTCLIP_KEY_PASSWORD` | كلمة مرور المفتاح |
+
+الملف الموقَّع بمفتاحك الخاص لا يمكنه تحديث ملف موقَّع بمفتاح التطوير: أزل YtClip مرة واحدة قبل التبديل.
 
 *المحاكي / x86_64.* يحتوي الملف على مكتبات `arm64-v8a` فقط. للبناء على محاكي x86_64 أضف المعماريتين:
 
