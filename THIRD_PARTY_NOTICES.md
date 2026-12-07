@@ -11,6 +11,7 @@ must stay available with every build. This repository is that source.
 | FFmpeg (the ffmpeg module) | LGPL-2.1-or-later or GPL-2.0-or-later, depending on the build options | https://ffmpeg.org/legal.html |
 | aria2 (the aria2c binary) | GPL-2.0-or-later with the OpenSSL exception | https://aria2.github.io |
 | AndroidX (core, appcompat, lifecycle, RecyclerView), Material Components, Kotlin coroutines | Apache License 2.0 | https://developer.android.com |
+| Material Symbols (the icons in `app/src/main/res/drawable/ic_*.xml`) | Apache License 2.0 | https://github.com/google/material-design-icons |
 
 The exact license of the FFmpeg and aria2 binaries depends on how the library release was built. Check the
 release notes of the youtubedl-android version used (`0.18.1` for the library and aria2c, `0.17.2` for ffmpeg)

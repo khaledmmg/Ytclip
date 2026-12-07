@@ -90,6 +90,7 @@ class MainActivity : AppCompatActivity() {
 
     internal var browseUrl = ""
     internal var pendingUrl: String? = null
+    internal var webReady = false                // the browser is set up the first time a site is opened
     private var sharedLinks = listOf<String>()
     private var lastClip = ""
     private var lastClipTs = -1L
@@ -164,6 +165,11 @@ class MainActivity : AppCompatActivity() {
             DL.info(browseUrl)
             Thread { runCatching { FastMeta.get(browseUrl) } }.start()
         }
+    }
+    // The complete read is heavy: it waits until the user stays on the video, so it is ready when the sheet opens
+    // and it never competes with the page that is loading.
+    internal val prefetchFull = Runnable {
+        if (DL.ready && ytRe.containsMatchIn(browseUrl) && prefs.getBoolean("allFormats", true)) DL.infoFull(browseUrl)
     }
 
     // =====================  lifecycle  =====================

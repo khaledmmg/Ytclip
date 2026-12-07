@@ -158,14 +158,15 @@ object DL {
                     YoutubeDL.getInstance().init(app)
                     ffmpegOk = runCatching { FFmpeg.getInstance().init(app); true }.getOrDefault(false)
                     turboOk = runCatching { Aria2c.getInstance().init(app) }.isSuccess
+                    // reading the saved queue and cleaning old work folders touch the disk: not on the main thread
+                    runCatching { DL.restoreQueue(); DL.sweepOrphans() }
+                    // the first start after the duplicate check was added: take its list from the existing history
+                    if (!prefs.getBoolean("done_seeded", false)) {
+                        History.all(app).asReversed().forEach { Done.add(app, it.link) }
+                        prefs.edit().putBoolean("done_seeded", true).apply()
+                    }
                 }
                 ready = true
-                runCatching { DL.restoreQueue(); DL.sweepOrphans() }
-                // the first start after the duplicate check was added: take its list from the existing history
-                if (!prefs.getBoolean("done_seeded", false)) {
-                    History.all(app).asReversed().forEach { Done.add(app, it.link) }
-                    prefs.edit().putBoolean("done_seeded", true).apply()
-                }
                 change()
                 pump()
                 bgTasks()

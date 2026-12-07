@@ -129,6 +129,7 @@ internal fun MainActivity.openSheet(l: String) {
     ui.titleView.text = getString(R.string.loading)
     ui.metaView.text = getString(R.string.reading_video_details)
     ui.thumb.setImageDrawable(null)
+    ui.durBadge.visibility = View.GONE
     ui.trimSwitch.isChecked = false
     ui.subsSwitch.isChecked = false
     ui.extrasOnly.isChecked = false
@@ -451,7 +452,7 @@ internal fun MainActivity.renderQuality() {
     qualityRows.clear()
     val showAll = prefs.getBoolean("allFormats", true)
     val rows = if (showAll) qOpts else qOpts.filter { it.fid.isEmpty() || it.key == selKey }
-    val dim = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant)
+    val dim = MaterialColors.getColor(ui.qualityBox, com.google.android.material.R.attr.colorOnSurfaceVariant)
     var section = ""
     for (q in rows) {
         if (q.section != section) {
@@ -572,6 +573,8 @@ internal fun MainActivity.startFull(l: String, g: Int) {
 
 internal fun MainActivity.onDurationKnown() {
     if (duration < 2) return
+    ui.durBadge.text = fmt(duration)
+    ui.durBadge.visibility = View.VISIBLE
     ui.range.valueFrom = 0f
     ui.range.valueTo = duration.toFloat()
     ui.range.stepSize = 0f
