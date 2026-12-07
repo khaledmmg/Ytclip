@@ -115,10 +115,14 @@ internal object Qualities {
     /** "1080p" or "1080p60". */
     fun resolution(s: Stream): String = s.res.toString() + "p" + (if (s.fps > 30) s.fps.toString() else "")
 
-    /** The container an audio stream is kept in when it is saved as an audio file. */
+    /**
+     * The format an audio stream is saved in: one of the values yt-dlp's --audio-format accepts. A container it
+     * does not know (WebM, Ogg) is kept as it is ("best"), never passed on as a name it would refuse.
+     */
     fun audioFormat(s: Stream): String = when {
         s.ext == "m4a" -> "m4a"
         s.acodec.startsWith("opus") -> "opus"
-        else -> s.ext
+        s.ext in setOf("aac", "alac", "flac", "mp3", "vorbis", "wav") -> s.ext
+        else -> "best"
     }
 }

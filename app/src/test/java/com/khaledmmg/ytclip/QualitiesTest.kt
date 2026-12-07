@@ -107,5 +107,8 @@ class QualitiesTest {
     fun anAudioStreamKeepsItsOwnFormat() {
         assertEquals("m4a", Qualities.audioFormat(streams.first { it.id == "140" }))
         assertEquals("opus", Qualities.audioFormat(streams.first { it.id == "251" }))
+        // a container yt-dlp has no name for is kept as it is
+        val vorbis = Stream("171", 0, 0, 0, "", "vorbis", "webm", 1L, 1, "https", false)
+        assertEquals("best", Qualities.audioFormat(vorbis))
     }
 }
