@@ -260,7 +260,7 @@
     <string name="note_yea">إعداد متقدم. يُكتب كأزواج key=value مفصولة بفواصل منقوطة.</string>
     <string name="notif_channel_downloads">التنزيلات</string>
     <string name="notif_downloading_n">جارٍ تنزيل %1$s ملفات</string>
-    <string name="notif_paused_by_android">قيّد Android وقت العمل في الخلفية. يستمر التحميل ما دام YtClip قادرًا على العمل — اسمح له بالتشغيل في الخلفية لتجنّب الانقطاع</string>
+    <string name="notif_paused_by_android">قيّد Android وقت العمل في الخلفية. يستمر التحميل على دفعات قصيرة — افتح YtClip لإعادة ضبط الحد</string>
     <string name="notif_saved">تم الحفظ: %1$s</string>
     <string name="notif_starting">جارٍ البدء…</string>
     <string name="notif_waiting_open_app">لم يسمح Android لـ YtClip بالعمل في الخلفية. يستمر التحميل على دفعات قصيرة — اسمح لـ YtClip بالتشغيل في الخلفية أو افتح التطبيق</string>

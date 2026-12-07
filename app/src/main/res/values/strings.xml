@@ -261,7 +261,7 @@
     <string name="note_yea">Advanced. Written as key=value pairs, separated by semicolons.</string>
     <string name="notif_channel_downloads">Downloads</string>
     <string name="notif_downloading_n">Downloading %1$s files</string>
-    <string name="notif_paused_by_android">Android limited the background time. Downloads keep going while YtClip can run — allow it to run in the background to avoid interruptions</string>
+    <string name="notif_paused_by_android">Android limited the background time. Downloads keep going in short bursts — open YtClip to reset the limit</string>
     <string name="notif_saved">Saved: %1$s</string>
     <string name="notif_starting">Starting…</string>
     <string name="notif_waiting_open_app">Android did not let YtClip run in the background. Downloads continue in short bursts — allow YtClip to run in the background or open the app</string>

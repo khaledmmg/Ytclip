@@ -33,18 +33,20 @@ class KeepAliveService : Service() {
         }
         getSystemService(NotificationManager::class.java)
             ?.createNotificationChannel(NotificationChannel(CH, getString(R.string.notif_channel_downloads), NotificationManager.IMPORTANCE_LOW))
-        try {
+        val fg = runCatching {
             startForeground(ID, build(this, getString(R.string.notif_starting), null), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-        } catch (e: Exception) {
-            // Android refused the foreground service (for example the 6 h dataSync limit is used up): do not crash.
-            onFailed?.invoke()
-            stopSelf()
-            return START_NOT_STICKY
-        }
+        }.isSuccess
         // Started again by the system after the process was killed, or by the watchdog job: bring the engine up,
         // so the queue saved on disk continues by itself.
         if (!DL.appReady()) DL.attach(this)
+        // Android refused the foreground service (for example the 6 h dataSync limit is used up): do not crash;
+        // the downloads go on in this process and the watchdog job keeps it alive.
+        if (fg) DL.onServiceStarted() else DL.onServiceFailed()
         if (DL.ready) DL.pump() else DL.boot(this) {}
+        if (!fg) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         // STICKY: if the process is killed while downloads run, the system starts this service again.
         return START_STICKY
     }
@@ -75,7 +77,6 @@ class KeepAliveService : Service() {
         var onCancel: (() -> Unit)? = null
         var onTimeout: (() -> Unit)? = null
         var onStopped: (() -> Unit)? = null
-        var onFailed: (() -> Unit)? = null
 
         fun build(c: Context, text: String, pct: Int?, done: Boolean = false, uri: Uri? = null, mime: String? = null): Notification {
             val open = if (done && uri != null) {

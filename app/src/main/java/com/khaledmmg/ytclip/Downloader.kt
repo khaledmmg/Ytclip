@@ -146,7 +146,6 @@ object DL {
         KeepAliveService.onCancel = { main.post { cancelAll() } }
         KeepAliveService.onTimeout = { onFgsTimeout() }
         KeepAliveService.onStopped = { onServiceStopped() }
-        KeepAliveService.onFailed = { onServiceFailed() }
         if (ready) { done(null); return }
         waiting += done
         if (starting) return
@@ -226,14 +225,24 @@ object DL {
 
     /** Android refused to show the service in the foreground: do not try again until the app is opened. */
     fun onServiceFailed() {
+        if (!appReady()) return
         svcRunning = false
         fgsBlocked = true
+        armWatchdog(0L)
         runCatching { DL.notifyDone(app.getString(R.string.notif_waiting_open_app)) }
+    }
+
+    /** The service is in the foreground: it keeps this process alive, and the watchdog brings it back if it is killed. */
+    fun onServiceStarted() {
+        if (!appReady()) return
+        svcRunning = true
+        if (active()) armWatchdog()
     }
 
     /**
      * Schedules the system job that brings the engine back when this process is killed while downloads are
-     * unfinished (after a few minutes, and after a restart of the phone). It does nothing when the engine runs.
+     * unfinished (after [delayMs], and after a restart of the phone). While downloads run, every run of the job
+     * schedules the next one, so the engine always comes back.
      */
     fun armWatchdog(delayMs: Long = 120_000L) {
         if (!appReady()) return

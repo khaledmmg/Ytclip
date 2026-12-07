@@ -208,7 +208,7 @@ note_user_agent	Leave empty to use the default.	اتركه فارغًا لاست
 note_yea	Advanced. Written as key=value pairs, separated by semicolons.	إعداد متقدم. يُكتب كأزواج key=value مفصولة بفواصل منقوطة.
 notif_channel_downloads	Downloads	التنزيلات
 notif_downloading_n	Downloading %1$s files	جارٍ تنزيل %1$s ملفات
-notif_paused_by_android	Android limited the background time. Downloads keep going while YtClip can run — allow it to run in the background to avoid interruptions	قيّد Android وقت العمل في الخلفية. يستمر التحميل ما دام YtClip قادرًا على العمل — اسمح له بالتشغيل في الخلفية لتجنّب الانقطاع
+notif_paused_by_android	Android limited the background time. Downloads keep going in short bursts — open YtClip to reset the limit	قيّد Android وقت العمل في الخلفية. يستمر التحميل على دفعات قصيرة — افتح YtClip لإعادة ضبط الحد
 notif_saved	Saved: %1$s	تم الحفظ: %1$s
 notif_starting	Starting…	جارٍ البدء…
 notif_waiting_open_app	Android did not let YtClip run in the background. Downloads continue in short bursts — allow YtClip to run in the background or open the app	لم يسمح Android لـ YtClip بالعمل في الخلفية. يستمر التحميل على دفعات قصيرة — اسمح لـ YtClip بالتشغيل في الخلفية أو افتح التطبيق
