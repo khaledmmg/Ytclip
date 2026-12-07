@@ -38,7 +38,8 @@ android {
             if (releaseKeystore != null) {
                 storeFile = file(releaseKeystore)
                 // A JKS file starts with FE ED FE ED; anything else is read as PKCS #12.
-                val magic = releaseKeystore.inputStream().use { it.readNBytes(4) }
+                val magic = ByteArray(4)
+                releaseKeystore.inputStream().use { it.read(magic, 0, 4) }
                 storeType = if (magic.size == 4 && magic[0] == 0xFE.toByte() && magic[1] == 0xED.toByte() &&
                     magic[2] == 0xFE.toByte() && magic[3] == 0xED.toByte()
                 ) "jks" else "pkcs12"
