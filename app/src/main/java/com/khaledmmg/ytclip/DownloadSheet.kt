@@ -21,10 +21,12 @@ import android.os.Environment
 import android.os.StatFs
 import android.text.InputFilter
 import android.text.InputType
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
+import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -32,6 +34,7 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.radiobutton.MaterialRadioButton
 import com.google.android.material.snackbar.Snackbar
@@ -47,12 +50,19 @@ import java.util.UUID
 
 /** The download sheet: the quality list, the trim tools, subtitles, presets, playlists and batches. */
 
+/**
+ * One row of the quality list.
+ * A row without [fid] stands for a standard height (the best stream for it); a row with [fid] is one exact
+ * stream of the video ([fidAudio]: that stream already carries sound).
+ */
 internal class QOpt(
     val key: String, val title: String, val desc: String, val size: Long, val audio: Boolean,
-    val h: Int, val afmt: String, val abr: String, val section: String
+    val h: Int, val afmt: String, val abr: String, val section: String,
+    val fid: String = "", val fidAudio: Boolean = false
 )
 
-private val stdH = listOf(144, 240, 360, 480, 720, 1080, 1440, 2160)
+/** The views of one quality row, so a tap only updates what changed. */
+internal class QRow(val q: QOpt, val row: View, val rb: MaterialRadioButton, val size: TextView)
 
 // =====================  DOWNLOAD SHEET  =====================
 
@@ -61,6 +71,12 @@ internal fun MainActivity.setupSheet() {
     ui.sheetClose.setOnClickListener { hideSheet() }
     ui.downloadBtn.setOnClickListener { enqueueFromSheet() }
     ui.audioBtn.setOnClickListener { enqueueFromSheet(audioOnly = true) }
+    ui.qMode.check(if (prefs.getBoolean("allFormats", true)) R.id.qAll else R.id.qStd)
+    ui.qMode.addOnButtonCheckedListener { _, id, checked ->
+        if (!checked) return@addOnButtonCheckedListener
+        prefs.edit().putBoolean("allFormats", id == R.id.qAll).apply()
+        renderQuality()
+    }
     ui.playlistBtn.setOnClickListener { hideSheet(); openPlaylist(link) }
     ui.range.values = listOf(0f, 100f)
     ui.range.isEnabled = false
@@ -109,7 +125,7 @@ internal fun MainActivity.openSheet(l: String) {
     if (Regex("""[?&]list=""").containsMatchIn(l) && !Regex("""[?&]v=|youtu\.be/""").containsMatchIn(l)) return openPlaylist(l)
     if (!prefs.getBoolean("ask", true)) return quickAdd(listOf(l))
     val g = ++gen
-    link = l; duration = 0; infoFile = null
+    link = l; duration = 0; infoFile = null; fullJob = null
     ui.titleView.text = getString(R.string.loading)
     ui.metaView.text = getString(R.string.reading_video_details)
     ui.thumb.setImageDrawable(null)
@@ -220,10 +236,15 @@ internal fun MainActivity.subCode() = when (ui.subGroup.checkedChipId) {
 /** The offered quality closest to [key] ("v720", "a_mp3_128", …): the exact one, or the best video not above that height. */
 internal fun MainActivity.qualityKeyFor(key: String): String {
     if (qOpts.any { it.key == key }) return key
-    val h = key.removePrefix("v").toIntOrNull() ?: return qOpts.lastOrNull()?.key.orEmpty()
-    val hs = qOpts.filter { !it.audio }.map { it.h }
+    val h = if (key.startsWith("f")) fmtH[key] else key.removePrefix("v").toIntOrNull()
+    if (h == null) return bestVideoKey()
+    val hs = qOpts.filter { !it.audio && it.fid.isEmpty() }.map { it.h }
     return "v" + (hs.filter { it <= h }.maxOrNull() ?: hs.minOrNull() ?: 360)
 }
+
+/** The highest standard video quality on offer: what is selected when nothing else fits. */
+internal fun MainActivity.bestVideoKey(): String =
+    qOpts.lastOrNull { !it.audio && it.fid.isEmpty() }?.key ?: qOpts.firstOrNull()?.key.orEmpty()
 
 /** The options currently chosen in the sheet. */
 internal fun MainActivity.currentPreset(): Preset = Preset(
@@ -235,7 +256,7 @@ internal fun MainActivity.currentPreset(): Preset = Preset(
 internal fun MainActivity.applyPreset(p: Preset) {
     wantKey = p.quality
     selKey = qualityKeyFor(wantKey)
-    if (qOpts.none { it.key == selKey }) selKey = qOpts.last().key
+    if (qOpts.none { it.key == selKey }) selKey = bestVideoKey()
     ui.precise.isChecked = p.precise
     ui.subsSwitch.isChecked = p.subs
     when (p.subLang) {
@@ -321,15 +342,21 @@ internal fun MainActivity.enqueueFromSheet(force: Boolean = false, audioOnly: Bo
     }
     val o = DL.Opts(q.audio, q.h, trim, a, e, ui.precise.isChecked, sub, ui.embedSubs.isChecked, true,
         (ui.extrasOnly.isChecked && sub != null), ui.sponsorCheck.isChecked, q.afmt, q.abr,
-        cleanFileName(ui.fileName.text.toString())) // cover art is always embedded
+        name = cleanFileName(ui.fileName.text.toString()), fid = q.fid, fidAudio = q.fidAudio) // cover art is always embedded
     if (prefs.getBoolean("siteDefaults", true)) Presets.saveSite(prefs, siteOf(link), currentPreset())
     val dir = File(DL.tasksRoot(), UUID.randomUUID().toString()).apply { mkdirs() }
     val bmp = (ui.thumb.drawable as? BitmapDrawable)?.bitmap
     val useFull = fullFile?.takeIf { it.exists() }
     val quick = infoFile?.takeIf { it.exists() }
-    // reuse a finished read; otherwise wait for the read already running (the video is never read twice)
-    val t = DL.Task(DL.nextId++, link, ui.titleView.text.toString(), bmp, o,
-        if (useFull == null && quick == null) infoJob else null, useFull ?: quick, dir)
+    // Reuse a finished read; otherwise wait for the read already running (the video is never read twice).
+    // An exact stream needs the complete read: when it is still running, the download waits for it.
+    val job = when {
+        useFull != null -> null
+        q.fid.isNotEmpty() -> fullJob ?: infoJob
+        quick != null -> null
+        else -> infoJob
+    }
+    val t = DL.Task(DL.nextId++, link, ui.titleView.text.toString(), bmp, o, job, useFull ?: quick, dir)
     t.duration = duration
     t.est = est
     if (Build.VERSION.SDK_INT >= 33 &&
@@ -338,6 +365,7 @@ internal fun MainActivity.enqueueFromSheet(force: Boolean = false, audioOnly: Bo
     hideSheet()
     ui.root.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
     DL.add(t)
+    maybeAskBackground()
     Snackbar.make(ui.root, getString(R.string.added_to_downloads), Snackbar.LENGTH_LONG)
         .setAction(getString(R.string.view)) { ui.nav.selectedItemId = R.id.nav_downloads }.show()
 }
@@ -363,95 +391,116 @@ internal fun MainActivity.prefChoice(): QOpt = when (prefs.getInt("quality", 0).
     else -> vq(2160)
 }
 
-/** Builds the list from the formats the video really has (or a default list while loading). */
+/** Builds the list from the streams the video really has (or a default list while loading). */
 internal fun MainActivity.buildQuality(j: JSONObject?) {
-    class F(val r: Int, val size: Long, val hasAudio: Boolean, val m4a: Boolean, val fps: Int, val codec: String)
-    val all = ArrayList<F>()
-    val clean = ArrayList<F>()
-    val auds = ArrayList<F>()
-    j?.optJSONArray("formats")?.let { fs ->
-        for (i in 0 until fs.length()) {
-            val o = fs.optJSONObject(i) ?: continue
-            val vc = o.optString("vcodec", "none")
-            val ac = o.optString("acodec", "none")
-            val hasV = vc != "none" && vc != "null" && vc.isNotEmpty()
-            val hasA = ac != "none" && ac != "null" && ac.isNotEmpty()
-            var size = o.optLong("filesize", 0L)
-            if (size <= 0) size = o.optLong("filesize_approx", 0L)
-            if (size <= 0) size = (o.optDouble("tbr", 0.0) * 125.0 * duration).toLong()
-            val w = o.optInt("width", 0)
-            val hh = o.optInt("height", 0)
-            val res = if (w > 0 && hh > 0) minOf(w, hh) else hh // portrait videos: smallest side
-            val f = F(res, size, hasA, o.optString("ext") == "m4a", o.optInt("fps", 0), vc)
-            if (hasV && res > 0) {
-                all += f
-                // streaming (m3u8) and "Premium" variants are not what gets downloaded: leave them out of the sizes
-                if (!o.optString("protocol").contains("m3u8") && !o.optString("format_note").contains("Premium", ignoreCase = true)) clean += f
-            } else if (hasA && !hasV) auds += f
-        }
-    }
-    val vids = clean.ifEmpty { all }
-    val audioSize = (auds.filter { it.m4a }.ifEmpty { auds }).maxOfOrNull { it.size } ?: 0L
-    // the same choice the downloader makes: preferred codec, highest fps, then the smaller (normal) bitrate
-    fun pick(h: Int): F? {
-        val cand = vids.filter { it.r >= h * 0.85 && it.r <= h * 1.15 }
-        if (cand.isEmpty()) return null
-        val pref = if (h <= 1080) "avc1" else "vp09"
-        val byCodec = cand.filter { it.codec.startsWith(pref) }.ifEmpty { cand }
-        val top = byCodec.maxOf { it.fps }
-        val group = byCodec.filter { it.fps == top }
-        return group.filter { it.size > 0 }.minByOrNull { it.size } ?: group.firstOrNull()
-    }
+    val all = Qualities.streams(j?.optJSONArray("formats"), duration)
+    val videos = all.filter { it.hasVideo }
+    val audios = all.filter { it.hasAudio && !it.hasVideo }
+    // streaming (m3u8) and "Premium" variants are not what a standard row downloads: they are left out of its size
+    val clean = videos.filter { !it.hls && !it.premium }.ifEmpty { videos }
+    val audioSize = Qualities.audioSize(audios)
     val list = ArrayList<QOpt>()
-    list += QOpt("a_m4a", getString(R.string.q_audio_m4a), getString(R.string.q_audio_m4a_desc), audioSize, true, 0, "m4a", "", getString(R.string.section_audio))
-    list += QOpt("a_mp3_128", getString(R.string.q_mp3_128), getString(R.string.q_mp3_128_desc), duration * 16000L, true, 0, "mp3", "128K", getString(R.string.section_audio))
-    list += QOpt("a_mp3_320", getString(R.string.q_mp3_320), getString(R.string.q_mp3_320_desc), duration * 40000L, true, 0, "mp3", "320K", getString(R.string.section_audio))
-    val hs = if (vids.isNotEmpty()) stdH.filter { h -> vids.any { it.r >= h * 0.85 && it.r <= h * 1.15 } }
-    else listOf(144, 240, 360, 480, 720, 1080)
+    val hs = if (clean.isNotEmpty()) Qualities.heights(clean) else listOf(144, 240, 360, 480, 720, 1080)
     for (h in hs) {
-        val best = pick(h)
+        val best = Qualities.pick(clean, h)
         var size = if (best == null) 0L else best.size + if (best.hasAudio) 0L else audioSize
         if (size > 0 && duration > 0) size = minOf(size, duration * (capMbps[h] ?: 80) * 125_000L) // sanity cap
         val (t, d) = vTitle(h)
         list += QOpt("v$h", t, d, size, false, h, "m4a", "", getString(R.string.section_video))
     }
+    list += QOpt("a_m4a", getString(R.string.q_audio_m4a), getString(R.string.q_audio_m4a_desc), audioSize, true, 0, "m4a", "", getString(R.string.section_audio))
+    list += QOpt("a_mp3_128", getString(R.string.q_mp3_128), getString(R.string.q_mp3_128_desc), duration * 16000L, true, 0, "mp3", "128K", getString(R.string.section_audio))
+    list += QOpt("a_mp3_320", getString(R.string.q_mp3_320), getString(R.string.q_mp3_320_desc), duration * 40000L, true, 0, "mp3", "320K", getString(R.string.section_audio))
+    // every stream the video really has, so any quality can be chosen
+    for (s in Qualities.videosByQuality(videos)) {
+        val details = listOfNotNull(
+            Qualities.codecName(s.vcodec),
+            Qualities.codecName(s.acodec).takeIf { s.hasAudio },
+            s.tbr.takeIf { it > 0 }?.let { Qualities.bitrate(it) },
+            "HLS".takeIf { s.hls },
+            "Premium".takeIf { s.premium },
+            "#${s.id}"
+        ).joinToString(" · ")
+        list += QOpt(
+            "f${s.id}", Qualities.resolution(s), details, s.size + if (s.hasAudio) 0L else audioSize,
+            false, s.res, "m4a", "", getString(R.string.section_streams), s.id, s.hasAudio
+        )
+    }
+    for (s in Qualities.audiosByQuality(audios)) {
+        val details = listOfNotNull("HLS".takeIf { s.hls }, "Premium".takeIf { s.premium }, "#${s.id}").joinToString(" · ")
+        list += QOpt(
+            "f${s.id}", "${Qualities.codecName(s.acodec)} ${Qualities.bitrate(s.tbr)}", details, s.size,
+            true, 0, Qualities.audioFormat(s), "", getString(R.string.section_streams), s.id, true
+        )
+    }
     qOpts = list
+    fmtH = videos.associate { "f${it.id}" to it.res }
     if (qOpts.none { it.key == selKey }) { // keep the user's choice when more qualities arrive
         selKey = qualityKeyFor(wantKey)
-        if (qOpts.none { it.key == selKey }) selKey = qOpts.last().key
+        if (qOpts.none { it.key == selKey }) selKey = bestVideoKey()
     }
     renderQuality()
 }
 
+/**
+ * Draws the quality list: the standard rows, and (when "All formats" is on) one row for every stream of the
+ * video. A stream the user picked stays visible in the short list.
+ */
 internal fun MainActivity.renderQuality() {
     ui.qualityBox.removeAllViews()
-    sizeViews.clear()
-    val tv = TypedValue()
-    theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)
+    qualityRows.clear()
+    val showAll = prefs.getBoolean("allFormats", true)
+    val rows = if (showAll) qOpts else qOpts.filter { it.fid.isEmpty() || it.key == selKey }
+    val dim = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant)
     var section = ""
-    for (q in qOpts) {
+    for (q in rows) {
         if (q.section != section) {
             section = q.section
-            ui.qualityBox.addView(TextView(this).apply { text = section; alpha = 0.6f; textSize = 13f; setPadding(0, dp(12), 0, dp(2)) })
+            ui.qualityBox.addView(TextView(this).apply {
+                text = section; textSize = 13f; setTextColor(dim); setPadding(dp(12), dp(12), dp(12), dp(2))
+            })
         }
+        val rb = MaterialRadioButton(this).apply { isClickable = false; isFocusable = false }
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        col.addView(TextView(this).apply {
+            text = q.title; textSize = 15f; setTypeface(typeface, Typeface.BOLD)
+            maxLines = 1; ellipsize = TextUtils.TruncateAt.END
+        })
+        col.addView(TextView(this).apply {
+            text = q.desc; textSize = 12f; setTextColor(dim)
+            maxLines = 1; ellipsize = TextUtils.TruncateAt.END
+        })
+        val sz = TextView(this).apply { textSize = 13f; setTextColor(dim) }
         val row = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(6), 0, dp(6))
-            setBackgroundResource(tv.resourceId)
-            setOnClickListener { selKey = q.key; wantKey = q.key; renderQuality() }
+            minimumHeight = dp(52)
+            setPadding(dp(8), dp(6), dp(12), dp(6))
+            setOnClickListener { selectQuality(q.key) }
+            addView(rb)
+            addView(col, LinearLayout.LayoutParams(0, W, 1f).apply { marginStart = dp(4) })
+            addView(sz)
         }
-        val rb = MaterialRadioButton(this).apply { isChecked = q.key == selKey; isClickable = false; isFocusable = false }
-        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(TextView(this).apply { text = q.title; textSize = 15f; setTypeface(typeface, Typeface.BOLD) })
-        col.addView(TextView(this).apply { text = q.desc; textSize = 12f; alpha = 0.65f })
-        val sz = TextView(this).apply { textSize = 13f; alpha = 0.85f }
-        sizeViews += Pair(q, sz)
-        row.addView(rb)
-        row.addView(col, LinearLayout.LayoutParams(0, W, 1f).apply { marginStart = dp(6) })
-        row.addView(sz)
-        ui.qualityBox.addView(row)
+        qualityRows += QRow(q, row, rb, sz)
+        ui.qualityBox.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, W))
     }
+    updateQualitySelection()
     refreshSizes()
+}
+
+internal fun MainActivity.selectQuality(key: String) {
+    selKey = key
+    wantKey = key
+    updateQualitySelection()
+    refreshSizes()
+}
+
+/** Marks the selected row; nothing is rebuilt, so the list does not jump. */
+private fun MainActivity.updateQualitySelection() {
+    for (r in qualityRows) {
+        val on = r.q.key == selKey
+        r.rb.isChecked = on
+        r.row.setBackgroundResource(if (on) R.drawable.bg_q_selected else R.drawable.bg_q_row)
+    }
 }
 
 /** Share of the video that will be downloaded (1.0 = all of it). */
@@ -465,7 +514,7 @@ internal fun MainActivity.clipFraction(): Double {
 internal fun MainActivity.refreshSizes() {
     if (!uiReady()) return
     val f = clipFraction()
-    for ((q, v) in sizeViews) v.text = if (q.size > 0) (if (f < 0.999) "≈ " else "") + fmtSize((q.size * f).toLong()) else "—"
+    for (r in qualityRows) r.size.text = if (r.q.size > 0) (if (f < 0.999) "≈ " else "") + fmtSize((r.q.size * f).toLong()) else "—"
     val q = qOpts.firstOrNull { it.key == selKey }
     ui.sizeNote.text = when {
         q == null || q.size <= 0 -> ""
@@ -485,7 +534,8 @@ internal fun MainActivity.loadFastMeta(l: String, g: Int) {
         if (m.duration > 1) { duration = m.duration; onDurationKnown() }
         ui.metaView.text = if (duration > 0) getString(R.string.length_x, fmt(duration)) else getString(R.string.live_or_unknown_length)
         buildQuality(JSONObject().put("formats", m.formats))
-        ui.qualityNote.text = ""
+        // the quick list is on screen now; the complete list of streams follows in the background
+        startFull(l, g)
         if (ui.thumb.drawable == null && m.thumb.isNotEmpty()) {
             withContext(Dispatchers.IO) { bitmap(m.thumb) }?.let { if (g == gen) ui.thumb.setImageBitmap(it) }
         }
@@ -497,6 +547,7 @@ internal fun MainActivity.startFull(l: String, g: Int) {
     ui.qualityNote.text = getString(R.string.loading_all_qualities)
     val t0 = System.currentTimeMillis()
     val fj = DL.infoFull(l)
+    fullJob = fj
     lifecycleScope.launch {
         while (g == gen && !fj.isCompleted && ui.sheet.visibility == View.VISIBLE) {
             delay(1000)
@@ -668,6 +719,7 @@ internal fun MainActivity.quickAdd(urls: List<String>, titles: List<String> = em
         DL.add(DL.Task(DL.nextId++, u, titles.getOrNull(i) ?: u, null, o, null, null, dir))
     }
     askNotif()
+    maybeAskBackground()
     ui.root.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
     Snackbar.make(ui.root, if (urls.size == 1) getString(R.string.added_to_downloads) else getString(R.string.added_n_downloads, urls.size.toString()), Snackbar.LENGTH_LONG)
         .setAction(getString(R.string.view)) { ui.nav.selectedItemId = R.id.nav_downloads }.show()
