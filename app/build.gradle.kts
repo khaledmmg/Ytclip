@@ -11,12 +11,12 @@ val abis: List<String> = (project.findProperty("ytclip.abis") as String?)
 // to sign with your own key. Without them the APK is signed with the public development key in
 // keystore/ytclip-dev.p12, so it can be installed: Android refuses an unsigned package.
 val keystorePath = providers.environmentVariable("YTCLIP_KEYSTORE_FILE").orNull
-val ownKeystore = keystorePath?.takeIf { it.isNotBlank() && file(it).isFile }
+val ownKeystore: String? = keystorePath?.takeIf { it.isNotBlank() && file(it).isFile }
 if (!keystorePath.isNullOrBlank() && ownKeystore == null) {
     logger.warn("YTCLIP_KEYSTORE_FILE points to a file that does not exist; the development key is used instead.")
 }
-val devKeystore = rootProject.file("keystore/ytclip-dev.p12").takeIf { it.isFile }
-val releaseKeystore = ownKeystore ?: devKeystore
+val devKeystore: File? = rootProject.file("keystore/ytclip-dev.p12").takeIf { it.isFile }
+val releaseKeystore: File? = ownKeystore?.let { file(it) } ?: devKeystore
 val buildingRelease = gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }
 if (ownKeystore == null && devKeystore == null && buildingRelease) {
     logger.warn("No signing key found (keystore/ytclip-dev.p12 is missing): the release APK will be unsigned and cannot be installed.")
@@ -36,7 +36,7 @@ android {
     signingConfigs {
         create("release") {
             if (releaseKeystore != null) {
-                storeFile = file(releaseKeystore)
+                storeFile = releaseKeystore
                 // A JKS file starts with FE ED FE ED; anything else is read as PKCS #12.
                 val magic = ByteArray(4)
                 releaseKeystore.inputStream().use { it.read(magic, 0, 4) }
