@@ -36,7 +36,11 @@ internal fun DL.expectedBytes(t: DL.Task): Long {
     val all = (0 until formats.length()).mapNotNull { formats.optJSONObject(it) }
     val audios = all.filter { it.optString("acodec") !in listOf("none", "null", "") && it.optString("vcodec") in listOf("none", "null", "") }
     val audio = audios.filter { it.optString("ext") == "m4a" }.ifEmpty { audios }.maxOfOrNull(::size) ?: 0L
-    var total = if (t.o.audio) audio else {
+    var total = if (t.o.audio) audio else if (t.o.fid.isNotEmpty()) {
+        // one exact stream: its size, plus the audio stream when it carries none itself
+        val f = all.firstOrNull { it.optString("format_id") == t.o.fid }
+        if (f == null) 0L else size(f) + if (f.optString("acodec") in listOf("none", "null", "")) audio else 0L
+    } else {
         val videos = all.filter {
             val vc = it.optString("vcodec")
             val h = minOf(it.optInt("width", 0), it.optInt("height", 0)).takeIf { x -> x > 0 } ?: it.optInt("height", 0)
@@ -202,11 +206,20 @@ internal fun DL.runTask(t: DL.Task): DL.Saved {
     if (t.attempts > 0) DL.cleanAttemptFiles(t)
     val o = t.o
     val infoOk = o.subLang == null // the quick details contain no caption list
+    var fidHls = false
     t.info?.takeIf { infoOk }?.let { f ->
         runCatching {
             val j = JSONObject(f.readText())
             j.optString("title").takeIf { it.isNotEmpty() }?.let { t.title = it }
             if (t.duration == 0) t.duration = j.optInt("duration", 0)
+            // HLS streams are downloaded by yt-dlp itself: the turbo downloader cannot read them
+            if (o.fid.isNotEmpty()) {
+                val fs = j.optJSONArray("formats")
+                for (i in 0 until (fs?.length() ?: 0)) {
+                    val x = fs?.optJSONObject(i) ?: continue
+                    if (x.optString("format_id") == o.fid) { fidHls = x.optString("protocol").contains("m3u8"); break }
+                }
+            }
         }
     }
     val conn = listOf(1, 4, 8)[prefs.getInt("threads", 2).coerceIn(0, 2)]
@@ -227,7 +240,7 @@ internal fun DL.runTask(t: DL.Task): DL.Saved {
             addOption("-N", conn.toString())
             if (rate.isNotEmpty()) addOption("--limit-rate", rate)
             DL.common(this, rich && fast && f == null && !simple && t.clientIdx == 0, client = CLIENTS.getOrNull(t.clientIdx))
-            if (rich && turbo && !o.trim && !o.skipVideo) {
+            if (rich && turbo && !o.trim && !o.skipVideo && !fidHls) {
                 addOption("--downloader", "libaria2c.so") // up to 16 connections per file
                 addOption("--downloader-args", "aria2c:--file-allocation=none") // no fake full-size files: real bytes only
             }
@@ -242,15 +255,20 @@ internal fun DL.runTask(t: DL.Task): DL.Saved {
             if (o.skipVideo) {
                 addOption("--skip-download")
             } else if (o.audio) {
-                addOption("-f", if (simple) "ba[ext=m4a]/ba/b" else if (o.afmt == "m4a") "ba[ext=m4a]/ba/b" else "ba/b")
+                addOption("-f", if (simple) "ba[ext=m4a]/ba/b" else if (o.fid.isNotEmpty()) "${o.fid}/ba/b" else if (o.afmt == "m4a") "ba[ext=m4a]/ba/b" else "ba/b")
                 if (!simple) {
                     addOption("-x")
                     addOption("--audio-format", o.afmt)
-                    if (o.abr.isNotEmpty()) addOption("--audio-quality", o.abr) // e.g. 128K / 320K
+                    // an exact stream is kept as it is (same codec: only the container is set); otherwise the bitrate asked for
+                    if (o.abr.isNotEmpty() && o.fid.isEmpty()) addOption("--audio-quality", o.abr) // e.g. 128K / 320K
                 }
             } else {
                 if (simple) {
                     addOption("-f", "b[ext=mp4][height<=${o.h}]/b[height<=${o.h}]/b")
+                } else if (o.fid.isNotEmpty()) {
+                    // the exact stream the user chose; the fallbacks keep the download alive when it is gone
+                    addOption("-f", if (o.fidAudio) "${o.fid}/bv*+ba/b" else "${o.fid}+ba[ext=m4a]/${o.fid}+ba/${o.fid}/bv*+ba/b")
+                    if (!o.fidAudio) addOption("--merge-output-format", "mp4")
                 } else {
                     addOption("-f", "bv*+ba[ext=m4a]/bv*+ba/b")
                     addOption("-S", "res:${o.h},vcodec:$codec,acodec:aac") // res = smallest side (portrait-safe)

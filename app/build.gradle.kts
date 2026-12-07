@@ -7,12 +7,19 @@ val abis: List<String> = (project.findProperty("ytclip.abis") as String?)
     ?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
     ?: listOf("arm64-v8a")
 
-// Optional signing of the release build: set these environment variables (see .github/workflows/build.yml).
-// A path that does not exist is ignored, so a build without a signing key produces an unsigned APK instead of failing.
+// Signing of the release build. Set YTCLIP_KEYSTORE_FILE and the matching passwords (see .github/workflows/build.yml)
+// to sign with your own key. Without them the APK is signed with the public development key in
+// keystore/ytclip-dev.p12, so it can be installed: Android refuses an unsigned package.
 val keystorePath = providers.environmentVariable("YTCLIP_KEYSTORE_FILE").orNull
-val releaseKeystore = keystorePath?.takeIf { it.isNotBlank() && file(it).isFile }
-if (!keystorePath.isNullOrBlank() && releaseKeystore == null) {
-    logger.warn("YTCLIP_KEYSTORE_FILE points to a file that does not exist; the release APK will be unsigned.")
+val ownKeystore: String? = keystorePath?.takeIf { it.isNotBlank() && file(it).isFile }
+if (!keystorePath.isNullOrBlank() && ownKeystore == null) {
+    logger.warn("YTCLIP_KEYSTORE_FILE points to a file that does not exist; the development key is used instead.")
+}
+val devKeystore: File? = rootProject.file("keystore/ytclip-dev.p12").takeIf { it.isFile }
+val releaseKeystore: File? = ownKeystore?.let { file(it) } ?: devKeystore
+val buildingRelease = gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }
+if (ownKeystore == null && devKeystore == null && buildingRelease) {
+    logger.warn("No signing key found (keystore/ytclip-dev.p12 is missing): the release APK will be unsigned and cannot be installed.")
 }
 
 android {
@@ -29,14 +36,30 @@ android {
     signingConfigs {
         create("release") {
             if (releaseKeystore != null) {
-                storeFile = file(releaseKeystore)
-                storePassword = providers.environmentVariable("YTCLIP_KEYSTORE_PASSWORD").orNull
-                keyAlias = providers.environmentVariable("YTCLIP_KEY_ALIAS").orNull
-                keyPassword = providers.environmentVariable("YTCLIP_KEY_PASSWORD").orNull
-                val missing = listOf("YTCLIP_KEYSTORE_PASSWORD", "YTCLIP_KEY_ALIAS", "YTCLIP_KEY_PASSWORD")
-                    .filter { providers.environmentVariable(it).orNull.isNullOrBlank() }
-                if (missing.isNotEmpty()) {
-                    throw GradleException("A signing key is configured but these are missing: ${missing.joinToString(", ")}")
+                storeFile = releaseKeystore
+                // A JKS file starts with FE ED FE ED; anything else is read as PKCS #12.
+                val magic = ByteArray(4)
+                releaseKeystore.inputStream().use { it.read(magic, 0, 4) }
+                storeType = if (magic.size == 4 && magic[0] == 0xFE.toByte() && magic[1] == 0xED.toByte() &&
+                    magic[2] == 0xFE.toByte() && magic[3] == 0xED.toByte()
+                ) "jks" else "pkcs12"
+                if (ownKeystore != null) {
+                    storePassword = providers.environmentVariable("YTCLIP_KEYSTORE_PASSWORD").orNull
+                    keyAlias = providers.environmentVariable("YTCLIP_KEY_ALIAS").orNull
+                    keyPassword = providers.environmentVariable("YTCLIP_KEY_PASSWORD").orNull
+                    val missing = listOf("YTCLIP_KEYSTORE_PASSWORD", "YTCLIP_KEY_ALIAS", "YTCLIP_KEY_PASSWORD")
+                        .filter { providers.environmentVariable(it).orNull.isNullOrBlank() }
+                    if (missing.isNotEmpty()) {
+                        throw GradleException("A signing key is configured but these are missing: ${missing.joinToString(", ")}")
+                    }
+                } else {
+                    storePassword = "ytclip-dev"
+                    keyAlias = "ytclip"
+                    keyPassword = "ytclip-dev"
+                    if (buildingRelease) {
+                        logger.warn("The release APK is signed with the public development key (keystore/ytclip-dev.p12). " +
+                            "Set YTCLIP_KEYSTORE_FILE and the matching passwords to sign with your own key.")
+                    }
                 }
             }
         }
@@ -46,7 +69,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // unsigned when no keystore is configured (assembleRelease then produces app-release-unsigned.apk)
+            // signed with the configured key, or with the development key when none is configured
             signingConfig = signingConfigs.getByName("release").takeIf { it.storeFile != null }
         }
     }
@@ -82,4 +105,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
     testImplementation("junit:junit:4.13.2")
+    // The unit tests read JSON. android.jar only has stubs that throw "Stub!", so the reference implementation is used.
+    testImplementation("org.json:json:20240303")
 }

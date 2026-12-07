@@ -75,7 +75,8 @@ class MainActivity : AppCompatActivity() {
     internal val previews = HashMap<String, Pair<String, Bitmap?>>()
     internal val lens = HashMap<String, Int>()
     internal var allItems = listOf<Item>()
-    internal val sizeViews = ArrayList<Pair<QOpt, TextView>>()
+    internal val qualityRows = ArrayList<QRow>()
+    internal var fmtH = mapOf<String, Int>()                         // stream key ("f137") -> its height
     internal var filling = false
     internal val capMbps = mapOf(144 to 1, 240 to 2, 360 to 3, 480 to 5, 720 to 10, 1080 to 20, 1440 to 40, 2160 to 80)
     internal var qOpts = listOf<QOpt>()
@@ -83,11 +84,13 @@ class MainActivity : AppCompatActivity() {
     internal var wantKey = "" // the quality the user (or a preset) asked for; the closest offered one is selected
     internal var fullFile: File? = null
     internal var infoJob: Deferred<File>? = null
+    internal var fullJob: Deferred<File>? = null   // the complete read (every stream), started in the background
     internal var metaReady = false
     internal lateinit var typeFields: List<EditText>
 
     internal var browseUrl = ""
     internal var pendingUrl: String? = null
+    internal var webReady = false                // the browser is set up the first time a site is opened
     private var sharedLinks = listOf<String>()
     private var lastClip = ""
     private var lastClipTs = -1L
@@ -163,6 +166,11 @@ class MainActivity : AppCompatActivity() {
             Thread { runCatching { FastMeta.get(browseUrl) } }.start()
         }
     }
+    // The complete read is heavy: it waits until the user stays on the video, so it is ready when the sheet opens
+    // and it never competes with the page that is loading.
+    internal val prefetchFull = Runnable {
+        if (DL.ready && ytRe.containsMatchIn(browseUrl) && prefs.getBoolean("allFormats", true)) DL.infoFull(browseUrl)
+    }
 
     // =====================  lifecycle  =====================
 
@@ -214,6 +222,7 @@ class MainActivity : AppCompatActivity() {
         })
         DL.onChange = { refreshTasks() }
         DL.onSaved = { loadFiles() }
+        DL.onStatus = { say(it, false) }
         showLastCrash()
         ui.logo.text = SpannableString("YtClip").apply {
             setSpan(ForegroundColorSpan(MaterialColors.getColor(ui.root, androidx.appcompat.R.attr.colorPrimary)), 0, 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -221,7 +230,7 @@ class MainActivity : AppCompatActivity() {
         fadeIn(ui.homePane)
         if (startTab != 0) { ui.nav.selectedItemId = startTab; startTab = 0 }
         startSpeedMeter()
-        DL.boot(this, { say(it, false) }) { err ->
+        DL.boot(this) { err ->
             if (err != null) say(getString(R.string.startup_failed, err))
             else {
                 say(getString(R.string.ready_paste_a_link), false)
@@ -273,13 +282,15 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // opening the app resets Android's foreground-service timer, so downloads parked by the background limit continue
+        // opening the app resets Android's foreground-service timer, so downloads stopped by the background limit continue
         if (DL.ready) DL.onAppForeground()
+        refreshSettings() // rows such as the background permission may have changed while the app was away
     }
 
     override fun onDestroy() {
         DL.onChange = null
         DL.onSaved = null
+        DL.onStatus = null
         super.onDestroy()
     }
 

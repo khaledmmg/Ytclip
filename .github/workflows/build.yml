@@ -1,8 +1,9 @@
 # Manual release build. Builds the signed, shrunk release APK, verifies it and publishes a GitHub release
-# tagged with the app version (e.g. v10.0). A build without a signing key produces an unsigned APK that is
-# uploaded as an artifact but never published.
+# tagged with the app version (e.g. v12.0).
 #
-# Signing key (repository secrets, only available to maintainers):
+# Signing key (repository secrets, only available to maintainers). Without them the APK is signed with the
+# public development key in keystore/ytclip-dev.p12, so that it can be installed.
+#
 #   YTCLIP_KEYSTORE_BASE64   base64 of the .jks / .p12 keystore   (base64 -w0 ytclip-release.jks)
 #   YTCLIP_KEYSTORE_PASSWORD keystore password
 #   YTCLIP_KEY_ALIAS         key alias
@@ -60,26 +61,27 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "App version: $version"
 
-      # The key is only decoded when a key is configured. Without one, "keystore" stays empty and the
-      # release build is left unsigned (the Gradle build would fail if it were told to sign with a missing file).
+      # The key is only decoded when a key is configured. Without one, "keystore" stays empty and the Gradle
+      # build signs with the development key from the repository.
       - name: Decode the signing key
         id: sign
         env:
           KEYSTORE_BASE64: ${{ secrets.YTCLIP_KEYSTORE_BASE64 }}
         run: |
-          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          apk=app/build/outputs/apk/release/app-release.apk
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/ytclip-release.jks"
             chmod 600 "$RUNNER_TEMP/ytclip-release.jks"
+            echo "::notice::The APK is signed with the key from the repository secrets."
             {
               echo "signed=true"
-              echo "apk=app/build/outputs/apk/release/app-release.apk"
+              echo "apk=$apk"
               echo "keystore=$RUNNER_TEMP/ytclip-release.jks"
             } >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::No signing key configured; the APK stays unsigned and will not be published."
+            echo "::warning::No signing key configured: the APK is signed with the public development key from the repository (keystore/ytclip-dev.p12). Add the YTCLIP_KEYSTORE_BASE64 secret to sign with your own key."
             {
-              echo "signed=false"
+              echo "signed=true"
               echo "apk=$apk"
               echo "keystore="
             } >> "$GITHUB_OUTPUT"
@@ -113,12 +115,16 @@ jobs:
           set -o pipefail
           ./gradlew assembleRelease --stacktrace 2>&1 | tee build-assemble.log
 
+      # The file the user downloads: a name that says what it is instead of "app-release.apk".
+      - name: Name the APK
+        run: cp "${{ steps.sign.outputs.apk }}" "ytclip-${{ steps.version.outputs.version }}.apk"
+
       - name: Verify the APK
         run: |
           set -o pipefail # a failed check must fail the step, not only show up in the report
           python3 tools/verify_apk.py "${{ steps.sign.outputs.apk }}" \
             --gradle-file app/build.gradle.kts --require-tools \
-            ${{ steps.sign.outputs.signed == 'true' && '--require-signature' || '' }} \
+            --require-signature \
             2> build-verify.log | tee apk-report.md
 
       - name: Show why the build failed
@@ -127,7 +133,7 @@ jobs:
 
       - name: Write the SHA-256 checksum
         run: |
-          ( cd "$(dirname "${{ steps.sign.outputs.apk }}")" && sha256sum "$(basename "${{ steps.sign.outputs.apk }}")" ) > sha256sums.txt
+          sha256sum "ytclip-${{ steps.version.outputs.version }}.apk" > sha256sums.txt
           cat sha256sums.txt
 
       - name: Keep the APK
@@ -135,7 +141,7 @@ jobs:
         with:
           name: ytclip-release-apk
           path: |
-            ${{ steps.sign.outputs.apk }}
+            ytclip-*.apk
             sha256sums.txt
             apk-report.md
           if-no-files-found: error
@@ -172,7 +178,7 @@ jobs:
           name: YtClip v${{ needs.build.outputs.version }}
           prerelease: ${{ inputs.prerelease }}
           files: |
-            dist/*.apk
+            dist/ytclip-*.apk
             dist/sha256sums.txt
             dist/apk-report.md
           body: |

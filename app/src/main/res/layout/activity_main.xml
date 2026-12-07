@@ -87,6 +87,9 @@
         <!-- ============ DOWNLOADS ============ -->
         <LinearLayout android:id="@+id/downloadsPane" android:layout_width="match_parent"
             android:layout_height="match_parent" android:orientation="vertical" android:visibility="gone">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="16dp"
+                android:text="@string/nav_downloads" android:textAppearance="?attr/textAppearanceHeadlineSmall" />
             <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/dlTabs"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_margin="12dp" app:checkedButton="@id/tabQueue"
@@ -196,9 +199,15 @@
                         android:layout_weight="1" android:text="@string/clear_failed" />
                 </LinearLayout>
             </LinearLayout>
-            <TextView android:id="@+id/emptyView" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:gravity="center" android:padding="32dp"
-                android:textAppearance="?attr/textAppearanceBodyLarge" />
+            <LinearLayout android:id="@+id/emptyBox" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical"
+                android:padding="32dp" android:visibility="gone">
+                <ImageView android:layout_width="56dp" android:layout_height="56dp" android:alpha="0.35"
+                    android:contentDescription="@null" android:src="@drawable/ic_download" />
+                <TextView android:id="@+id/emptyView" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+            </LinearLayout>
             <androidx.recyclerview.widget.RecyclerView android:id="@+id/taskList"
                 android:layout_width="match_parent" android:layout_height="match_parent" />
             <androidx.recyclerview.widget.RecyclerView android:id="@+id/fileList"
@@ -226,8 +235,10 @@
         <com.google.android.material.card.MaterialCardView android:id="@+id/sheet"
             style="@style/Widget.Material3.CardView.Filled" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_gravity="bottom"
-            android:visibility="gone" app:cardCornerRadius="28dp">
-<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+            android:visibility="gone" app:cardCornerRadius="28dp" app:cardElevation="6dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+            <View android:layout_width="36dp" android:layout_height="4dp" android:layout_gravity="center_horizontal"
+                android:layout_marginTop="10dp" android:background="@drawable/bg_handle" />
             <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:orientation="vertical" android:padding="16dp">
@@ -241,10 +252,20 @@
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:contentDescription="@string/close" android:src="@drawable/ic_close" />
                     </LinearLayout>
-                    <ImageView android:id="@+id/thumb" android:layout_width="match_parent"
-                        android:layout_height="190dp" android:layout_marginTop="8dp"
-                        android:background="?attr/colorSurfaceVariant" android:contentDescription="@string/cd_thumbnail"
-                        android:scaleType="centerCrop" />
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="match_parent" android:layout_height="190dp"
+                        android:layout_marginTop="8dp" app:cardCornerRadius="16dp" app:cardElevation="0dp">
+                        <ImageView android:id="@+id/thumb" android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="?attr/colorSurfaceVariant" android:contentDescription="@string/cd_thumbnail"
+                            android:scaleType="centerCrop" />
+                        <TextView android:id="@+id/durBadge" android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" android:layout_gravity="bottom|end"
+                            android:layout_margin="8dp" android:background="@drawable/bg_badge"
+                            android:paddingBottom="2dp" android:paddingEnd="6dp" android:paddingStart="6dp"
+                            android:paddingTop="2dp" android:textColor="#FFFFFF" android:textSize="12sp"
+                            android:visibility="gone" />
+                    </com.google.android.material.card.MaterialCardView>
                     <Button android:id="@+id/playlistBtn" style="?attr/borderlessButtonStyle"
                         android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:text="@string/playlist_choose" android:visibility="gone" />
@@ -259,9 +280,14 @@
                         android:layout_height="wrap_content" android:layout_marginTop="6dp"
                         android:text="@string/already_downloaded" android:textAppearance="?attr/textAppearanceBodyMedium"
                         android:textColor="?attr/colorError" android:visibility="gone" />
-                    <EditText android:id="@+id/fileName" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:layout_marginTop="6dp" android:hint="@string/file_name_hint"
-                        android:importantForAutofill="no" android:inputType="text" android:maxLines="1" />
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:hint="@string/file_name_hint">
+                        <EditText android:id="@+id/fileName" android:layout_width="match_parent"
+                            android:layout_height="wrap_content" android:importantForAutofill="no"
+                            android:inputType="text" android:maxLines="1" />
+                    </com.google.android.material.textfield.TextInputLayout>
 
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:layout_marginTop="14dp" android:text="@string/presets"
@@ -272,9 +298,25 @@
                             android:layout_height="wrap_content" android:orientation="horizontal" />
                     </HorizontalScrollView>
 
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp" android:text="@string/quality"
-                        android:textAppearance="?attr/textAppearanceTitleSmall" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp" android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:text="@string/quality"
+                            android:textAppearance="?attr/textAppearanceTitleSmall" />
+                        <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/qMode"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            app:selectionRequired="true" app:singleSelection="true">
+                            <Button android:id="@+id/qStd" style="?attr/materialButtonOutlinedStyle"
+                                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:minWidth="0dp" android:paddingStart="12dp" android:paddingEnd="12dp"
+                                android:text="@string/recommended" android:textSize="12sp" />
+                            <Button android:id="@+id/qAll" style="?attr/materialButtonOutlinedStyle"
+                                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:minWidth="0dp" android:paddingStart="12dp" android:paddingEnd="12dp"
+                                android:text="@string/all_formats" android:textSize="12sp" />
+                        </com.google.android.material.button.MaterialButtonToggleGroup>
+                    </LinearLayout>
                     <TextView android:id="@+id/qualityNote" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:alpha="0.7"
                         android:textAppearance="?attr/textAppearanceBodySmall" />
@@ -375,7 +417,8 @@
                         android:layout_weight="1" android:text="@string/audio_only_btn" />
                     <Button android:id="@+id/downloadBtn" android:layout_width="0dp"
                         android:layout_height="56dp" android:layout_weight="1.6"
-                        android:text="@string/download" android:textSize="16sp" />
+                        android:text="@string/download" android:textSize="16sp"
+                        app:icon="@drawable/ic_download" app:iconGravity="textStart" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

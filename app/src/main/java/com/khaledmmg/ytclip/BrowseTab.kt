@@ -115,6 +115,14 @@ internal fun MainActivity.setupBrowse() {
     ui.themeBtn.setOnClickListener { themeDialog() }
     ui.incognitoBtn.setOnClickListener { setIncognito(!incognito) }
 
+    // reading the cookies starts the browser engine: do it after the first frame, not while the app opens
+    ui.root.post { updateAccountIcon() }
+}
+
+/** Sets the browser up the first time a site is opened, so the start of the app does not wait for it. */
+internal fun MainActivity.ensureWeb() {
+    if (webReady) return
+    webReady = true
     val ua = WebSettings.getDefaultUserAgent(this).replace("; wv", "").replace(Regex("""Version/\d+\.\d+\s"""), "")
     ui.web.settings.apply { javaScriptEnabled = true; domStorageEnabled = true; userAgentString = ua }
     CookieManager.getInstance().setAcceptCookie(true)
@@ -134,7 +142,6 @@ internal fun MainActivity.setupBrowse() {
             updateAccountIcon()
         }
     }
-    updateAccountIcon()
 }
 
 /** (Re)builds the site tabs and the chips on the home screen from [sites]. */
@@ -194,6 +201,7 @@ internal fun MainActivity.showSite(pos: Int) {
         ui.grabFab.hide()
         fadeIn(ui.homePane)
     } else {
+        ensureWeb()
         ui.homePane.visibility = View.GONE
         fadeIn(ui.web)
         ui.web.loadUrl(pendingUrl ?: sites[pos - 1].second)
@@ -271,7 +279,8 @@ internal fun MainActivity.onBrowse(u: String?) {
     if (browsing) ui.grabFab.show() else ui.grabFab.hide()
     // start reading the video's details while the user is still watching, so Download is instant
     ui.root.removeCallbacks(prefetch)
-    if (yt) ui.root.postDelayed(prefetch, 1500)
+    ui.root.removeCallbacks(prefetchFull)
+    if (yt) { ui.root.postDelayed(prefetch, 1500); ui.root.postDelayed(prefetchFull, 6000) }
 }
 
 internal fun MainActivity.clipText(): String {
@@ -338,7 +347,11 @@ internal fun MainActivity.fetchSuggestions(q: String) {
     if (!ui.searchBox.hasFocus() || ui.homePane.visibility != View.VISIBLE) { ui.suggestBox.visibility = View.GONE; return }
     if (q.startsWith("http")) { // a link is being pasted/typed: start reading it now so the sheet opens instantly
         val l = extractUrl(q)
-        if (DL.ready && ytRe.containsMatchIn(l)) { DL.info(l); Thread { runCatching { FastMeta.get(l) } }.start() }
+        if (DL.ready && ytRe.containsMatchIn(l)) {
+            DL.info(l)
+            if (prefs.getBoolean("allFormats", true)) DL.infoFull(l)
+            Thread { runCatching { FastMeta.get(l) } }.start()
+        }
         showRows(emptyList()); return
     }
     if (q.isEmpty()) { showRows(if (incognito) emptyList() else recents(), true); return }

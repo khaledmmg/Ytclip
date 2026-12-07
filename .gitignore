@@ -16,6 +16,8 @@ captures/
 *.keystore
 *.p12
 keystore.properties
+# ... except the public development key the release build falls back to (see keystore/README.md)
+!keystore/ytclip-dev.p12
 
 # OS
 .DS_Store

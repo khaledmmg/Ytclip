@@ -171,7 +171,7 @@ internal fun MainActivity.refreshTasks() {
         ui.queueInfo.text = summary + "\n" + getString(R.string.queue_hint)
     }
     val empty = if (showQueue) n == 0 else items.isEmpty()
-    ui.emptyView.visibility = if (empty) View.VISIBLE else View.GONE
+    ui.emptyBox.visibility = if (empty) View.VISIBLE else View.GONE
     ui.emptyView.text = if (showQueue) getString(R.string.empty_queue) else getString(R.string.empty_files)
     if (n > 0) ui.nav.getOrCreateBadge(R.id.nav_downloads).number = n else ui.nav.removeBadge(R.id.nav_downloads)
 }
@@ -419,14 +419,14 @@ internal fun MainActivity.startSpeedMeter() {
         var shown = 0.0
         var tick = 0
         while (true) {
-            delay(500)
             val running = DL.snapshot().count { it.st == DL.St.RUNNING }
+            delay(if (running > 0) 500 else 1500) // nothing is running: check less often
             val total = DL.totalSpeed()
             shown = if (shown == 0.0) total.toDouble() else shown * 0.7 + total * 0.3
             if (running == 0) shown = 0.0
-            if (++tick % 2 == 0) ui.speedGraph.push(shown.toLong())
             if (running > 0) { peakBps = maxOf(peakBps, total); sumBps += total; cntBps++ } else { peakBps = 0L; sumBps = 0L; cntBps = 0 }
             val show = showQueue && running > 0 && ui.downloadsPane.visibility == View.VISIBLE
+            if (show && ++tick % 2 == 0) ui.speedGraph.push(shown.toLong())
             ui.speedCard.visibility = if (show) View.VISIBLE else View.GONE
             if (show) {
                 ui.speedValue.text = fmtSpeed(shown.toLong())
