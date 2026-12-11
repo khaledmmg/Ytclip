@@ -1,506 +1,506 @@
-# name	English	Arabic   (an empty Arabic column = not translated; see tools/gen_strings.py)
-about	About	حول التطبيق
-accent_color	Accent color	لون التمييز
-account_amp_engine	Account & engine	الحساب والمحرك
-account_imported	Using the imported cookies file	استخدام ملف تعريف الارتباط المستورد
-account_not_linked	Not linked — tap the account icon in Browse	غير مرتبط — اضغط على أيقونة الحساب في التصفح
-account_signed_in	Signed in through the Browse tab	تم تسجيل الدخول عبر تبويب التصفح
-added_n_downloads	Added %1$s downloads	تمت إضافة %1$s تنزيلات
-added_to_downloads	Added to downloads	تمت الإضافة إلى التنزيلات
-advanced_add_yt_dlp	Advanced. Add yt-dlp flags separated by spaces, for example: --sleep-interval 2. Each flag takes one value. Output path, cookies and the download engine are managed by the app and cannot be changed here.	إعداد متقدم. أضف وسائط yt-dlp مفصولة بمسافات، مثل: --sleep-interval 2. كل وسيط يأخذ قيمة واحدة. مسار الإخراج وملفات تعريف الارتباط ومحرك التنزيل يديرها التطبيق ولا يمكن تغييرها هنا.
-animations	Animations	الحركات
-app_name	YtClip	YtClip
-app_version	Version %1$s  ·  tap to see what changed	الإصدار %1$s  ·  اضغط لمعرفة ما تغيّر
-ask_before_downloading	Ask before downloading	السؤال قبل التنزيل
-audio_m4a	Audio M4A	صوت M4A
-audio_mp3_128k	Audio MP3 128K	صوت MP3 128K
-auto	Auto	تلقائي
-auto_retry	Auto-retry	إعادة المحاولة تلقائيًا
-background_theme_label	Background  (Graphite · Pure black · Midnight · Light · Auto)	الخلفية  (جرافيت · أسود خالص · منتصف الليل · فاتح · تلقائي)
-backup	Backup	النسخ الاحتياطي
-behaviour	Behaviour	السلوك
-best_up_to_4k	Best (up to 4K)	الأفضل (حتى 4K)
-cancel	Cancel	إلغاء
-allow	Allow	السماح
-not_now	Not now	ليس الآن
-background_run	Run in the background	التشغيل في الخلفية
-background_allowed	Allowed: downloads keep running when the app is closed	مسموح: يستمر التحميل عند إغلاق التطبيق
-background_tap_to_allow	Tap to allow: downloads keep running when the app is closed	اضغط للسماح: يستمر التحميل عند إغلاق التطبيق
-background_ask_title	Keep downloads running?	هل تريد استمرار التحميل؟
-background_ask_message	Android may stop YtClip when you close the app. Allow it to run in the background so downloads finish.	قد يوقف Android تطبيق YtClip عند إغلاقه. اسمح له بالتشغيل في الخلفية حتى تكتمل التحميلات.
-cancel_all	Cancel all	إلغاء الكل
-cancel_all_downloads	Cancel all downloads?	إلغاء جميع التنزيلات؟
-cc_badge	CC	CC
-cd_google_account	Google account	حساب Google
-cd_more	More	المزيد
-cd_paste	Paste	لصق
-cd_pause	Pause	إيقاف مؤقت
-cd_search	Search	بحث
-cd_thumbnail	Thumbnail	الصورة المصغّرة
-center_crops_the_thumbnail	Center-crops the thumbnail to a square	يقص الصورة المصغّرة من المنتصف لتصبح مربعة
-channel_title	Channel - Title	القناة - العنوان
-checks_once_a_day	Checks once a day, using the channel below	يتحقق مرة واحدة يوميًا، باستخدام القناة أدناه
-clear	Clear	مسح
-clear_history	Clear history	مسح السجل
-clear_picture_fast_playback	Clear picture, fast playback	صورة واضحة، تشغيل سريع
-clear_temporary_files	Clear temporary files	مسح الملفات المؤقتة
-clip_label_error	YtClip error	
-clip_of_about	Clip %1$s of %2$s  ·  about %3$s	مقطع %1$s من %2$s  ·  نحو %3$s
-close	Close	إغلاق
-connection_lost_retrying	Connection lost — retrying (%1$s/2)…	انقطع الاتصال — إعادة المحاولة (%1$s/2)…
-connections_per_download	Connections per download	الاتصالات لكل تنزيل
-cookies_imported	Cookies imported	تم استيراد ملفات تعريف الارتباط
-copied	Copied	تم النسخ
-copy	Copy	نسخ
-couldn_t_delete	Couldn't delete this file.	تعذّر حذف هذا الملف.
-couldn_t_import	Couldn't import the file: %1$s	تعذّر استيراد الملف: %1$s
-couldn_t_read_details	Couldn't read details (%1$s). You can still try Download.	تعذّرت قراءة التفاصيل (%1$s). لا يزال بإمكانك تجربة التنزيل.
-couldn_t_read_playlist	Couldn't read the playlist: %1$s	تعذّرت قراءة قائمة التشغيل: %1$s
-couldn_t_rename	Couldn't rename this file.	تعذّرت إعادة تسمية هذا الملف.
-couldn_t_restore	Couldn't restore: %1$s	تعذّرت الاستعادة: %1$s
-couldn_t_save	Couldn't save: %1$s	تعذّر الحفظ: %1$s
-crash_title	YtClip closed unexpectedly last time	أُغلق YtClip بشكل غير متوقع في المرة السابقة
-custom_http_headers	Custom HTTP headers	ترويسات HTTP مخصصة
-data_sync_id	Data Sync ID	معرّف Data Sync
-default_label	Default	الافتراضي
-default_quality	Default quality	الجودة الافتراضية
-delete	Delete	حذف
-delete_preset	Delete preset?	حذف الإعداد المسبق؟
-dismiss	Dismiss	تجاهل
-don_t_record_downloads	Don't record downloads	عدم تسجيل التنزيلات
-done	Done	تم
-download	Download	تنزيل
-download_all	Download all	تنزيل الكل
-download_anyway	Download anyway	التنزيل على أي حال
-download_engine_yt_dlp	Download engine (yt-dlp)	محرك التنزيل (yt-dlp)
-download_failed	Download failed	فشل التنزيل
-download_folder	Download folder	مجلد التنزيل
-download_history	Download history	سجل التنزيلات
-download_log	Download log	سجل التنزيل
-download_n_links	Download %1$s links?	تنزيل %1$s روابط؟
-download_now	Download now?	التنزيل الآن؟
-download_now_button	Download now	التنزيل الآن
-download_only_inside_a	Download only inside a time window	التنزيل داخل نافذة زمنية فقط
-download_selected	Download selected	تنزيل المحدد
-download_settings	Download settings	إعدادات التنزيل
-download_settings_only_never	Download settings only, never your Google account	إعدادات التنزيل فقط، ولا يشمل حسابك في Google أبدًا
-downloading_count	Downloading (%1$s)	جارٍ التنزيل (%1$s)
-downloads_can_use_your	Downloads can use your account (age-restricted videos and “confirm you’re not a bot” errors).	يمكن للتنزيلات استخدام حسابك (الفيديوهات المقيّدة بالعمر وأخطاء «تأكيد أنك لست روبوتًا»).
-downloads_wait_outside_the	Downloads wait outside the window and resume automatically	تنتظر التنزيلات خارج النافذة وتستأنف تلقائيًا
-embed_metadata_chapters_amp	Embed metadata, chapters & cover art	تضمين البيانات الوصفية والفصول وغلاف الألبوم
-embed_subs	Embed in the video (otherwise saved as .srt)	تضمين في الفيديو (وإلا تُحفظ كملف ‎.srt)
-empty_files	No downloaded files yet.	لا توجد ملفات منزّلة بعد.
-empty_queue	No active downloads.\nBrowse a site or paste a link to start.	لا توجد تنزيلات نشطة.\nتصفّح موقعًا أو الصق رابطًا للبدء.
-end	End	النهاية
-end_of_video	End of video	نهاية الفيديو
-engine_updated	Engine updated: %1$s	تم تحديث المحرك: %1$s
-engine_version	Version %1$s  ·  tap to update now	الإصدار %1$s  ·  اضغط للتحديث الآن
-err_attempt	Attempt %1$s: %2$s	المحاولة %1$s: %2$s
-err_cannot_trim	Cannot trim because the media duration is unknown or the end time is invalid	يتعذّر القص لأن مدة الملف غير معروفة أو وقت النهاية غير صالح
-err_create_file	Could not create the file	تعذّر إنشاء الملف
-err_no_details	No video details were returned	لم تُرجَع أي تفاصيل للفيديو
-err_no_media_for_clip	No media file was produced for the clip	لم يُنتَج ملف وسائط للمقطع
-err_no_output	No output file was produced	لم يُنتَج أي ملف
-err_no_samples	No samples were found inside the selected trim range	لم يُعثر على أي عيّنات داخل نطاق القص المحدد
-err_no_subtitles	No subtitles found for that language	لم يُعثر على ترجمات بهذه اللغة
-err_no_tracks	No compatible audio or video tracks were found	لم يُعثر على مسارات صوت أو فيديو متوافقة
-err_not_a_playlist	This link is not a playlist	هذا الرابط ليس قائمة تشغيل
-err_not_settings_file	This is not a settings file	هذا ليس ملف إعدادات
-err_not_ytclip_settings	This is not a YtClip settings file	هذا ليس ملف إعدادات YtClip
-err_open_file	Could not open the file for writing	تعذّر فتح الملف للكتابة
-err_open_file_read	Could not open the file	تعذّر فتح الملف
-err_playlist	Couldn't read the playlist	تعذّرت قراءة قائمة التشغيل
-err_sample_too_large	A media sample is too large to trim	إحدى عيّنات الوسائط أكبر من أن تُقص
-err_settings_from_newer	This settings file is from a newer version of YtClip	ملف الإعدادات هذا من إصدار أحدث من YtClip
-err_unknown	Unknown error	خطأ غير معروف
-error_text	%1$s\n%2$s\n\n%3$s	%1$s\n%2$s\n\n%3$s
-eta_left	%1$s left	باقٍ %1$s
-extra_args_blocked	Not allowed here: %1$s	غير مسموح به هنا: %1$s
-extra_args_needs_flag	"%1$s" needs a flag in front of it, for example --sleep-interval 2	"%1$s" يحتاج إلى علامة أمامه، على سبيل المثال --sleep-interval 2
-extra_args_none	None  ·  for advanced users	لا شيء  ·  للمستخدمين المتقدمين
-extra_args_too_many	"%1$s" is one value too many for %2$s. Only one value per flag is supported	"%1$s" قيمة زائدة عن %2$s. القيمة الواحدة فقط مدعومة لكل علامة
-extra_youtube_extractor_args	Extra YouTube extractor args	وسائط إضافية لمُستخرِج YouTube
-extra_yt_dlp_options	Extra yt-dlp options	خيارات yt-dlp الإضافية
-extras	Extras	إضافات
-fast_144p	Fast (144p)	سريع (144p)
-file_name	File name	اسم الملف
-files_amp_playlists	Files & playlists	الملفات وقوائم التشغيل
-files_stats	%1$s files  ·  %2$s	%1$s ملف  ·  %2$s
-fillers	Fillers	الحشو
-finished_downloads_are_not	Finished downloads are not added to the history	لا تُضاف التنزيلات المكتملة إلى السجل
-folder_location	Movies/%1$s  ·  Music/%2$s	Movies/%1$s  ·  Music/%2$s
-folder_name	Folder name	اسم المجلد
-force_ipv4	Force IPv4	فرض IPv4
-freed_space	Freed %1$s MB	تم تحرير %1$s ميغابايت
-frees_space_running_downloads	Frees space. Running downloads are not affected	يحرّر مساحة. لا تتأثر التنزيلات الجارية
-full_hd_details	Full HD details	تفاصيل Full HD
-full_video_about	Full video  ·  about %1$s	الفيديو كاملًا  ·  نحو %1$s
-good_for_phones	Good for phones	مناسب للهواتف
-google_account_linked	Google account linked	حساب Google مرتبط
-header_count	%1$s header(s)	%1$s ترويسة
-high_1080p	High (1080p)	عالٍ (1080p)
-high_720p	High (720p)	عالٍ (720p)
-hint_dsid	Paste the ID	الصق المعرّف
-hint_headers	Accept-Language: en-US	Accept-Language: en-US
-hint_proxy	socks5://host:port  or  http://host:port	socks5://host:port  أو  http://host:port
-hint_search_box	Search or paste a link	ابحث أو الصق رابطًا
-hint_search_downloads	Search downloads	ابحث في التنزيلات
-hint_user_agent	Mozilla/5.0 …	Mozilla/5.0 …
-hint_yea	player_skip=webpage	player_skip=webpage
-history	History	السجل
-history_items	%1$s items  ·  tap to view	%1$s عنصر  ·  اضغط للعرض
-home	Home	الرئيسية
-import_cookies_txt	Import cookies.txt	استيراد cookies.txt
-intro	Intro	المقدمة
-jpg	JPG	JPG
-keep_waiting	Keep waiting	مواصلة الانتظار
-keeps_a_short_log	Keeps a short log of finished and failed downloads	يحتفظ بسجل قصير للتنزيلات المكتملة والفاشلة
-language_code_e_g	Language code, e.g. de, tr, ru, hi	رمز اللغة، مثل de وtr وru وhi
-largest	Largest	الأكبر حجمًا
-last_200_lines	Last 200 lines	آخر 200 سطر
-length_x	Length %1$s	المدة %1$s
-link_copied_download_it	Link copied — download it?	تم نسخ رابط — هل تريد تنزيله؟
-link_your_google_account	Link your Google account	اربط حسابك في Google
-live_or_unknown_length	Live or unknown length	بث مباشر أو مدة غير معروفة
-loading	Loading…	جارٍ التحميل…
-loading_video_length	Loading video length…	جارٍ تحميل مدة الفيديو…
-loads_a_settings_file	Loads a settings file saved by YtClip	يحمّل ملف إعدادات محفوظًا من YtClip
-log_downloads	Log downloads	تسجيل التنزيلات
-log_empty	The log is empty.	السجل فارغ.
-logs_amp_storage	Logs & storage	السجلات والتخزين
-low_240p	Low (240p)	منخفض (240p)
-low_storage	Low storage	مساحة التخزين منخفضة
-master	Master	رئيسية (Master)
-meta_size	%1$s   ·   %2$s	%1$s   ·   %2$s
-mobile_web	Mobile web	Mobile web
-mode_slider	Slider	شريط التمرير
-mode_type	Type time	كتابة الوقت
-name	Name	الاسم
-nav_browse	Browse	تصفّح
-nav_downloads	Downloads	التنزيلات
-nav_settings	Settings	الإعدادات
-network	Network	الشبكة
-newest	Newest	الأحدث
-nightly	Nightly	ليلية
-no	No	لا
-no_downloads_yet	No downloads yet	لا توجد تنزيلات بعد
-no_partial_files	No partial files	بدون ملفات جزئية
-nocert_confirm_message	YtClip will not verify HTTPS certificates, so anyone on the same network can read and change your downloads and the code yt-dlp loads.\n\nThe YouTube solver (downloaded code) is switched off while this is on, and downloads may become slow.	لن يتحقق YtClip من شهادات HTTPS، لذا يمكن لأي شخص على الشبكة نفسها قراءة تنزيلاتك وتغييرها، وكذلك الشيفرة التي يحمّلها yt-dlp.\n\nيكون حلّال YouTube (شيفرة تُحمَّل من الخارج) متوقفًا أثناء تشغيل هذا الخيار، وقد تصبح التنزيلات بطيئة.
-nocert_confirm_title	Turn off certificate checks?	إيقاف التحقق من الشهادات؟
-nocert_off	Unsafe. Only for networks that intercept HTTPS traffic	غير آمن. فقط للشبكات التي تعترض حركة HTTPS
-nocert_on	ON — your traffic can be read and changed by anyone on the network	مُفعّل — يمكن لأي شخص على الشبكة قراءة حركتك وتغييرها
-non_music_and_off	Non-music and off-topic	محتوى غير موسيقي وخارج الموضوع
-none	None	لا شيء
-normal_360p	Normal (360p)	عادي (360p)
-normal_480p	Normal (480p)	عادي (480p)
-normal_quality_small_file	Normal quality, small file	جودة عادية، ملف صغير
-not_a_cookies_file	That file is not a cookies.txt file (Netscape format).	هذا الملف ليس ملف cookies.txt (بصيغة Netscape).
-not_set	Not set	غير محدد
-note_dsid	Only needed for some accounts. Leave empty otherwise.	مطلوب لبعض الحسابات فقط. اتركه فارغًا في غير ذلك.
-note_headers	One header per line, as Name: value.	ترويسة واحدة في كل سطر، بالصيغة Name: value.
-note_no_subtitles	saved without subtitles	حُفظ بدون ترجمة
-note_source_audio	saved in the source audio format	حُفظ بصيغة الصوت الأصلية
-note_user_agent	Leave empty to use the default.	اتركه فارغًا لاستخدام الافتراضي.
-note_yea	Advanced. Written as key=value pairs, separated by semicolons.	إعداد متقدم. يُكتب كأزواج key=value مفصولة بفواصل منقوطة.
-notif_channel_downloads	Downloads	التنزيلات
-notif_downloading_n	Downloading %1$s files	جارٍ تنزيل %1$s ملفات
-notif_paused_by_android	Android limited the background time. Downloads keep going in short bursts — open YtClip to reset the limit	قيّد Android وقت العمل في الخلفية. يستمر التحميل على دفعات قصيرة — افتح YtClip لإعادة ضبط الحد
-notif_saved	Saved: %1$s	تم الحفظ: %1$s
-notif_starting	Starting…	جارٍ البدء…
-notif_waiting_open_app	Android did not let YtClip run in the background. Downloads continue in short bursts — allow YtClip to run in the background or open the app	لم يسمح Android لـ YtClip بالعمل في الخلفية. يستمر التحميل على دفعات قصيرة — اسمح لـ YtClip بالتشغيل في الخلفية أو افتح التطبيق
-notify_when_a_download	Notify when a download finishes	إشعار عند اكتمال التنزيل
-nudge_minus	−%1$ss	−%1$sث
-nudge_plus	+%1$ss	+%1$sث
-off	Off	متوقف
-off_one_tap_starts	Off = one tap starts the download with your default quality	إيقاف = ضغطة واحدة تبدأ التنزيل بالجودة الافتراضية
-offer_to_download_copied	Offer to download copied links	اقتراح تنزيل الروابط المنسوخة
-ok	OK	موافق
-oldest	Oldest	الأقدم
-open	Open	فتح
-optional_features	Optional features	ميزات اختيارية
-other	Other…	أخرى…
-other_with_code	Other: %1$s	أخرى: %1$s
-outro	Outro	الخاتمة
-parallel_fragments	Parallel fragments	الأجزاء المتوازية
-part_audio	Audio	صوت
-part_clip	Clip	مقطع
-part_pct	%1$s %2$s%	%1$s %2$s%
-part_video	Video	فيديو
-pause_all	Pause all	إيقاف الكل مؤقتًا
-pause_on_metered_networks	Pause on metered networks	الإيقاف المؤقت على الشبكات محدودة البيانات
-phase_compatibility	Trying a compatibility download…	جارٍ تجربة تنزيل متوافق…
-phase_converting_audio	Converting audio…	جارٍ تحويل الصوت…
-phase_cover_art	Cover art…	الغلاف…
-phase_cutting	Cutting the selected clip on device…	جارٍ قص المقطع المحدد على الجهاز…
-phase_merging	Merging…	جارٍ الدمج…
-phase_retrying	Retrying safely…	جارٍ إعادة المحاولة بأمان…
-phase_slow_connection	Slow connection — switching method…	الاتصال بطيء — جارٍ تبديل الطريقة…
-phase_starting	Starting download…	جارٍ بدء التنزيل…
-phase_subtitles	Subtitles…	الترجمة…
-phase_tags	Tags & chapters…	الوسوم والفصول…
-player_client	Player client	عميل المشغّل
-playlist	Playlist	قائمة تشغيل
-playlist_choose	Part of a playlist — choose videos	جزء من قائمة تشغيل — اختر الفيديوهات
-playlist_title	%1$s (%2$s)	%1$s (%2$s)
-png	PNG	PNG
-precise_cut	Precise cut (slower)	قص دقيق (أبطأ)
-precise_trimming_by_default	Precise trimming by default	قص دقيق افتراضيًا
-preset_applied	Preset applied: %1$s	تم تطبيق الإعداد المسبق: %1$s
-preset_deleted	Preset deleted: %1$s	تم حذف الإعداد المسبق: %1$s
-preset_name	Preset name	اسم الإعداد المسبق
-preset_saved	Preset saved: %1$s	تم حفظ الإعداد المسبق: %1$s
-presets	Presets	إعدادات مسبقة
-previews	Previews	اللقطات التشويقية
-progress_details	%1$s  ·  %2$s	%1$s  ·  %2$s
-proxy	Proxy	وكيل (Proxy)
-proxy_off	Off  ·  direct connection	متوقف  ·  اتصال مباشر
-q_1080p	1080p	1080p
-q_2k	2K	2K
-q_2k_1440p	2K (1440p)	2K (1440p)
-q_360p	360p	360p
-q_480p	480p	480p
-q_4_faster	4 (faster)	4 (أسرع)
-q_4k	4K	4K
-q_720p	720p	720p
-q_8_fastest	8 (fastest)	8 (الأسرع)
-q_audio_m4a	Original audio (M4A)	الصوت الأصلي (M4A)
-q_audio_m4a_desc	Best quality, no re-encoding	أفضل جودة، بدون إعادة ترميز
-q_mp3_128	MP3 128K	MP3 128K
-q_mp3_128_desc	Plays on speakers, cars and watches	يعمل على مكبرات الصوت والسيارات والساعات
-q_mp3_320	MP3 320K	MP3 320K
-q_mp3_320_desc	Highest MP3 quality	أعلى جودة MP3
-quality	Quality	الجودة
-quality_amp_format	Quality & format	الجودة والصيغة
-read_playlists_in_full	Read playlists in full	قراءة قوائم التشغيل بالكامل
-reading_formats	Reading formats… %1$ss	جارٍ قراءة الصيغ… %1$sث
-reading_the_playlist	Reading the playlist…	جارٍ قراءة قائمة التشغيل…
-reading_video_details	Reading video details…	جارٍ قراءة تفاصيل الفيديو…
-ready_paste_a_link	Ready. Paste a link, or browse a site and tap Download.	جاهز. الصق رابطًا، أو تصفّح موقعًا ثم اضغط على تنزيل.
-remember_site	Remember options per site	تذكّر الخيارات لكل موقع
-remember_site_sub	Pre-selects the last quality, subtitles and extras you used on that site	يختار مسبقًا آخر جودة وترجمة وإضافات استخدمتها في ذلك الموقع
-removes_accents_emoji_and	Removes accents, emoji and special characters from file names	يزيل الحركات والرموز التعبيرية والأحرف الخاصة من أسماء الملفات
-rename	Rename	إعادة تسمية
-restore_settings_from_a	Restore settings from a file	استعادة الإعدادات من ملف
-restored_settings	Restored %1$s settings	تمت استعادة %1$s إعدادات
-resume_all	Resume all	استئناف الكل
-routes_downloads_through_a	Routes downloads through a proxy server. Leave empty to connect directly.	يمرّر التنزيلات عبر خادم وكيل. اتركه فارغًا للاتصال المباشر.
-safe_file_names	Safe file names	أسماء ملفات آمنة
-save	Save	حفظ
-save_automatic_subtitles	Save automatic subtitles	حفظ الترجمات التلقائية
-save_preset	Save preset	حفظ إعداد مسبق
-save_settings_to_a	Save settings to a file	حفظ الإعدادات في ملف
-saved_settings	Saved %1$s settings	تم حفظ %1$s إعدادات
-saves_each_chapter_as	Saves each chapter as its own file	يحفظ كل فصل كملف مستقل
-sb_n_categories	%1$s categories removed	تمت إزالة %1$s فئات
-sb_off	Off	متوقف
-sc_downloads	Downloads	التنزيلات
-sc_downloads_long	Open my downloads	فتح تنزيلاتي
-sc_paste	Paste & download	لصق وتنزيل
-sc_paste_long	Download the link I copied	تنزيل الرابط الذي نسخته
-schedule	Schedule	الجدول الزمني
-recommended	Recommended	مقترحة
-all_formats	All formats	كل الصيغ
-section_streams	Every stream	كل المسارات
-section_audio	Audio	الصوت
-section_video	Video	الفيديو
-self_promos	Self promos	الترويج الذاتي
-share	Share	مشاركة
-share_report	Share report	مشاركة التقرير
-sharp_on_big_screens	Sharp on big screens	واضح على الشاشات الكبيرة
-shows_a_notification_with	Shows a notification with the saved file name	يعرض إشعارًا باسم الملف المحفوظ
-shows_a_prompt_when	Shows a prompt when a video link is copied	يعرض اقتراحًا عند نسخ رابط فيديو
-sign_in	Sign in	تسجيل الدخول
-sign_in_to_youtube	Sign in to YouTube so downloads can use your account. If Google refuses the sign-in inside the app, import a cookies.txt file instead.	سجّل الدخول إلى YouTube حتى تتمكن التنزيلات من استخدام حسابك. إذا رفضت Google تسجيل الدخول داخل التطبيق، فاستورد ملف cookies.txt بدلًا من ذلك.
-sign_out	Sign out	تسجيل الخروج
-signed_out	Signed out.	تم تسجيل الخروج.
-simultaneous_downloads	Simultaneous downloads	التنزيلات المتزامنة
-skip_certificate_checks	Skip certificate checks	تخطّي التحقق من الشهادات
-skip_sponsors	Skip sponsor segments (SponsorBlock)	تخطّي المقاطع الإعلانية (SponsorBlock)
-slower_but_cuts_exactly	Slower, but cuts exactly at your times	أبطأ، لكنه يقص عند الأوقات التي تحددها بدقة
-slower_to_open_big	Slower to open big playlists, but gets complete per-video details	أبطأ في فتح القوائم الكبيرة، لكنه يجلب تفاصيل كاملة لكل فيديو
-small_size_low_quality	Small size, low quality	حجم صغير، جودة منخفضة
-sort	Sort	فرز
-sort_by	Sort by	ترتيب حسب
-speed	Speed	السرعة
-speed_limit	Speed limit	حد السرعة
-speed_sub	%1$s active  ·  peak %2$s  ·  avg %3$s	%1$s نشط  ·  الذروة %2$s  ·  المتوسط %3$s
-split_by_chapters	Split by chapters	تقسيم حسب الفصول
-sponsorblock_categories	SponsorBlock categories	فئات SponsorBlock
-sponsorblock_remove_these_parts	SponsorBlock: remove these parts	SponsorBlock: أزل هذه الأجزاء
-sponsors	Sponsors	الإعلانات الممولة
-square_cover_art_for	Square cover art for audio	غلاف مربع للصوت
-srt	SRT	SRT
-stable	Stable	مستقرة
-start	Start	البداية
-start_now_message	%1$s\n\nThis download is waiting (%2$s). Start it now, ignoring the schedule, Wi-Fi-only and metered-network pauses?	%1$s\n\nهذا التنزيل في الانتظار (%2$s). هل تريد بدءه الآن، مع تجاهل الجدول الزمني وشرط Wi-Fi والشبكات محدودة البيانات؟
-starting_engine	Starting engine…	جارٍ تشغيل المحرك…
-startup_failed	Startup failed: %1$s	فشل بدء التشغيل: %1$s
-status_failed	Failed: %1$s. Tap to retry.	فشل: %1$s. اضغط لإعادة المحاولة.
-status_paused	Paused	متوقف مؤقتًا
-status_pct	· %1$s%	· %1$s%
-status_processing	Processing…	جارٍ المعالجة…
-status_starting	Starting…	جارٍ البدء…
-status_waiting	Waiting…	في الانتظار…
-sub_arabic	Arabic	العربية
-sub_english	English	الإنجليزية
-sub_french	French	الفرنسية
-sub_original	Original	الأصلية
-sub_spanish	Spanish	الإسبانية
-subs_only	Subtitles only (skip the video)	الترجمة فقط (تخطّي الفيديو)
-subscription_reminders	Subscription reminders	تذكيرات الاشتراك
-subtitle_format	Subtitle format	صيغة الترجمة
-subtitle_language	Subtitle language	لغة الترجمة
-subtitles_translation	Subtitles / translation	الترجمة النصية / الترجمة
-tab_downloaded	Downloaded	تم التنزيل
-tab_downloading	Downloading	قيد التنزيل
-the_end_time_is	The end time is after the end of the video.	وقت النهاية بعد نهاية الفيديو.
-the_end_time_must	The end time must be after the start time.	يجب أن يكون وقت النهاية بعد وقت البداية.
-the_engine_is_still	The engine is still starting. Try again in a moment.	المحرك لا يزال قيد التشغيل. حاول مرة أخرى بعد قليل.
-the_playlist_is_empty	The playlist is empty.	قائمة التشغيل فارغة.
-the_start_time_is	The start time is after the end of the video.	وقت البداية بعد نهاية الفيديو.
-theme	Theme	المظهر
-there_is_no_link	There is no link in the clipboard.	لا يوجد رابط في الحافظة.
-they_will_use_your	They will use your default quality from Settings.	ستستخدم الجودة الافتراضية من الإعدادات.
-this_download_needs_about	This download needs about %1$s but only %2$s is free.	يحتاج هذا التنزيل إلى نحو %1$s، لكن المساحة المتاحة %2$s فقط.
-thumbnail_format	Thumbnail format	صيغة الصورة المصغّرة
-title	Title	العنوان
-title_quality	Title (quality)	العنوان (الجودة)
-title_video_id	Title [video ID]	العنوان [معرّف الفيديو]
-titles_chapters_and_album	Titles, chapters and album art inside the file	العناوين والفصول وغلاف الألبوم داخل الملف
-tries_again_twice_when	Tries again twice when the connection drops	يحاول مرتين إضافيتين عند انقطاع الاتصال
-trim_first_30	First 30s	أول 30 ث
-trim_first_60	First 60s	أول 60 ث
-trim_last_30	Last 30s	آخر 30 ث
-trim_part	Trim a part of the video	قص جزء من الفيديو
-trim_reset	Reset	إعادة ضبط
-trim_summary	%1$s  →  %2$s  ·  clip %3$s	%1$s  ←  %2$s  ·  المقطع %3$s
-trim_type_hint	%1$s\nEnter hours, minutes and seconds (leave End empty for the end)	%1$s\nأدخل الساعات والدقائق والثواني (اترك حقل النهاية فارغًا حتى النهاية)
-turbo_downloads_aria2c	Turbo downloads (aria2c)	تنزيلات فائقة السرعة (aria2c)
-turn_on_anyway	Turn on anyway	التشغيل على أي حال
-tv	TV	TV
-ultra_hd_2160p	4K (2160p)	4K (2160p)
-ultra_hd_very_large	Ultra HD — very large file	Ultra HD — ملف كبير جدًا
-unlimited	Unlimited	غير محدود
-up_to_16_connections	Up to 16 connections per file — much faster; falls back by itself	حتى 16 اتصالًا لكل ملف — أسرع بكثير؛ يعود للوضع العادي تلقائيًا
-update_failed	Update failed — check the connection.	فشل التحديث — تحقق من الاتصال.
-update_yt_dlp_automatically	Update yt-dlp automatically	تحديث yt-dlp تلقائيًا
-updating_engine	Updating engine…	جارٍ تحديث المحرك…
-updating_the_engine	Updating the engine…	جارٍ تحديث المحرك…
-upload_date_title	Upload date - Title	تاريخ الرفع - العنوان
-use_auto_generated_captions	Use auto-generated captions when no manual ones exist	استخدام التسميات التوضيحية التلقائية عند عدم وجود ترجمات يدوية
-use_ipv4_only_fixes	Use IPv4 only; fixes some connection failures	استخدام IPv4 فقط؛ يعالج بعض أعطال الاتصال
-use_my_google_account	Use my Google account	استخدام حسابي في Google
-user_agent	User agent	وكيل المستخدم (User agent)
-very_low_quality	Very low quality	جودة منخفضة جدًا
-view	View	عرض
-view_download_log	View download log	عرض سجل التنزيل
-vtt	VTT	VTT
-wait_for_wi_fi	Wait for Wi-Fi instead of using mobile data	الانتظار حتى يتوفر Wi-Fi بدلًا من استخدام بيانات الهاتف
-waiting_for_wifi	Waiting for Wi-Fi — tap Resume to continue	في انتظار Wi-Fi — اضغط على استئناف للمتابعة
-waiting_metered	Waiting: the network is metered	في الانتظار: الشبكة محدودة البيانات
-waiting_schedule	Waiting for the schedule window	في انتظار نافذة الجدول الزمني
-waits_while_the_connection	Waits while the connection is metered (for example mobile data)	ينتظر ما دام الاتصال محدود البيانات (مثل بيانات الهاتف)
-web	Web	Web
-web_safari	Web Safari	Web Safari
-what_s_new	What's new	ما الجديد
-wi_fi_only	Wi-Fi only	Wi-Fi فقط
-window_end	Window end	نهاية النافذة
-window_start	Window start	بداية النافذة
-writes_the_final_file	Writes the final file directly instead of a .part file first	يكتب الملف النهائي مباشرة بدلًا من ملف ‎.part أولًا
-yes_cancel_all	Yes, cancel all	نعم، إلغاء الكل
-youtube_engine	YouTube engine	محرك YouTube
-yt_dlp_update_channel	yt-dlp update channel	قناة تحديث yt-dlp
-zero_speed	0 KB/s	0 KB/s
-add_site	Add site	إضافة موقع
-already_downloaded	You already downloaded this video.	لقد حمّلت هذا الفيديو من قبل.
-app_language	App language	لغة التطبيق
-appearance_amp_privacy	Appearance and privacy	المظهر والخصوصية
-audio_only	Audio only	صوت فقط
-audio_only_btn	Audio only	صوت فقط
-bitrate_kbps	%1$s kbps	%1$s ك.ب/ث
-cd_fullscreen	Fullscreen	ملء الشاشة
-cd_play	Play or pause	تشغيل أو إيقاف مؤقت
-cd_video	Video	فيديو
-clear_failed	Clear failed	مسح الفاشلة
-clip_label_link	Link	رابط
-copy_details	Copy	نسخ
-copy_link	Copy link	نسخ الرابط
-delete_n_files	Delete %1$s files?	حذف %1$s ملفات؟
-delete_selected	Delete selected	حذف المحدد
-deleted_n_files	Deleted %1$s files	تم حذف %1$s ملفات
-detail_added	Added	تاريخ الإضافة
-detail_bitrate	Bitrate	معدل البت
-detail_folder	Folder	المجلد
-detail_length	Length	المدة
-detail_name	Name	الاسم
-detail_resolution	Resolution	الدقة
-detail_size	Size	الحجم
-detail_tags	Tags	الوسوم
-detail_type	Type	النوع
-details	Details	التفاصيل
-export_history	Export history as CSV	تصدير السجل بصيغة CSV
-export_history_sub	Saves the list of finished downloads as a spreadsheet file	يحفظ قائمة التنزيلات المكتملة كملف جدول بيانات
-file_details	File details	تفاصيل الملف
-file_name_hint	File name (optional)	اسم الملف (اختياري)
-file_too_large	That file is too large (over 5 MB).	هذا الملف كبير جدًا (أكثر من 5 ميغابايت).
-filter_all	All	الكل
-filter_audio	Audio	صوت
-filter_subtitled	Subtitles	ترجمة
-filter_video	Video	فيديو
-grab_links	Grab links	التقاط الروابط
-history_exported	Exported %1$s entries	تم تصدير %1$s إدخالات
-import_links	Import links from a text file	استيراد روابط من ملف نصي
-import_links_sub	Every link in the file is offered as one batch (up to 200)	تُعرض كل الروابط في الملف كدفعة واحدة (حتى 200)
-incognito	Incognito mode	وضع التصفح الخفي
-incognito_off	Off: the browser keeps you signed in	متوقف: المتصفح يبقيك مسجلاً
-incognito_on	On: no cookies, no history, no saved searches	مفعّل: بلا ملفات تعريف ارتباط ولا سجل ولا عمليات بحث محفوظة
-lang_arabic	العربية	العربية
-lang_bengali	বাংলা	বাংলা
-lang_chinese	中文	中文
-lang_french	Français	Français
-lang_hindi	हिन्दी	हिन्दी
-lang_portuguese	Português	Português
-lang_russian	Русский	Русский
-lang_spanish	Español	Español
-lang_urdu	اردو	اردو
-lang_english	English	English
-link_copied	Link copied	تم نسخ الرابط
-n_selected	%1$s selected	%1$s محدد
-no_history_to_export	There is no history to export yet.	لا يوجد سجل لتصديره بعد.
-no_links_in_file	No links were found in that file.	لم يُعثر على روابط في هذا الملف.
-no_links_on_page	No video links were found on this page.	لم يُعثر على روابط فيديو في هذه الصفحة.
-open_link	Open link	فتح الرابط
-open_with	Open with…	فتح بواسطة…
-play	Play	تشغيل
-player_error	This file could not be played here.	تعذّر تشغيل هذا الملف هنا.
-queue_active	%1$s active	%1$s نشط
-queue_hint	Long-press a download for more actions	اضغط مطولاً على تنزيل لمزيد من الإجراءات
-queue_info	%1$s active · %2$s left	%1$s نشط · %2$s متبقٍ
-queue_info_eta	%1$s active · %2$s left · about %3$s	%1$s نشط · %2$s متبقٍ · حوالي %3$s
-remove_site	Remove %1$s?	إزالة %1$s؟
-retried_n	Retrying %1$s downloads	إعادة محاولة %1$s تنزيلات
-retry_failed	Retry failed	إعادة المحاولة
-run_next	Run next	تشغيل التالي
-sc_audio	Audio	صوت
-sc_audio_long	Paste & download audio	لصق وتنزيل الصوت
-search_settings	Search settings	ابحث في الإعدادات
-select_all	Select all	تحديد الكل
-show_error	Show error	عرض الخطأ
-site_added	Added %1$s	تمت إضافة %1$s
-site_address	Address (https://example.com)	العنوان (https://example.com)
-site_invalid	That is not a valid site name or address.	اسم الموقع أو عنوانه غير صالح.
-site_name	Name	الاسم
-site_removed	Removed %1$s	تمت إزالة %1$s
-stat_failed	Failed in the queue	فاشلة في قائمة الانتظار
-stat_finished	Finished downloads	التنزيلات المكتملة
-stat_library	Files in the library	الملفات في المكتبة
-stat_library_size	Library size	حجم المكتبة
-stat_queue	Waiting in the queue	في قائمة الانتظار
-stat_today	Today	اليوم
-stat_video_audio	Video / audio	فيديو / صوت
-stat_week	Last 7 days	آخر 7 أيام
-statistics	Statistics	إحصاءات
-statistics_sub	Counts of your downloads and library	أعداد التنزيلات والمكتبة
-system_default	System default	افتراضي النظام
-task_menu_title	Download actions	إجراءات التنزيل
-theme_sub	Colours and animations	الألوان والحركات
+# name	English	Arabic	Chinese	Hindi	Spanish	French	Bengali	Portuguese	Russian	Urdu   (an empty language column = not translated; see tools/gen_strings.py)
+about	About	حول التطبيق	关于	परिचय	Acerca de	À propos	পরিচিতি	Sobre	О приложении	تعارف
+accent_color	Accent color	لون التمييز	强调色	एक्सेंट रंग	Color de acento	Couleur d'accentuation	অ্যাকসেন্ট রঙ	Cor de destaque	Цвет акцента	ایکسنٹ رنگ
+account_amp_engine	Account & engine	الحساب والمحرك	账号与引擎	खाता और इंजन	Cuenta y motor	Compte et moteur	অ্যাকাউন্ট ও ইঞ্জিন	Conta e motor	Аккаунт и движок	اکاؤنٹ اور انجن
+account_imported	Using the imported cookies file	استخدام ملف تعريف الارتباط المستورد	正在使用导入的 cookies 文件	इम्पोर्ट की गई cookies फ़ाइल का उपयोग हो रहा है	Usando el archivo de cookies importado	Utilisation du fichier de cookies importé	ইমপোর্ট করা cookies ফাইল ব্যবহৃত হচ্ছে	Usando o arquivo de cookies importado	Используется импортированный файл cookies	امپورٹ شدہ cookies فائل استعمال ہو رہی ہے
+account_not_linked	Not linked — tap the account icon in Browse	غير مرتبط — اضغط على أيقونة الحساب في التصفح	未关联 — 点击“浏览”中的账号图标	लिंक नहीं है — ब्राउज़ में खाता आइकन पर टैप करें	Sin vincular: toca el icono de la cuenta en Explorar	Non lié : touchez l'icône du compte dans Explorer	লিঙ্ক করা নেই — ব্রাউজে অ্যাকাউন্ট আইকনে ট্যাপ করুন	Não vinculada: toque no ícone da conta em Explorar	Не привязан — нажмите значок аккаунта в разделе «Обзор»	منسلک نہیں — براؤز میں اکاؤنٹ آئیکن پر ٹیپ کریں
+account_signed_in	Signed in through the Browse tab	تم تسجيل الدخول عبر تبويب التصفح	已通过“浏览”标签页登录	ब्राउज़ टैब से साइन इन किया गया	Sesión iniciada en la pestaña Explorar	Connecté via l'onglet Explorer	ব্রাউজ ট্যাবের মাধ্যমে সাইন ইন করা হয়েছে	Conectado pela aba Explorar	Вход выполнен через вкладку «Обзор»	براؤز ٹیب کے ذریعے سائن اِن کیا گیا
+added_n_downloads	Added %1$s downloads	تمت إضافة %1$s تنزيلات	已添加 %1$s 个下载	%1$s डाउनलोड जोड़े गए	Se añadieron %1$s descargas	%1$s téléchargements ajoutés	%1$sটি ডাউনলোড যোগ হয়েছে	%1$s downloads adicionados	Добавлено загрузок: %1$s	%1$s ڈاؤن لوڈز شامل کیے گئے
+added_to_downloads	Added to downloads	تمت الإضافة إلى التنزيلات	已添加到下载	डाउनलोड में जोड़ा गया	Añadido a las descargas	Ajouté aux téléchargements	ডাউনলোডে যোগ হয়েছে	Adicionado aos downloads	Добавлено в загрузки	ڈاؤن لوڈز میں شامل کیا گیا
+advanced_add_yt_dlp	Advanced. Add yt-dlp flags separated by spaces, for example: --sleep-interval 2. Each flag takes one value. Output path, cookies and the download engine are managed by the app and cannot be changed here.	إعداد متقدم. أضف وسائط yt-dlp مفصولة بمسافات، مثل: --sleep-interval 2. كل وسيط يأخذ قيمة واحدة. مسار الإخراج وملفات تعريف الارتباط ومحرك التنزيل يديرها التطبيق ولا يمكن تغييرها هنا.	高级。添加以空格分隔的 yt-dlp 参数，例如：--sleep-interval 2。每个参数只接受一个值。输出路径、cookies 和下载引擎由应用管理，无法在此更改。	उन्नत। yt-dlp के फ़्लैग स्पेस से अलग करके जोड़ें, उदाहरण: --sleep-interval 2। प्रत्येक फ़्लैग का एक मान होता है। आउटपुट पथ, cookies और डाउनलोड इंजन ऐप द्वारा प्रबंधित हैं और यहाँ बदले नहीं जा सकते।	Avanzado. Añade opciones de yt-dlp separadas por espacios, por ejemplo: --sleep-interval 2. Cada opción acepta un valor. La ruta de salida, las cookies y el motor de descarga los gestiona la aplicación y no se pueden cambiar aquí.	Avancé. Ajoutez des options yt-dlp séparées par des espaces, par exemple : --sleep-interval 2. Chaque option prend une valeur. Le chemin de sortie, les cookies et le moteur de téléchargement sont gérés par l'application et ne peuvent pas être modifiés ici.	উন্নত। yt-dlp-এর ফ্ল্যাগ স্পেস দিয়ে আলাদা করে যোগ করুন, যেমন: --sleep-interval 2। প্রতিটি ফ্ল্যাগ একটি মান নেয়। আউটপুট পথ, cookies এবং ডাউনলোড ইঞ্জিন অ্যাপ দ্বারা পরিচালিত এবং এখানে পরিবর্তন করা যায় না।	Avançado. Adicione opções do yt-dlp separadas por espaços, por exemplo: --sleep-interval 2. Cada opção recebe um valor. O caminho de saída, os cookies e o motor de download são gerenciados pelo aplicativo e não podem ser alterados aqui.	Дополнительно. Добавляйте флаги yt-dlp через пробел, например: --sleep-interval 2. Каждый флаг принимает одно значение. Путь сохранения, cookies и движок загрузки управляются приложением и не могут быть изменены здесь.	اعلیٰ۔ yt-dlp کے فلیگز خالی جگہ سے الگ کر کے شامل کریں، مثال: --sleep-interval 2۔ ہر فلیگ ایک قدر لیتا ہے۔ آؤٹ پٹ پاتھ، cookies اور ڈاؤن لوڈ انجن ایپ کے زیرِ انتظام ہیں اور یہاں تبدیل نہیں کیے جا سکتے۔
+animations	Animations	الحركات	动画	एनिमेशन	Animaciones	Animations	অ্যানিমেশন	Animações	Анимации	اینیمیشنز
+app_name	YtClip	YtClip	YtClip	YtClip	YtClip	YtClip	YtClip	YtClip	YtClip	YtClip
+app_version	Version %1$s  ·  tap to see what changed	الإصدار %1$s  ·  اضغط لمعرفة ما تغيّر	版本 %1$s  ·  点击查看更新内容	संस्करण %1$s  ·  बदलाव देखने के लिए टैप करें	Versión %1$s  ·  toca para ver los cambios	Version %1$s  ·  touchez pour voir les modifications	সংস্করণ %1$s  ·  পরিবর্তন দেখতে ট্যাপ করুন	Versão %1$s  ·  toque para ver as alterações	Версия %1$s  ·  нажмите, чтобы увидеть изменения	ورژن %1$s  ·  تبدیلیاں دیکھنے کے لیے ٹیپ کریں
+ask_before_downloading	Ask before downloading	السؤال قبل التنزيل	下载前询问	डाउनलोड से पहले पूछें	Preguntar antes de descargar	Demander avant de télécharger	ডাউনলোডের আগে জিজ্ঞাসা করুন	Perguntar antes de baixar	Спрашивать перед загрузкой	ڈاؤن لوڈ سے پہلے پوچھیں
+audio_m4a	Audio M4A	صوت M4A	音频 M4A	ऑडियो M4A	Audio M4A	Audio M4A	অডিও M4A	Áudio M4A	Аудио M4A	آڈیو M4A
+audio_mp3_128k	Audio MP3 128K	صوت MP3 128K	音频 MP3 128K	ऑडियो MP3 128K	Audio MP3 128K	Audio MP3 128K	অডিও MP3 128K	Áudio MP3 128K	Аудио MP3 128K	آڈیو MP3 128K
+auto	Auto	تلقائي	自动	स्वतः	Automático	Automatique	স্বয়ংক্রিয়	Automático	Авто	خودکار
+auto_retry	Auto-retry	إعادة المحاولة تلقائيًا	自动重试	स्वतः पुनः प्रयास	Reintento automático	Nouvelle tentative automatique	স্বয়ংক্রিয় পুনরায় চেষ্টা	Tentar novamente automaticamente	Автоповтор	خودکار دوبارہ کوشش
+background_theme_label	Background  (Graphite · Pure black · Midnight · Light · Auto)	الخلفية  (جرافيت · أسود خالص · منتصف الليل · فاتح · تلقائي)	背景  （石墨 · 纯黑 · 午夜 · 浅色 · 自动）	पृष्ठभूमि  (ग्रेफ़ाइट · शुद्ध काला · मध्यरात्रि · हल्का · स्वतः)	Fondo  (Grafito · Negro puro · Medianoche · Claro · Automático)	Arrière-plan  (Graphite · Noir intégral · Minuit · Clair · Automatique)	পটভূমি  (গ্রাফাইট · খাঁটি কালো · মধ্যরাত · হালকা · স্বয়ংক্রিয়)	Fundo  (Grafite · Preto puro · Meia-noite · Claro · Automático)	Фон  (Графит · Чистый чёрный · Полночь · Светлый · Авто)	پس منظر  (گریفائٹ · خالص سیاہ · آدھی رات · ہلکا · خودکار)
+backup	Backup	النسخ الاحتياطي	备份	बैकअप	Copia de seguridad	Sauvegarde	ব্যাকআপ	Backup	Резервная копия	بیک اپ
+behaviour	Behaviour	السلوك	行为	व्यवहार	Comportamiento	Comportement	আচরণ	Comportamento	Поведение	طرزِ عمل
+best_up_to_4k	Best (up to 4K)	الأفضل (حتى 4K)	最佳（最高 4K）	सर्वश्रेष्ठ (4K तक)	Mejor (hasta 4K)	Meilleure (jusqu'à 4K)	সেরা (4K পর্যন্ত)	Melhor (até 4K)	Лучшее (до 4K)	بہترین (4K تک)
+cancel	Cancel	إلغاء	取消	रद्द करें	Cancelar	Annuler	বাতিল	Cancelar	Отмена	منسوخ کریں
+allow	Allow	السماح	允许	अनुमति दें	Permitir	Autoriser	অনুমতি দিন	Permitir	Разрешить	اجازت دیں
+not_now	Not now	ليس الآن	暂不	अभी नहीं	Ahora no	Pas maintenant	এখন নয়	Agora não	Не сейчас	ابھی نہیں
+background_run	Run in the background	التشغيل في الخلفية	在后台运行	बैकग्राउंड में चलाएँ	Ejecutar en segundo plano	Exécuter en arrière-plan	ব্যাকগ্রাউন্ডে চালান	Executar em segundo plano	Работать в фоне	پس منظر میں چلائیں
+background_allowed	Allowed: downloads keep running when the app is closed	مسموح: يستمر التحميل عند إغلاق التطبيق	已允许：关闭应用后下载仍会继续	अनुमति है: ऐप बंद करने पर भी डाउनलोड चलते रहते हैं	Permitido: las descargas siguen cuando cierras la aplicación	Autorisé : les téléchargements continuent lorsque vous fermez l'application	অনুমোদিত: অ্যাপ বন্ধ করলেও ডাউনলোড চলতে থাকে	Permitido: os downloads continuam quando você fecha o aplicativo	Разрешено: загрузки продолжаются, когда приложение закрыто	اجازت ہے: ایپ بند کرنے پر بھی ڈاؤن لوڈز چلتے رہتے ہیں
+background_tap_to_allow	Tap to allow: downloads keep running when the app is closed	اضغط للسماح: يستمر التحميل عند إغلاق التطبيق	点击允许：关闭应用后下载仍会继续	अनुमति देने के लिए टैप करें: ऐप बंद करने पर भी डाउनलोड चलते रहेंगे	Toca para permitir: las descargas siguen cuando cierras la aplicación	Touchez pour autoriser : les téléchargements continuent lorsque vous fermez l'application	অনুমতি দিতে ট্যাপ করুন: অ্যাপ বন্ধ করলেও ডাউনলোড চলতে থাকবে	Toque para permitir: os downloads continuam quando você fecha o aplicativo	Нажмите, чтобы разрешить: загрузки продолжатся, когда приложение закрыто	اجازت دینے کے لیے ٹیپ کریں: ایپ بند کرنے پر بھی ڈاؤن لوڈز چلتے رہیں گے
+background_ask_title	Keep downloads running?	هل تريد استمرار التحميل؟	让下载保持运行？	डाउनलोड चलते रहने दें?	¿Mantener las descargas en marcha?	Maintenir les téléchargements en cours ?	ডাউনলোড চলতে থাকুক?	Manter os downloads em andamento?	Продолжать загрузки?	ڈاؤن لوڈز چلتے رہیں؟
+background_ask_message	Android may stop YtClip when you close the app. Allow it to run in the background so downloads finish.	قد يوقف Android تطبيق YtClip عند إغلاقه. اسمح له بالتشغيل في الخلفية حتى تكتمل التحميلات.	关闭应用后 Android 可能会停止 YtClip。允许它在后台运行，以便下载完成。	ऐप बंद करने पर Android YtClip को रोक सकता है। इसे बैकग्राउंड में चलने की अनुमति दें ताकि डाउनलोड पूरे हों।	Android puede detener YtClip cuando cierras la aplicación. Permítele ejecutarse en segundo plano para que las descargas terminen.	Android peut arrêter YtClip lorsque vous fermez l'application. Autorisez son exécution en arrière-plan pour que les téléchargements se terminent.	অ্যাপ বন্ধ করলে Android YtClip থামিয়ে দিতে পারে। ডাউনলোড শেষ হওয়ার জন্য এটিকে ব্যাকগ্রাউন্ডে চলার অনুমতি দিন।	O Android pode encerrar o YtClip quando você fecha o aplicativo. Permita que ele seja executado em segundo plano para que os downloads terminem.	Android может остановить YtClip, когда вы закрываете приложение. Разрешите работу в фоне, чтобы загрузки завершались.	ایپ بند کرنے پر Android، YtClip کو روک سکتا ہے۔ اسے پس منظر میں چلنے کی اجازت دیں تاکہ ڈاؤن لوڈز مکمل ہوں۔
+cancel_all	Cancel all	إلغاء الكل	全部取消	सभी रद्द करें	Cancelar todo	Tout annuler	সব বাতিল করুন	Cancelar tudo	Отменить все	سب منسوخ کریں
+cancel_all_downloads	Cancel all downloads?	إلغاء جميع التنزيلات؟	取消所有下载？	सभी डाउनलोड रद्द करें?	¿Cancelar todas las descargas?	Annuler tous les téléchargements ?	সব ডাউনলোড বাতিল করবেন?	Cancelar todos os downloads?	Отменить все загрузки?	تمام ڈاؤن لوڈز منسوخ کریں؟
+cc_badge	CC	CC	CC	CC	CC	CC	CC	CC	CC	CC
+cd_google_account	Google account	حساب Google	Google 账号	Google खाता	Cuenta de Google	Compte Google	Google অ্যাকাউন্ট	Conta do Google	Аккаунт Google	Google اکاؤنٹ
+cd_more	More	المزيد	更多	अधिक	Más	Plus	আরও	Mais	Ещё	مزید
+cd_paste	Paste	لصق	粘贴	पेस्ट करें	Pegar	Coller	পেস্ট	Colar	Вставить	پیسٹ کریں
+cd_pause	Pause	إيقاف مؤقت	暂停	रोकें	Pausar	Mettre en pause	বিরতি	Pausar	Пауза	وقفہ
+cd_search	Search	بحث	搜索	खोजें	Buscar	Rechercher	খুঁজুন	Pesquisar	Поиск	تلاش کریں
+cd_thumbnail	Thumbnail	الصورة المصغّرة	缩略图	थंबनेल	Miniatura	Miniature	থাম্বনেইল	Miniatura	Миниатюра	تھمب نیل
+center_crops_the_thumbnail	Center-crops the thumbnail to a square	يقص الصورة المصغّرة من المنتصف لتصبح مربعة	将缩略图居中裁剪为正方形	थंबनेल को बीच से काटकर वर्गाकार बनाता है	Recorta la miniatura al centro en un cuadrado	Recadre la miniature au centre en carré	থাম্বনেইলটি মাঝখান থেকে বর্গাকারে কাটে	Recorta a miniatura ao centro em um quadrado	Обрезает миниатюру по центру в квадрат	تھمب نیل کو درمیان سے مربع میں کاٹتا ہے
+channel_title	Channel - Title	القناة - العنوان	频道 - 标题	चैनल - शीर्षक	Canal - Título	Chaîne - Titre	চ্যানেল - শিরোনাম	Canal - Título	Канал - Название	چینل - عنوان
+checks_once_a_day	Checks once a day, using the channel below	يتحقق مرة واحدة يوميًا، باستخدام القناة أدناه	每天检查一次，使用下面的通道	नीचे दिए चैनल का उपयोग करके दिन में एक बार जाँचता है	Comprueba una vez al día, usando el canal de abajo	Vérifie une fois par jour, en utilisant le canal ci-dessous	নিচের চ্যানেল ব্যবহার করে দিনে একবার পরীক্ষা করে	Verifica uma vez por dia, usando o canal abaixo	Проверяет раз в день, используя канал ниже	نیچے دیے گئے چینل کو استعمال کرتے ہوئے دن میں ایک بار جانچتا ہے
+clear	Clear	مسح	清除	साफ़ करें	Borrar	Effacer	মুছুন	Limpar	Очистить	صاف کریں
+clear_history	Clear history	مسح السجل	清除历史记录	इतिहास साफ़ करें	Borrar historial	Effacer l'historique	ইতিহাস মুছুন	Limpar histórico	Очистить историю	تاریخ صاف کریں
+clear_picture_fast_playback	Clear picture, fast playback	صورة واضحة، تشغيل سريع	画面清晰，播放流畅	साफ़ चित्र, तेज़ प्लेबैक	Imagen nítida, reproducción rápida	Image nette, lecture rapide	পরিষ্কার ছবি, দ্রুত প্লেব্যাক	Imagem nítida, reprodução rápida	Чёткая картинка, быстрое воспроизведение	صاف تصویر، تیز پلے بیک
+clear_temporary_files	Clear temporary files	مسح الملفات المؤقتة	清除临时文件	अस्थायी फ़ाइलें साफ़ करें	Borrar archivos temporales	Supprimer les fichiers temporaires	অস্থায়ী ফাইল মুছুন	Limpar arquivos temporários	Удалить временные файлы	عارضی فائلیں صاف کریں
+clip_label_error	YtClip error									
+clip_of_about	Clip %1$s of %2$s  ·  about %3$s	مقطع %1$s من %2$s  ·  نحو %3$s	片段 %1$s / %2$s  ·  约 %3$s	%2$s का %1$s क्लिप  ·  लगभग %3$s	Clip %1$s de %2$s  ·  unos %3$s	Extrait %1$s sur %2$s  ·  environ %3$s	%2$s-এর %1$s ক্লিপ  ·  প্রায় %3$s	Clipe %1$s de %2$s  ·  cerca de %3$s	Фрагмент %1$s из %2$s  ·  около %3$s	%2$s کا %1$s کلپ  ·  تقریباً %3$s
+close	Close	إغلاق	关闭	बंद करें	Cerrar	Fermer	বন্ধ করুন	Fechar	Закрыть	بند کریں
+connection_lost_retrying	Connection lost — retrying (%1$s/2)…	انقطع الاتصال — إعادة المحاولة (%1$s/2)…	连接中断 — 正在重试（%1$s/2）…	कनेक्शन टूट गया — पुनः प्रयास (%1$s/2)…	Conexión perdida: reintentando (%1$s/2)…	Connexion perdue : nouvelle tentative (%1$s/2)…	সংযোগ বিচ্ছিন্ন — পুনরায় চেষ্টা (%1$s/2)…	Conexão perdida: tentando novamente (%1$s/2)…	Соединение потеряно — повтор (%1$s/2)…	کنکشن منقطع — دوبارہ کوشش (%1$s/2)…
+connections_per_download	Connections per download	الاتصالات لكل تنزيل	每个下载的连接数	प्रति डाउनलोड कनेक्शन	Conexiones por descarga	Connexions par téléchargement	প্রতি ডাউনলোডে সংযোগ	Conexões por download	Соединений на загрузку	فی ڈاؤن لوڈ کنکشنز
+cookies_imported	Cookies imported	تم استيراد ملفات تعريف الارتباط	已导入 cookies	Cookies इम्पोर्ट किए गए	Cookies importadas	Cookies importés	Cookies ইমপোর্ট হয়েছে	Cookies importados	Cookies импортированы	Cookies امپورٹ ہو گئے
+copied	Copied	تم النسخ	已复制	कॉपी किया गया	Copiado	Copié	কপি হয়েছে	Copiado	Скопировано	کاپی ہو گیا
+copy	Copy	نسخ	复制	कॉपी करें	Copiar	Copier	কপি করুন	Copiar	Копировать	کاپی کریں
+couldn_t_delete	Couldn't delete this file.	تعذّر حذف هذا الملف.	无法删除此文件。	यह फ़ाइल हटाई नहीं जा सकी।	No se pudo eliminar este archivo.	Impossible de supprimer ce fichier.	এই ফাইলটি মোছা যায়নি।	Não foi possível excluir este arquivo.	Не удалось удалить этот файл.	یہ فائل حذف نہیں کی جا سکی۔
+couldn_t_import	Couldn't import the file: %1$s	تعذّر استيراد الملف: %1$s	无法导入文件：%1$s	फ़ाइल इम्पोर्ट नहीं की जा सकी: %1$s	No se pudo importar el archivo: %1$s	Impossible d'importer le fichier : %1$s	ফাইল ইমপোর্ট করা যায়নি: %1$s	Não foi possível importar o arquivo: %1$s	Не удалось импортировать файл: %1$s	فائل امپورٹ نہیں کی جا سکی: %1$s
+couldn_t_read_details	Couldn't read details (%1$s). You can still try Download.	تعذّرت قراءة التفاصيل (%1$s). لا يزال بإمكانك تجربة التنزيل.	无法读取详情（%1$s）。你仍可以尝试下载。	विवरण नहीं पढ़ा जा सका (%1$s)। आप फिर भी डाउनलोड की कोशिश कर सकते हैं।	No se pudieron leer los detalles (%1$s). Aun así puedes probar a descargar.	Impossible de lire les détails (%1$s). Vous pouvez quand même essayer de télécharger.	বিবরণ পড়া যায়নি (%1$s)। আপনি তবুও ডাউনলোডের চেষ্টা করতে পারেন।	Não foi possível ler os detalhes (%1$s). Você ainda pode tentar baixar.	Не удалось прочитать сведения (%1$s). Вы всё равно можете попробовать загрузить.	تفصیلات نہیں پڑھی جا سکیں (%1$s)۔ آپ پھر بھی ڈاؤن لوڈ کی کوشش کر سکتے ہیں۔
+couldn_t_read_playlist	Couldn't read the playlist: %1$s	تعذّرت قراءة قائمة التشغيل: %1$s	无法读取播放列表：%1$s	प्लेलिस्ट नहीं पढ़ी जा सकी: %1$s	No se pudo leer la lista de reproducción: %1$s	Impossible de lire la playlist : %1$s	প্লেলিস্ট পড়া যায়নি: %1$s	Não foi possível ler a playlist: %1$s	Не удалось прочитать плейлист: %1$s	پلے لسٹ نہیں پڑھی جا سکی: %1$s
+couldn_t_rename	Couldn't rename this file.	تعذّرت إعادة تسمية هذا الملف.	无法重命名此文件。	इस फ़ाइल का नाम नहीं बदला जा सका।	No se pudo cambiar el nombre de este archivo.	Impossible de renommer ce fichier.	এই ফাইলের নাম পরিবর্তন করা যায়নি।	Não foi possível renomear este arquivo.	Не удалось переименовать этот файл.	اس فائل کا نام نہیں بدلا جا سکا۔
+couldn_t_restore	Couldn't restore: %1$s	تعذّرت الاستعادة: %1$s	无法恢复：%1$s	पुनर्स्थापित नहीं किया जा सका: %1$s	No se pudo restaurar: %1$s	Impossible de restaurer : %1$s	পুনরুদ্ধার করা যায়নি: %1$s	Não foi possível restaurar: %1$s	Не удалось восстановить: %1$s	بحال نہیں کیا جا سکا: %1$s
+couldn_t_save	Couldn't save: %1$s	تعذّر الحفظ: %1$s	无法保存：%1$s	सहेजा नहीं जा सका: %1$s	No se pudo guardar: %1$s	Impossible d'enregistrer : %1$s	সংরক্ষণ করা যায়নি: %1$s	Não foi possível salvar: %1$s	Не удалось сохранить: %1$s	محفوظ نہیں کیا جا سکا: %1$s
+crash_title	YtClip closed unexpectedly last time	أُغلق YtClip بشكل غير متوقع في المرة السابقة	YtClip 上次意外关闭	पिछली बार YtClip अचानक बंद हो गया था	YtClip se cerró inesperadamente la última vez	YtClip s'est fermé de façon inattendue la dernière fois	গতবার YtClip অপ্রত্যাশিতভাবে বন্ধ হয়েছিল	O YtClip fechou inesperadamente da última vez	В прошлый раз YtClip неожиданно закрылся	پچھلی بار YtClip غیر متوقع طور پر بند ہو گیا تھا
+custom_http_headers	Custom HTTP headers	ترويسات HTTP مخصصة	自定义 HTTP 标头	कस्टम HTTP हेडर	Cabeceras HTTP personalizadas	En-têtes HTTP personnalisés	কাস্টম HTTP হেডার	Cabeçalhos HTTP personalizados	Свои HTTP-заголовки	حسبِ ضرورت HTTP ہیڈرز
+data_sync_id	Data Sync ID	معرّف Data Sync	数据同步 ID	डेटा सिंक ID	ID de sincronización de datos	ID de synchronisation des données	ডেটা সিঙ্ক ID	ID de sincronização de dados	ID синхронизации данных	ڈیٹا سنک ID
+default_label	Default	الافتراضي	默认	डिफ़ॉल्ट	Predeterminado	Par défaut	ডিফল্ট	Padrão	По умолчанию	ڈیفالٹ
+default_quality	Default quality	الجودة الافتراضية	默认画质	डिफ़ॉल्ट गुणवत्ता	Calidad predeterminada	Qualité par défaut	ডিফল্ট মান	Qualidade padrão	Качество по умолчанию	ڈیفالٹ کوالٹی
+delete	Delete	حذف	删除	हटाएँ	Eliminar	Supprimer	মুছুন	Excluir	Удалить	حذف کریں
+delete_preset	Delete preset?	حذف الإعداد المسبق؟	删除预设？	प्रीसेट हटाएँ?	¿Eliminar el ajuste predefinido?	Supprimer le préréglage ?	প্রিসেট মুছবেন?	Excluir a predefinição?	Удалить пресет?	پری سیٹ حذف کریں؟
+dismiss	Dismiss	تجاهل	忽略	खारिज करें	Descartar	Ignorer	বাতিল করুন	Dispensar	Скрыть	نظر انداز کریں
+don_t_record_downloads	Don't record downloads	عدم تسجيل التنزيلات	不记录下载	डाउनलोड रिकॉर्ड न करें	No registrar las descargas	Ne pas enregistrer les téléchargements	ডাউনলোড রেকর্ড করবেন না	Não registrar os downloads	Не записывать загрузки	ڈاؤن لوڈز ریکارڈ نہ کریں
+done	Done	تم	完成	पूर्ण	Hecho	Terminé	সম্পন্ন	Concluído	Готово	ہو گیا
+download	Download	تنزيل	下载	डाउनलोड	Descargar	Télécharger	ডাউনলোড	Baixar	Скачать	ڈاؤن لوڈ
+download_all	Download all	تنزيل الكل	全部下载	सभी डाउनलोड करें	Descargar todo	Tout télécharger	সব ডাউনলোড করুন	Baixar tudo	Скачать все	سب ڈاؤن لوڈ کریں
+download_anyway	Download anyway	التنزيل على أي حال	仍然下载	फिर भी डाउनलोड करें	Descargar de todos modos	Télécharger quand même	তবুও ডাউনলোড করুন	Baixar mesmo assim	Всё равно скачать	پھر بھی ڈاؤن لوڈ کریں
+download_engine_yt_dlp	Download engine (yt-dlp)	محرك التنزيل (yt-dlp)	下载引擎（yt-dlp）	डाउनलोड इंजन (yt-dlp)	Motor de descarga (yt-dlp)	Moteur de téléchargement (yt-dlp)	ডাউনলোড ইঞ্জিন (yt-dlp)	Motor de download (yt-dlp)	Движок загрузки (yt-dlp)	ڈاؤن لوڈ انجن (yt-dlp)
+download_failed	Download failed	فشل التنزيل	下载失败	डाउनलोड विफल	La descarga falló	Échec du téléchargement	ডাউনলোড ব্যর্থ	Falha no download	Загрузка не удалась	ڈاؤن لوڈ ناکام
+download_folder	Download folder	مجلد التنزيل	下载文件夹	डाउनलोड फ़ोल्डर	Carpeta de descargas	Dossier de téléchargement	ডাউনলোড ফোল্ডার	Pasta de downloads	Папка загрузок	ڈاؤن لوڈ فولڈر
+download_history	Download history	سجل التنزيلات	下载历史	डाउनलोड इतिहास	Historial de descargas	Historique des téléchargements	ডাউনলোডের ইতিহাস	Histórico de downloads	История загрузок	ڈاؤن لوڈ کی تاریخ
+download_log	Download log	سجل التنزيل	下载日志	डाउनलोड लॉग	Registro de descargas	Journal des téléchargements	ডাউনলোড লগ	Registro de downloads	Журнал загрузок	ڈاؤن لوڈ لاگ
+download_n_links	Download %1$s links?	تنزيل %1$s روابط؟	下载 %1$s 个链接？	%1$s लिंक डाउनलोड करें?	¿Descargar %1$s enlaces?	Télécharger %1$s liens ?	%1$sটি লিঙ্ক ডাউনলোড করবেন?	Baixar %1$s links?	Скачать ссылки: %1$s?	%1$s لنکس ڈاؤن لوڈ کریں؟
+download_now	Download now?	التنزيل الآن؟	立即下载？	अभी डाउनलोड करें?	¿Descargar ahora?	Télécharger maintenant ?	এখনই ডাউনলোড করবেন?	Baixar agora?	Скачать сейчас?	ابھی ڈاؤن لوڈ کریں؟
+download_now_button	Download now	التنزيل الآن	立即下载	अभी डाउनलोड करें	Descargar ahora	Télécharger maintenant	এখনই ডাউনলোড করুন	Baixar agora	Скачать сейчас	ابھی ڈاؤن لوڈ کریں
+download_only_inside_a	Download only inside a time window	التنزيل داخل نافذة زمنية فقط	仅在指定时间段内下载	केवल एक समय-सीमा के भीतर डाउनलोड करें	Descargar solo dentro de un intervalo de tiempo	Télécharger uniquement pendant une plage horaire	শুধু একটি সময়সীমার মধ্যে ডাউনলোড করুন	Baixar apenas dentro de um intervalo de tempo	Скачивать только в заданном интервале времени	صرف ایک وقت کی حد کے اندر ڈاؤن لوڈ کریں
+download_selected	Download selected	تنزيل المحدد	下载所选内容	चयनित डाउनलोड करें	Descargar lo seleccionado	Télécharger la sélection	নির্বাচিত ডাউনলোড করুন	Baixar selecionados	Скачать выбранное	منتخب کردہ ڈاؤن لوڈ کریں
+download_settings	Download settings	إعدادات التنزيل	下载设置	डाउनलोड सेटिंग्स	Ajustes de descarga	Paramètres de téléchargement	ডাউনলোড সেটিংস	Configurações de download	Настройки загрузки	ڈاؤن لوڈ کی ترتیبات
+download_settings_only_never	Download settings only, never your Google account	إعدادات التنزيل فقط، ولا يشمل حسابك في Google أبدًا	仅包含下载设置，绝不包含你的 Google 账号	केवल डाउनलोड सेटिंग्स, कभी आपका Google खाता नहीं	Solo los ajustes de descarga, nunca tu cuenta de Google	Uniquement les paramètres de téléchargement, jamais votre compte Google	শুধু ডাউনলোড সেটিংস, কখনোই আপনার Google অ্যাকাউন্ট নয়	Apenas as configurações de download, nunca sua conta do Google	Только настройки загрузки, никогда — ваш аккаунт Google	صرف ڈاؤن لوڈ کی ترتیبات، کبھی آپ کا Google اکاؤنٹ نہیں
+downloading_count	Downloading (%1$s)	جارٍ التنزيل (%1$s)	正在下载（%1$s）	डाउनलोड हो रहा है (%1$s)	Descargando (%1$s)	Téléchargement (%1$s)	ডাউনলোড হচ্ছে (%1$s)	Baixando (%1$s)	Загрузка (%1$s)	ڈاؤن لوڈ ہو رہا ہے (%1$s)
+downloads_can_use_your	Downloads can use your account (age-restricted videos and “confirm you’re not a bot” errors).	يمكن للتنزيلات استخدام حسابك (الفيديوهات المقيّدة بالعمر وأخطاء «تأكيد أنك لست روبوتًا»).	下载可以使用你的账号（年龄限制视频和“请确认你不是机器人”错误）。	डाउनलोड आपके खाते का उपयोग कर सकते हैं (आयु-प्रतिबंधित वीडियो और "पुष्टि करें कि आप रोबोट नहीं हैं" त्रुटियाँ)।	Las descargas pueden usar tu cuenta (vídeos con restricción de edad y errores de "confirma que no eres un robot").	Les téléchargements peuvent utiliser votre compte (vidéos avec limite d'âge et erreurs « confirmez que vous n'êtes pas un robot »).	ডাউনলোড আপনার অ্যাকাউন্ট ব্যবহার করতে পারে (বয়স-সীমিত ভিডিও এবং "নিশ্চিত করুন যে আপনি রোবট নন" ত্রুটি)।	Os downloads podem usar sua conta (vídeos com restrição de idade e erros de "confirme que você não é um robô").	Загрузки могут использовать ваш аккаунт (видео с возрастным ограничением и ошибки «подтвердите, что вы не робот»).	ڈاؤن لوڈز آپ کا اکاؤنٹ استعمال کر سکتے ہیں (عمر کی حد والی ویڈیوز اور "تصدیق کریں کہ آپ روبوٹ نہیں ہیں" کی غلطیاں)۔
+downloads_wait_outside_the	Downloads wait outside the window and resume automatically	تنتظر التنزيلات خارج النافذة وتستأنف تلقائيًا	下载会在时间段外等待并自动继续	डाउनलोड समय-सीमा के बाहर प्रतीक्षा करते हैं और स्वतः फिर शुरू होते हैं	Las descargas esperan fuera del intervalo y se reanudan automáticamente	Les téléchargements attendent en dehors de la plage et reprennent automatiquement	ডাউনলোড সময়সীমার বাইরে অপেক্ষা করে এবং স্বয়ংক্রিয়ভাবে আবার শুরু হয়	Os downloads esperam fora do intervalo e são retomados automaticamente	Загрузки ждут вне интервала и возобновляются автоматически	ڈاؤن لوڈز وقت کی حد کے باہر انتظار کرتے ہیں اور خودکار طور پر دوبارہ شروع ہوتے ہیں
+embed_metadata_chapters_amp	Embed metadata, chapters & cover art	تضمين البيانات الوصفية والفصول وغلاف الألبوم	嵌入元数据、章节和封面	मेटाडेटा, अध्याय और कवर आर्ट जोड़ें	Incrustar metadatos, capítulos y carátula	Intégrer les métadonnées, les chapitres et la pochette	মেটাডেটা, অধ্যায় ও কভার আর্ট যুক্ত করুন	Incorporar metadados, capítulos e capa	Встроить метаданные, главы и обложку	میٹا ڈیٹا، ابواب اور کور آرٹ شامل کریں
+embed_subs	Embed in the video (otherwise saved as .srt)	تضمين في الفيديو (وإلا تُحفظ كملف ‎.srt)	嵌入视频（否则保存为 .srt）	वीडियो में जोड़ें (अन्यथा .srt के रूप में सहेजा जाता है)	Incrustar en el vídeo (si no, se guarda como .srt)	Intégrer à la vidéo (sinon enregistré en .srt)	ভিডিওতে যুক্ত করুন (নইলে .srt হিসেবে সংরক্ষিত হয়)	Incorporar no vídeo (caso contrário, salvo como .srt)	Встроить в видео (иначе сохраняется как .srt)	ویڈیو میں شامل کریں (ورنہ .srt کے طور پر محفوظ ہوتا ہے)
+empty_files	No downloaded files yet.	لا توجد ملفات منزّلة بعد.	还没有下载的文件。	अभी तक कोई डाउनलोड की गई फ़ाइल नहीं।	Todavía no hay archivos descargados.	Aucun fichier téléchargé pour l'instant.	এখনও কোনো ডাউনলোড করা ফাইল নেই।	Nenhum arquivo baixado ainda.	Скачанных файлов пока нет.	ابھی تک کوئی ڈاؤن لوڈ شدہ فائل نہیں۔
+empty_queue	No active downloads.\nBrowse a site or paste a link to start.	لا توجد تنزيلات نشطة.\nتصفّح موقعًا أو الصق رابطًا للبدء.	没有正在进行的下载。\n浏览网站或粘贴链接即可开始。	कोई सक्रिय डाउनलोड नहीं।\nशुरू करने के लिए कोई साइट ब्राउज़ करें या लिंक पेस्ट करें।	No hay descargas activas.\nExplora un sitio o pega un enlace para empezar.	Aucun téléchargement actif.\nExplorez un site ou collez un lien pour commencer.	কোনো সক্রিয় ডাউনলোড নেই।\nশুরু করতে কোনো সাইট ব্রাউজ করুন বা একটি লিঙ্ক পেস্ট করুন।	Nenhum download ativo.\nExplore um site ou cole um link para começar.	Активных загрузок нет.\nОткройте сайт или вставьте ссылку, чтобы начать.	کوئی فعال ڈاؤن لوڈ نہیں۔\nشروع کرنے کے لیے کوئی سائٹ براؤز کریں یا لنک پیسٹ کریں۔
+end	End	النهاية	结束	अंत	Fin	Fin	শেষ	Fim	Конец	اختتام
+end_of_video	End of video	نهاية الفيديو	视频结尾	वीडियो का अंत	Fin del vídeo	Fin de la vidéo	ভিডিওর শেষ	Fim do vídeo	Конец видео	ویڈیو کا اختتام
+engine_updated	Engine updated: %1$s	تم تحديث المحرك: %1$s	引擎已更新：%1$s	इंजन अपडेट हुआ: %1$s	Motor actualizado: %1$s	Moteur mis à jour : %1$s	ইঞ্জিন আপডেট হয়েছে: %1$s	Motor atualizado: %1$s	Движок обновлён: %1$s	انجن اپ ڈیٹ ہو گیا: %1$s
+engine_version	Version %1$s  ·  tap to update now	الإصدار %1$s  ·  اضغط للتحديث الآن	版本 %1$s  ·  点击立即更新	संस्करण %1$s  ·  अभी अपडेट करने के लिए टैप करें	Versión %1$s  ·  toca para actualizar ahora	Version %1$s  ·  touchez pour mettre à jour maintenant	সংস্করণ %1$s  ·  এখনই আপডেট করতে ট্যাপ করুন	Versão %1$s  ·  toque para atualizar agora	Версия %1$s  ·  нажмите, чтобы обновить сейчас	ورژن %1$s  ·  ابھی اپ ڈیٹ کرنے کے لیے ٹیپ کریں
+err_attempt	Attempt %1$s: %2$s	المحاولة %1$s: %2$s	第 %1$s 次尝试：%2$s	प्रयास %1$s: %2$s	Intento %1$s: %2$s	Tentative %1$s : %2$s	চেষ্টা %1$s: %2$s	Tentativa %1$s: %2$s	Попытка %1$s: %2$s	کوشش %1$s: %2$s
+err_cannot_trim	Cannot trim because the media duration is unknown or the end time is invalid	يتعذّر القص لأن مدة الملف غير معروفة أو وقت النهاية غير صالح	无法裁剪：媒体时长未知或结束时间无效	काटा नहीं जा सकता क्योंकि मीडिया की अवधि अज्ञात है या अंतिम समय अमान्य है	No se puede recortar porque la duración del archivo es desconocida o la hora de fin no es válida	Impossible de couper car la durée du média est inconnue ou l'heure de fin n'est pas valide	কাটা যাবে না কারণ মিডিয়ার সময়কাল অজানা বা শেষের সময় অবৈধ	Não é possível cortar porque a duração da mídia é desconhecida ou o horário final é inválido	Нельзя вырезать: длительность медиа неизвестна или время окончания недействительно	تراشا نہیں جا سکتا کیونکہ میڈیا کا دورانیہ معلوم نہیں یا اختتامی وقت غلط ہے
+err_create_file	Could not create the file	تعذّر إنشاء الملف	无法创建文件	फ़ाइल नहीं बनाई जा सकी	No se pudo crear el archivo	Impossible de créer le fichier	ফাইল তৈরি করা যায়নি	Não foi possível criar o arquivo	Не удалось создать файл	فائل نہیں بنائی جا سکی
+err_no_details	No video details were returned	لم تُرجَع أي تفاصيل للفيديو	未返回视频详情	वीडियो का कोई विवरण नहीं मिला	No se devolvieron detalles del vídeo	Aucun détail de la vidéo n'a été renvoyé	ভিডিওর কোনো বিবরণ পাওয়া যায়নি	Nenhum detalhe do vídeo foi retornado	Сведения о видео не получены	ویڈیو کی کوئی تفصیل نہیں ملی
+err_no_media_for_clip	No media file was produced for the clip	لم يُنتَج ملف وسائط للمقطع	未为该片段生成媒体文件	क्लिप के लिए कोई मीडिया फ़ाइल नहीं बनी	No se produjo ningún archivo multimedia para el clip	Aucun fichier multimédia n'a été produit pour l'extrait	ক্লিপের জন্য কোনো মিডিয়া ফাইল তৈরি হয়নি	Nenhum arquivo de mídia foi produzido para o clipe	Для фрагмента не создан медиафайл	کلپ کے لیے کوئی میڈیا فائل نہیں بنی
+err_no_output	No output file was produced	لم يُنتَج أي ملف	未生成输出文件	कोई आउटपुट फ़ाइल नहीं बनी	No se produjo ningún archivo de salida	Aucun fichier de sortie n'a été produit	কোনো আউটপুট ফাইল তৈরি হয়নি	Nenhum arquivo de saída foi produzido	Выходной файл не создан	کوئی آؤٹ پٹ فائل نہیں بنی
+err_no_samples	No samples were found inside the selected trim range	لم يُعثر على أي عيّنات داخل نطاق القص المحدد	在所选裁剪范围内未找到采样	चुनी गई काटने की सीमा में कोई सैंपल नहीं मिला	No se encontraron muestras dentro del intervalo de recorte seleccionado	Aucun échantillon n'a été trouvé dans la plage de coupe sélectionnée	নির্বাচিত কাটার পরিসরে কোনো নমুনা পাওয়া যায়নি	Nenhuma amostra foi encontrada no intervalo de corte selecionado	В выбранном диапазоне обрезки не найдено сэмплов	منتخب کردہ تراشنے کی حد میں کوئی نمونہ نہیں ملا
+err_no_subtitles	No subtitles found for that language	لم يُعثر على ترجمات بهذه اللغة	未找到该语言的字幕	उस भाषा में कोई उपशीर्षक नहीं मिले	No se encontraron subtítulos para ese idioma	Aucun sous-titre trouvé pour cette langue	ওই ভাষায় কোনো সাবটাইটেল পাওয়া যায়নি	Nenhuma legenda encontrada para esse idioma	Субтитры для этого языка не найдены	اس زبان کے لیے کوئی سب ٹائٹل نہیں ملے
+err_no_tracks	No compatible audio or video tracks were found	لم يُعثر على مسارات صوت أو فيديو متوافقة	未找到兼容的音频或视频轨道	कोई संगत ऑडियो या वीडियो ट्रैक नहीं मिला	No se encontraron pistas de audio o vídeo compatibles	Aucune piste audio ou vidéo compatible n'a été trouvée	কোনো সামঞ্জস্যপূর্ণ অডিও বা ভিডিও ট্র্যাক পাওয়া যায়নি	Nenhuma faixa de áudio ou vídeo compatível foi encontrada	Совместимые аудио- или видеодорожки не найдены	کوئی مطابقت رکھنے والا آڈیو یا ویڈیو ٹریک نہیں ملا
+err_not_a_playlist	This link is not a playlist	هذا الرابط ليس قائمة تشغيل	此链接不是播放列表	यह लिंक प्लेलिस्ट नहीं है	Este enlace no es una lista de reproducción	Ce lien n'est pas une playlist	এই লিঙ্কটি প্লেলিস্ট নয়	Este link não é uma playlist	Эта ссылка не является плейлистом	یہ لنک پلے لسٹ نہیں ہے
+err_not_settings_file	This is not a settings file	هذا ليس ملف إعدادات	这不是设置文件	यह सेटिंग्स फ़ाइल नहीं है	Este no es un archivo de ajustes	Ce n'est pas un fichier de paramètres	এটি সেটিংস ফাইল নয়	Este não é um arquivo de configurações	Это не файл настроек	یہ ترتیبات کی فائل نہیں ہے
+err_not_ytclip_settings	This is not a YtClip settings file	هذا ليس ملف إعدادات YtClip	这不是 YtClip 设置文件	यह YtClip की सेटिंग्स फ़ाइल नहीं है	Este no es un archivo de ajustes de YtClip	Ce n'est pas un fichier de paramètres YtClip	এটি YtClip-এর সেটিংস ফাইল নয়	Este não é um arquivo de configurações do YtClip	Это не файл настроек YtClip	یہ YtClip کی ترتیبات کی فائل نہیں ہے
+err_open_file	Could not open the file for writing	تعذّر فتح الملف للكتابة	无法打开文件进行写入	लिखने के लिए फ़ाइल नहीं खोली जा सकी	No se pudo abrir el archivo para escritura	Impossible d'ouvrir le fichier en écriture	লেখার জন্য ফাইল খোলা যায়নি	Não foi possível abrir o arquivo para gravação	Не удалось открыть файл для записи	لکھنے کے لیے فائل نہیں کھولی جا سکی
+err_open_file_read	Could not open the file	تعذّر فتح الملف	无法打开文件	फ़ाइल नहीं खोली जा सकी	No se pudo abrir el archivo	Impossible d'ouvrir le fichier	ফাইল খোলা যায়নি	Não foi possível abrir o arquivo	Не удалось открыть файл	فائل نہیں کھولی جا سکی
+err_playlist	Couldn't read the playlist	تعذّرت قراءة قائمة التشغيل	无法读取播放列表	प्लेलिस्ट नहीं पढ़ी जा सकी	No se pudo leer la lista de reproducción	Impossible de lire la playlist	প্লেলিস্ট পড়া যায়নি	Não foi possível ler a playlist	Не удалось прочитать плейлист	پلے لسٹ نہیں پڑھی جا سکی
+err_sample_too_large	A media sample is too large to trim	إحدى عيّنات الوسائط أكبر من أن تُقص	媒体采样过大，无法裁剪	काटने के लिए एक मीडिया सैंपल बहुत बड़ा है	Una muestra multimedia es demasiado grande para recortarla	Un échantillon multimédia est trop volumineux pour être coupé	কাটার জন্য একটি মিডিয়া নমুনা খুব বড়	Uma amostra de mídia é grande demais para ser cortada	Сэмпл медиа слишком большой для обрезки	تراشنے کے لیے ایک میڈیا نمونہ بہت بڑا ہے
+err_settings_from_newer	This settings file is from a newer version of YtClip	ملف الإعدادات هذا من إصدار أحدث من YtClip	此设置文件来自更新版本的 YtClip	यह सेटिंग्स फ़ाइल YtClip के नए संस्करण की है	Este archivo de ajustes es de una versión más reciente de YtClip	Ce fichier de paramètres provient d'une version plus récente de YtClip	এই সেটিংস ফাইলটি YtClip-এর নতুন সংস্করণের	Este arquivo de configurações é de uma versão mais recente do YtClip	Этот файл настроек создан более новой версией YtClip	یہ ترتیبات کی فائل YtClip کے نئے ورژن کی ہے
+err_unknown	Unknown error	خطأ غير معروف	未知错误	अज्ञात त्रुटि	Error desconocido	Erreur inconnue	অজানা ত্রুটি	Erro desconhecido	Неизвестная ошибка	نامعلوم خرابی
+error_text	%1$s\n%2$s\n\n%3$s	%1$s\n%2$s\n\n%3$s	%1$s\n%2$s\n\n%3$s	%1$s\n%2$s\n\n%3$s	%1$s\n%2$s\n\n%3$s	%1$s\n%2$s\n\n%3$s	%1$s\n%2$s\n\n%3$s	%1$s\n%2$s\n\n%3$s	%1$s\n%2$s\n\n%3$s	%1$s\n%2$s\n\n%3$s
+eta_left	%1$s left	باقٍ %1$s	剩余 %1$s	%1$s शेष	Quedan %1$s	%1$s restantes	%1$s বাকি	%1$s restantes	Осталось %1$s	%1$s باقی
+extra_args_blocked	Not allowed here: %1$s	غير مسموح به هنا: %1$s	此处不允许：%1$s	यहाँ अनुमति नहीं है: %1$s	No se permite aquí: %1$s	Non autorisé ici : %1$s	এখানে অনুমোদিত নয়: %1$s	Não permitido aqui: %1$s	Здесь не разрешено: %1$s	یہاں اجازت نہیں: %1$s
+extra_args_needs_flag	"%1$s" needs a flag in front of it, for example --sleep-interval 2	"%1$s" يحتاج إلى علامة أمامه، على سبيل المثال --sleep-interval 2	“%1$s”前面需要参数名，例如 --sleep-interval 2	"%1$s" के आगे एक फ़्लैग चाहिए, उदाहरण --sleep-interval 2	"%1$s" necesita una opción delante, por ejemplo --sleep-interval 2	« %1$s » a besoin d'une option devant, par exemple --sleep-interval 2	"%1$s"-এর সামনে একটি ফ্ল্যাগ লাগবে, যেমন --sleep-interval 2	"%1$s" precisa de uma opção antes, por exemplo --sleep-interval 2	Перед «%1$s» нужен флаг, например --sleep-interval 2	"%1$s" کے آگے ایک فلیگ درکار ہے، مثال --sleep-interval 2
+extra_args_none	None  ·  for advanced users	لا شيء  ·  للمستخدمين المتقدمين	无  ·  适用于高级用户	कोई नहीं  ·  उन्नत उपयोगकर्ताओं के लिए	Ninguna  ·  para usuarios avanzados	Aucune  ·  pour les utilisateurs avancés	কিছু নয়  ·  উন্নত ব্যবহারকারীদের জন্য	Nenhuma  ·  para usuários avançados	Нет  ·  для опытных пользователей	کوئی نہیں  ·  اعلیٰ صارفین کے لیے
+extra_args_too_many	"%1$s" is one value too many for %2$s. Only one value per flag is supported	"%1$s" قيمة زائدة عن %2$s. القيمة الواحدة فقط مدعومة لكل علامة	“%1$s”对 %2$s 来说多了一个值。每个参数仅支持一个值	"%1$s", %2$s के लिए एक मान ज़्यादा है। प्रति फ़्लैग केवल एक मान समर्थित है	"%1$s" es un valor de más para %2$s. Solo se admite un valor por opción	« %1$s » est une valeur de trop pour %2$s. Une seule valeur par option est prise en charge	"%1$s", %2$s-এর জন্য একটি অতিরিক্ত মান। প্রতি ফ্ল্যাগে শুধু একটি মান সমর্থিত	"%1$s" é um valor a mais para %2$s. Apenas um valor por opção é suportado	«%1$s» — лишнее значение для %2$s. Поддерживается только одно значение на флаг	"%1$s"، %2$s کے لیے ایک قدر زیادہ ہے۔ فی فلیگ صرف ایک قدر معاون ہے
+extra_youtube_extractor_args	Extra YouTube extractor args	وسائط إضافية لمُستخرِج YouTube	额外的 YouTube 提取器参数	अतिरिक्त YouTube एक्सट्रैक्टर आर्ग्स	Argumentos adicionales del extractor de YouTube	Arguments supplémentaires de l'extracteur YouTube	অতিরিক্ত YouTube এক্সট্র্যাক্টর আর্গস	Argumentos extras do extrator do YouTube	Дополнительные аргументы экстрактора YouTube	اضافی YouTube ایکسٹریکٹر آرگز
+extra_yt_dlp_options	Extra yt-dlp options	خيارات yt-dlp الإضافية	额外的 yt-dlp 选项	अतिरिक्त yt-dlp विकल्प	Opciones adicionales de yt-dlp	Options yt-dlp supplémentaires	অতিরিক্ত yt-dlp বিকল্প	Opções extras do yt-dlp	Дополнительные параметры yt-dlp	اضافی yt-dlp اختیارات
+extras	Extras	إضافات	附加功能	अतिरिक्त	Extras	Extras	অতিরিক্ত	Extras	Дополнительно	اضافی
+fast_144p	Fast (144p)	سريع (144p)	快速（144p）	तेज़ (144p)	Rápida (144p)	Rapide (144p)	দ্রুত (144p)	Rápida (144p)	Быстрое (144p)	تیز (144p)
+file_name	File name	اسم الملف	文件名	फ़ाइल का नाम	Nombre del archivo	Nom du fichier	ফাইলের নাম	Nome do arquivo	Имя файла	فائل کا نام
+files_amp_playlists	Files & playlists	الملفات وقوائم التشغيل	文件与播放列表	फ़ाइलें और प्लेलिस्ट	Archivos y listas de reproducción	Fichiers et playlists	ফাইল ও প্লেলিস্ট	Arquivos e playlists	Файлы и плейлисты	فائلیں اور پلے لسٹس
+files_stats	%1$s files  ·  %2$s	%1$s ملف  ·  %2$s	%1$s 个文件  ·  %2$s	%1$s फ़ाइलें  ·  %2$s	%1$s archivos  ·  %2$s	%1$s fichiers  ·  %2$s	%1$sটি ফাইল  ·  %2$s	%1$s arquivos  ·  %2$s	Файлов: %1$s  ·  %2$s	%1$s فائلیں  ·  %2$s
+fillers	Fillers	الحشو	填充内容	भराव	Rellenos	Remplissages	ভরাট অংশ	Preenchimentos	Заполнение	بھرنے والے حصے
+finished_downloads_are_not	Finished downloads are not added to the history	لا تُضاف التنزيلات المكتملة إلى السجل	已完成的下载不会添加到历史记录	पूर्ण डाउनलोड इतिहास में नहीं जोड़े जाते	Las descargas finalizadas no se añaden al historial	Les téléchargements terminés ne sont pas ajoutés à l'historique	সম্পন্ন ডাউনলোড ইতিহাসে যোগ হয় না	Os downloads concluídos não são adicionados ao histórico	Завершённые загрузки не добавляются в историю	مکمل شدہ ڈاؤن لوڈز تاریخ میں شامل نہیں کیے جاتے
+folder_location	Movies/%1$s  ·  Music/%2$s	Movies/%1$s  ·  Music/%2$s	电影/%1$s  ·  音乐/%2$s	फ़िल्में/%1$s  ·  संगीत/%2$s	Películas/%1$s  ·  Música/%2$s	Films/%1$s  ·  Musique/%2$s	সিনেমা/%1$s  ·  সঙ্গীত/%2$s	Filmes/%1$s  ·  Música/%2$s	Фильмы/%1$s  ·  Музыка/%2$s	فلمیں/%1$s  ·  موسیقی/%2$s
+folder_name	Folder name	اسم المجلد	文件夹名称	फ़ोल्डर का नाम	Nombre de la carpeta	Nom du dossier	ফোল্ডারের নাম	Nome da pasta	Имя папки	فولڈر کا نام
+force_ipv4	Force IPv4	فرض IPv4	强制使用 IPv4	IPv4 बाध्य करें	Forzar IPv4	Forcer IPv4	IPv4 বাধ্য করুন	Forçar IPv4	Принудительно IPv4	IPv4 پر مجبور کریں
+freed_space	Freed %1$s MB	تم تحرير %1$s ميغابايت	已释放 %1$s MB	%1$s MB खाली किया गया	Se liberaron %1$s MB	%1$s Mo libérés	%1$s MB খালি হয়েছে	%1$s MB liberados	Освобождено %1$s МБ	%1$s MB خالی کی گئی
+frees_space_running_downloads	Frees space. Running downloads are not affected	يحرّر مساحة. لا تتأثر التنزيلات الجارية	释放空间。不会影响正在进行的下载	जगह खाली करता है। चल रहे डाउनलोड प्रभावित नहीं होते	Libera espacio. Las descargas en curso no se ven afectadas	Libère de l'espace. Les téléchargements en cours ne sont pas affectés	জায়গা খালি করে। চলমান ডাউনলোড প্রভাবিত হয় না	Libera espaço. Os downloads em andamento não são afetados	Освобождает место. На текущие загрузки не влияет	جگہ خالی کرتا ہے۔ جاری ڈاؤن لوڈز متاثر نہیں ہوتے
+full_hd_details	Full HD details	تفاصيل Full HD	全高清细节	Full HD विवरण	Detalles en Full HD	Détails en Full HD	Full HD বিবরণ	Detalhes em Full HD	Детали в Full HD	Full HD تفصیلات
+full_video_about	Full video  ·  about %1$s	الفيديو كاملًا  ·  نحو %1$s	完整视频  ·  约 %1$s	पूरा वीडियो  ·  लगभग %1$s	Vídeo completo  ·  unos %1$s	Vidéo entière  ·  environ %1$s	পুরো ভিডিও  ·  প্রায় %1$s	Vídeo completo  ·  cerca de %1$s	Видео целиком  ·  около %1$s	پوری ویڈیو  ·  تقریباً %1$s
+good_for_phones	Good for phones	مناسب للهواتف	适合手机	फ़ोन के लिए उपयुक्त	Buena para teléfonos	Adaptée aux téléphones	ফোনের জন্য উপযোগী	Boa para celulares	Хорошо для телефонов	فونز کے لیے موزوں
+google_account_linked	Google account linked	حساب Google مرتبط	已关联 Google 账号	Google खाता लिंक है	Cuenta de Google vinculada	Compte Google lié	Google অ্যাকাউন্ট লিঙ্ক করা আছে	Conta do Google vinculada	Аккаунт Google привязан	Google اکاؤنٹ منسلک ہے
+header_count	%1$s header(s)	%1$s ترويسة	%1$s 个标头	%1$s हेडर	%1$s cabecera(s)	%1$s en-tête(s)	%1$sটি হেডার	%1$s cabeçalho(s)	Заголовков: %1$s	%1$s ہیڈر(ز)
+high_1080p	High (1080p)	عالٍ (1080p)	高（1080p）	उच्च (1080p)	Alta (1080p)	Haute (1080p)	উচ্চ (1080p)	Alta (1080p)	Высокое (1080p)	اعلیٰ (1080p)
+high_720p	High (720p)	عالٍ (720p)	高（720p）	उच्च (720p)	Alta (720p)	Haute (720p)	উচ্চ (720p)	Alta (720p)	Высокое (720p)	اعلیٰ (720p)
+hint_dsid	Paste the ID	الصق المعرّف	粘贴 ID	ID पेस्ट करें	Pega el ID	Collez l'identifiant	ID পেস্ট করুন	Cole o ID	Вставьте ID	ID پیسٹ کریں
+hint_headers	Accept-Language: en-US	Accept-Language: en-US	Accept-Language: en-US	Accept-Language: en-US	Accept-Language: en-US	Accept-Language: en-US	Accept-Language: en-US	Accept-Language: en-US	Accept-Language: en-US	Accept-Language: en-US
+hint_proxy	socks5://host:port  or  http://host:port	socks5://host:port  أو  http://host:port	socks5://host:port  或  http://host:port	socks5://host:port  या  http://host:port	socks5://host:port  o  http://host:port	socks5://host:port  ou  http://host:port	socks5://host:port  বা  http://host:port	socks5://host:port  ou  http://host:port	socks5://host:port  или  http://host:port	socks5://host:port  یا  http://host:port
+hint_search_box	Search or paste a link	ابحث أو الصق رابطًا	搜索或粘贴链接	खोजें या लिंक पेस्ट करें	Busca o pega un enlace	Recherchez ou collez un lien	খুঁজুন বা লিঙ্ক পেস্ট করুন	Pesquise ou cole um link	Поиск или вставьте ссылку	تلاش کریں یا لنک پیسٹ کریں
+hint_search_downloads	Search downloads	ابحث في التنزيلات	搜索下载	डाउनलोड खोजें	Buscar descargas	Rechercher des téléchargements	ডাউনলোড খুঁজুন	Pesquisar downloads	Поиск загрузок	ڈاؤن لوڈز تلاش کریں
+hint_user_agent	Mozilla/5.0 …	Mozilla/5.0 …	Mozilla/5.0 …	Mozilla/5.0 …	Mozilla/5.0 …	Mozilla/5.0 …	Mozilla/5.0 …	Mozilla/5.0 …	Mozilla/5.0 …	Mozilla/5.0 …
+hint_yea	player_skip=webpage	player_skip=webpage	player_skip=webpage	player_skip=webpage	player_skip=webpage	player_skip=webpage	player_skip=webpage	player_skip=webpage	player_skip=webpage	player_skip=webpage
+history	History	السجل	历史记录	इतिहास	Historial	Historique	ইতিহাস	Histórico	История	تاریخ
+history_items	%1$s items  ·  tap to view	%1$s عنصر  ·  اضغط للعرض	%1$s 项  ·  点击查看	%1$s आइटम  ·  देखने के लिए टैप करें	%1$s elementos  ·  toca para ver	%1$s éléments  ·  touchez pour afficher	%1$sটি আইটেম  ·  দেখতে ট্যাপ করুন	%1$s itens  ·  toque para ver	Элементов: %1$s  ·  нажмите, чтобы посмотреть	%1$s آئٹمز  ·  دیکھنے کے لیے ٹیپ کریں
+home	Home	الرئيسية	主页	होम	Inicio	Accueil	হোম	Início	Главная	ہوم
+import_cookies_txt	Import cookies.txt	استيراد cookies.txt	导入 cookies.txt	cookies.txt इम्पोर्ट करें	Importar cookies.txt	Importer cookies.txt	cookies.txt ইমপোর্ট করুন	Importar cookies.txt	Импорт cookies.txt	cookies.txt امپورٹ کریں
+intro	Intro	المقدمة	片头	प्रस्तावना	Intro	Intro	ভূমিকা	Introdução	Заставка	تعارفیہ
+jpg	JPG	JPG	JPG	JPG	JPG	JPG	JPG	JPG	JPG	JPG
+keep_waiting	Keep waiting	مواصلة الانتظار	继续等待	प्रतीक्षा जारी रखें	Seguir esperando	Continuer d'attendre	অপেক্ষা চালিয়ে যান	Continuar esperando	Продолжить ожидание	انتظار جاری رکھیں
+keeps_a_short_log	Keeps a short log of finished and failed downloads	يحتفظ بسجل قصير للتنزيلات المكتملة والفاشلة	保留已完成和失败下载的简短日志	पूर्ण और विफल डाउनलोड का संक्षिप्त लॉग रखता है	Guarda un registro breve de las descargas finalizadas y fallidas	Conserve un court journal des téléchargements terminés et échoués	সম্পন্ন ও ব্যর্থ ডাউনলোডের সংক্ষিপ্ত লগ রাখে	Mantém um registro curto dos downloads concluídos e com falha	Хранит краткий журнал завершённых и неудачных загрузок	مکمل اور ناکام ڈاؤن لوڈز کا مختصر لاگ رکھتا ہے
+language_code_e_g	Language code, e.g. de, tr, ru, hi	رمز اللغة، مثل de وtr وru وhi	语言代码，例如 de、tr、ru、hi	भाषा कोड, जैसे de, tr, ru, hi	Código de idioma, p. ej. de, tr, ru, hi	Code de langue, p. ex. de, tr, ru, hi	ভাষার কোড, যেমন de, tr, ru, hi	Código de idioma, por exemplo de, tr, ru, hi	Код языка, например de, tr, ru, hi	زبان کا کوڈ، مثلاً de, tr, ru, hi
+largest	Largest	الأكبر حجمًا	最大	सबसे बड़ा	Mayor	Plus volumineux	সবচেয়ে বড়	Maior	Самый большой	سب سے بڑا
+last_200_lines	Last 200 lines	آخر 200 سطر	最后 200 行	अंतिम 200 पंक्तियाँ	Últimas 200 líneas	200 dernières lignes	শেষ ২০০ লাইন	Últimas 200 linhas	Последние 200 строк	آخری 200 سطریں
+length_x	Length %1$s	المدة %1$s	时长 %1$s	अवधि %1$s	Duración %1$s	Durée %1$s	সময়কাল %1$s	Duração %1$s	Длительность %1$s	دورانیہ %1$s
+link_copied_download_it	Link copied — download it?	تم نسخ رابط — هل تريد تنزيله؟	链接已复制 — 下载它吗？	लिंक कॉपी हुआ — डाउनलोड करें?	Enlace copiado: ¿descargarlo?	Lien copié : le télécharger ?	লিঙ্ক কপি হয়েছে — ডাউনলোড করবেন?	Link copiado: baixar?	Ссылка скопирована — скачать её?	لنک کاپی ہو گیا — ڈاؤن لوڈ کریں؟
+link_your_google_account	Link your Google account	اربط حسابك في Google	关联你的 Google 账号	अपना Google खाता लिंक करें	Vincula tu cuenta de Google	Liez votre compte Google	আপনার Google অ্যাকাউন্ট লিঙ্ক করুন	Vincule sua conta do Google	Привяжите свой аккаунт Google	اپنا Google اکاؤنٹ منسلک کریں
+live_or_unknown_length	Live or unknown length	بث مباشر أو مدة غير معروفة	直播或时长未知	लाइव या अज्ञात अवधि	En directo o duración desconocida	En direct ou durée inconnue	লাইভ বা অজানা সময়কাল	Ao vivo ou duração desconhecida	Прямой эфир или длительность неизвестна	لائیو یا نامعلوم دورانیہ
+loading	Loading…	جارٍ التحميل…	加载中…	लोड हो रहा है…	Cargando…	Chargement…	লোড হচ্ছে…	Carregando…	Загрузка…	لوڈ ہو رہا ہے…
+loading_video_length	Loading video length…	جارٍ تحميل مدة الفيديو…	正在加载视频时长…	वीडियो की अवधि लोड हो रही है…	Cargando la duración del vídeo…	Chargement de la durée de la vidéo…	ভিডিওর সময়কাল লোড হচ্ছে…	Carregando a duração do vídeo…	Загрузка длительности видео…	ویڈیو کا دورانیہ لوڈ ہو رہا ہے…
+loads_a_settings_file	Loads a settings file saved by YtClip	يحمّل ملف إعدادات محفوظًا من YtClip	加载由 YtClip 保存的设置文件	YtClip द्वारा सहेजी गई सेटिंग्स फ़ाइल लोड करता है	Carga un archivo de ajustes guardado por YtClip	Charge un fichier de paramètres enregistré par YtClip	YtClip দ্বারা সংরক্ষিত সেটিংস ফাইল লোড করে	Carrega um arquivo de configurações salvo pelo YtClip	Загружает файл настроек, сохранённый в YtClip	YtClip کی محفوظ کردہ ترتیبات کی فائل لوڈ کرتا ہے
+log_downloads	Log downloads	تسجيل التنزيلات	记录下载	डाउनलोड लॉग करें	Registrar las descargas	Journaliser les téléchargements	ডাউনলোড লগ করুন	Registrar downloads	Вести журнал загрузок	ڈاؤن لوڈز لاگ کریں
+log_empty	The log is empty.	السجل فارغ.	日志为空。	लॉग खाली है।	El registro está vacío.	Le journal est vide.	লগ খালি।	O registro está vazio.	Журнал пуст.	لاگ خالی ہے۔
+logs_amp_storage	Logs & storage	السجلات والتخزين	日志与存储	लॉग और संग्रहण	Registros y almacenamiento	Journaux et stockage	লগ ও স্টোরেজ	Registros e armazenamento	Журналы и хранилище	لاگز اور ذخیرہ
+low_240p	Low (240p)	منخفض (240p)	低（240p）	कम (240p)	Baja (240p)	Basse (240p)	কম (240p)	Baixa (240p)	Низкое (240p)	کم (240p)
+low_storage	Low storage	مساحة التخزين منخفضة	存储空间不足	कम संग्रहण	Poco almacenamiento	Stockage faible	কম স্টোরেজ	Pouco armazenamento	Мало места	کم ذخیرہ
+master	Master	رئيسية (Master)	Master	Master	Master	Master	Master	Master	Master	Master
+meta_size	%1$s   ·   %2$s	%1$s   ·   %2$s	%1$s   ·   %2$s	%1$s   ·   %2$s	%1$s   ·   %2$s	%1$s   ·   %2$s	%1$s   ·   %2$s	%1$s   ·   %2$s	%1$s   ·   %2$s	%1$s   ·   %2$s
+mobile_web	Mobile web	Mobile web	移动网页	मोबाइल वेब	Web móvil	Web mobile	মোবাইল ওয়েব	Web móvel	Мобильная веб-версия	موبائل ویب
+mode_slider	Slider	شريط التمرير	滑块	स्लाइडर	Control deslizante	Curseur	স্লাইডার	Controle deslizante	Ползунок	سلائیڈر
+mode_type	Type time	كتابة الوقت	输入时间	समय लिखें	Escribir el tiempo	Saisir la durée	সময় লিখুন	Digitar o tempo	Ввести время	وقت لکھیں
+name	Name	الاسم	名称	नाम	Nombre	Nom	নাম	Nome	Имя	نام
+nav_browse	Browse	تصفّح	浏览	ब्राउज़	Explorar	Explorer	ব্রাউজ	Explorar	Обзор	براؤز
+nav_downloads	Downloads	التنزيلات	下载	डाउनलोड	Descargas	Téléchargements	ডাউনলোড	Downloads	Загрузки	ڈاؤن لوڈز
+nav_settings	Settings	الإعدادات	设置	सेटिंग्स	Ajustes	Paramètres	সেটিংস	Configurações	Настройки	ترتیبات
+network	Network	الشبكة	网络	नेटवर्क	Red	Réseau	নেটওয়ার্ক	Rede	Сеть	نیٹ ورک
+newest	Newest	الأحدث	最新	नवीनतम	Más recientes	Plus récents	নতুনতম	Mais recentes	Сначала новые	تازہ ترین
+nightly	Nightly	ليلية	Nightly	Nightly	Nightly	Nightly	Nightly	Nightly	Nightly	Nightly
+no	No	لا	否	नहीं	No	Non	না	Não	Нет	نہیں
+no_downloads_yet	No downloads yet	لا توجد تنزيلات بعد	还没有下载	अभी तक कोई डाउनलोड नहीं	Todavía no hay descargas	Aucun téléchargement pour l'instant	এখনও কোনো ডাউনলোড নেই	Nenhum download ainda	Загрузок пока нет	ابھی تک کوئی ڈاؤن لوڈ نہیں
+no_partial_files	No partial files	بدون ملفات جزئية	没有未完成的文件	कोई आंशिक फ़ाइल नहीं	No hay archivos parciales	Aucun fichier partiel	কোনো আংশিক ফাইল নেই	Nenhum arquivo parcial	Незавершённых файлов нет	کوئی جزوی فائل نہیں
+nocert_confirm_message	YtClip will not verify HTTPS certificates, so anyone on the same network can read and change your downloads and the code yt-dlp loads.\n\nThe YouTube solver (downloaded code) is switched off while this is on, and downloads may become slow.	لن يتحقق YtClip من شهادات HTTPS، لذا يمكن لأي شخص على الشبكة نفسها قراءة تنزيلاتك وتغييرها، وكذلك الشيفرة التي يحمّلها yt-dlp.\n\nيكون حلّال YouTube (شيفرة تُحمَّل من الخارج) متوقفًا أثناء تشغيل هذا الخيار، وقد تصبح التنزيلات بطيئة.	YtClip 将不验证 HTTPS 证书，因此同一网络中的任何人都可以读取和更改你的下载内容以及 yt-dlp 加载的代码。\n\n开启此选项时，YouTube 求解器（下载的代码）会停用，下载可能会变慢。	YtClip HTTPS प्रमाणपत्रों की जाँच नहीं करेगा, इसलिए उसी नेटवर्क पर कोई भी व्यक्ति आपके डाउनलोड और yt-dlp द्वारा लोड किए गए कोड को पढ़ और बदल सकता है।\n\nजब यह चालू हो तब YouTube सॉल्वर (डाउनलोड किया गया कोड) बंद रहता है, और डाउनलोड धीमे हो सकते हैं।	YtClip no verificará los certificados HTTPS, por lo que cualquiera en la misma red puede leer y cambiar tus descargas y el código que carga yt-dlp.\n\nEl solucionador de YouTube (código descargado) se desactiva mientras esto está activado, y las descargas pueden volverse lentas.	YtClip ne vérifiera pas les certificats HTTPS : toute personne sur le même réseau peut lire et modifier vos téléchargements ainsi que le code chargé par yt-dlp.\n\nLe solveur YouTube (code téléchargé) est désactivé tant que cette option est activée, et les téléchargements peuvent devenir lents.	YtClip HTTPS সার্টিফিকেট যাচাই করবে না, তাই একই নেটওয়ার্কের যে কেউ আপনার ডাউনলোড এবং yt-dlp যে কোড লোড করে তা পড়তে ও পরিবর্তন করতে পারবে।\n\nএটি চালু থাকলে YouTube সলভার (ডাউনলোড করা কোড) বন্ধ থাকে, এবং ডাউনলোড ধীর হতে পারে।	O YtClip não verificará os certificados HTTPS, então qualquer pessoa na mesma rede pode ler e alterar seus downloads e o código que o yt-dlp carrega.\n\nO solucionador do YouTube (código baixado) fica desligado enquanto isso estiver ativado, e os downloads podem ficar lentos.	YtClip не будет проверять HTTPS-сертификаты, поэтому любой в той же сети сможет читать и изменять ваши загрузки и код, который загружает yt-dlp.\n\nРешатель YouTube (загружаемый код) отключён, пока эта функция включена, и загрузки могут стать медленными.	YtClip HTTPS سرٹیفکیٹس کی تصدیق نہیں کرے گا، اس لیے اسی نیٹ ورک پر کوئی بھی شخص آپ کے ڈاؤن لوڈز اور yt-dlp کے لوڈ کردہ کوڈ کو پڑھ اور تبدیل کر سکتا ہے۔\n\nجب یہ آن ہو تو YouTube حل کنندہ (ڈاؤن لوڈ شدہ کوڈ) بند رہتا ہے، اور ڈاؤن لوڈز سست ہو سکتے ہیں۔
+nocert_confirm_title	Turn off certificate checks?	إيقاف التحقق من الشهادات؟	关闭证书验证？	प्रमाणपत्र जाँच बंद करें?	¿Desactivar la comprobación de certificados?	Désactiver la vérification des certificats ?	সার্টিফিকেট যাচাই বন্ধ করবেন?	Desativar a verificação de certificados?	Отключить проверку сертификатов?	سرٹیفکیٹ کی جانچ بند کریں؟
+nocert_off	Unsafe. Only for networks that intercept HTTPS traffic	غير آمن. فقط للشبكات التي تعترض حركة HTTPS	不安全。仅用于会拦截 HTTPS 流量的网络	असुरक्षित। केवल उन नेटवर्क के लिए जो HTTPS ट्रैफ़िक को रोकते हैं	Inseguro. Solo para redes que interceptan el tráfico HTTPS	Non sécurisé. Uniquement pour les réseaux qui interceptent le trafic HTTPS	অনিরাপদ। শুধু সেই নেটওয়ার্কের জন্য যা HTTPS ট্র্যাফিক আটকায়	Inseguro. Apenas para redes que interceptam o tráfego HTTPS	Небезопасно. Только для сетей, перехватывающих HTTPS-трафик	غیر محفوظ۔ صرف ان نیٹ ورکس کے لیے جو HTTPS ٹریفک روکتے ہیں
+nocert_on	ON — your traffic can be read and changed by anyone on the network	مُفعّل — يمكن لأي شخص على الشبكة قراءة حركتك وتغييرها	已开启 — 网络中的任何人都可以读取和更改你的流量	चालू — नेटवर्क पर कोई भी व्यक्ति आपका ट्रैफ़िक पढ़ और बदल सकता है	ACTIVADO: cualquiera en la red puede leer y cambiar tu tráfico	ACTIVÉ : toute personne sur le réseau peut lire et modifier votre trafic	চালু — নেটওয়ার্কের যে কেউ আপনার ট্র্যাফিক পড়তে ও পরিবর্তন করতে পারে	ATIVADO: qualquer pessoa na rede pode ler e alterar seu tráfego	ВКЛЮЧЕНО — любой в сети может читать и изменять ваш трафик	آن — نیٹ ورک پر کوئی بھی شخص آپ کی ٹریفک پڑھ اور تبدیل کر سکتا ہے
+non_music_and_off	Non-music and off-topic	محتوى غير موسيقي وخارج الموضوع	非音乐和偏题内容	ग़ैर-संगीत और विषय से हटकर	Contenido sin música y fuera de tema	Contenu non musical et hors sujet	সঙ্গীতবিহীন ও বিষয়ের বাইরে	Conteúdo sem música e fora do assunto	Немузыкальное и не по теме	غیر موسیقی اور موضوع سے ہٹ کر
+none	None	لا شيء	无	कोई नहीं	Ninguno	Aucun	কিছু নয়	Nenhum	Нет	کوئی نہیں
+normal_360p	Normal (360p)	عادي (360p)	标准（360p）	सामान्य (360p)	Normal (360p)	Normale (360p)	সাধারণ (360p)	Normal (360p)	Обычное (360p)	عام (360p)
+normal_480p	Normal (480p)	عادي (480p)	标准（480p）	सामान्य (480p)	Normal (480p)	Normale (480p)	সাধারণ (480p)	Normal (480p)	Обычное (480p)	عام (480p)
+normal_quality_small_file	Normal quality, small file	جودة عادية، ملف صغير	标准画质，文件较小	सामान्य गुणवत्ता, छोटी फ़ाइल	Calidad normal, archivo pequeño	Qualité normale, petit fichier	সাধারণ মান, ছোট ফাইল	Qualidade normal, arquivo pequeno	Обычное качество, небольшой файл	عام کوالٹی، چھوٹی فائل
+not_a_cookies_file	That file is not a cookies.txt file (Netscape format).	هذا الملف ليس ملف cookies.txt (بصيغة Netscape).	该文件不是 cookies.txt 文件（Netscape 格式）。	वह फ़ाइल cookies.txt फ़ाइल नहीं है (Netscape प्रारूप)।	Ese archivo no es un archivo cookies.txt (formato Netscape).	Ce fichier n'est pas un fichier cookies.txt (format Netscape).	ওটি cookies.txt ফাইল নয় (Netscape ফরম্যাট)।	Esse arquivo não é um arquivo cookies.txt (formato Netscape).	Этот файл не является файлом cookies.txt (формат Netscape).	وہ فائل cookies.txt فائل نہیں ہے (Netscape فارمیٹ)۔
+not_set	Not set	غير محدد	未设置	सेट नहीं	Sin definir	Non défini	সেট করা নেই	Não definido	Не задано	مقرر نہیں
+note_dsid	Only needed for some accounts. Leave empty otherwise.	مطلوب لبعض الحسابات فقط. اتركه فارغًا في غير ذلك.	仅部分账号需要。否则请留空。	केवल कुछ खातों के लिए आवश्यक। अन्यथा खाली छोड़ दें।	Solo es necesario para algunas cuentas. Déjalo vacío en caso contrario.	Nécessaire uniquement pour certains comptes. Laissez vide sinon.	শুধু কিছু অ্যাকাউন্টের জন্য প্রয়োজন। নইলে খালি রাখুন।	Necessário apenas para algumas contas. Deixe vazio caso contrário.	Нужно только для некоторых аккаунтов. В остальных случаях оставьте пустым.	صرف کچھ اکاؤنٹس کے لیے درکار ہے۔ ورنہ خالی چھوڑ دیں۔
+note_headers	One header per line, as Name: value.	ترويسة واحدة في كل سطر، بالصيغة Name: value.	每行一个标头，格式为“名称: 值”。	प्रति पंक्ति एक हेडर, इस रूप में: नाम: मान।	Una cabecera por línea, con el formato Nombre: valor.	Un en-tête par ligne, sous la forme Nom : valeur.	প্রতি লাইনে একটি হেডার, এভাবে: নাম: মান।	Um cabeçalho por linha, no formato Nome: valor.	По одному заголовку в строке, в виде Имя: значение.	ہر سطر میں ایک ہیڈر، اس طرح: نام: قدر۔
+note_no_subtitles	saved without subtitles	حُفظ بدون ترجمة	保存时不带字幕	बिना उपशीर्षक के सहेजा गया	guardado sin subtítulos	enregistré sans sous-titres	সাবটাইটেল ছাড়া সংরক্ষিত	salvo sem legendas	сохранено без субтитров	سب ٹائٹل کے بغیر محفوظ
+note_source_audio	saved in the source audio format	حُفظ بصيغة الصوت الأصلية	以原始音频格式保存	मूल ऑडियो प्रारूप में सहेजा गया	guardado en el formato de audio original	enregistré dans le format audio d'origine	মূল অডিও ফরম্যাটে সংরক্ষিত	salvo no formato de áudio original	сохранено в исходном аудиоформате	اصل آڈیو فارمیٹ میں محفوظ
+note_user_agent	Leave empty to use the default.	اتركه فارغًا لاستخدام الافتراضي.	留空则使用默认值。	डिफ़ॉल्ट उपयोग करने के लिए खाली छोड़ दें।	Déjalo vacío para usar el valor predeterminado.	Laissez vide pour utiliser la valeur par défaut.	ডিফল্ট ব্যবহার করতে খালি রাখুন।	Deixe vazio para usar o padrão.	Оставьте пустым, чтобы использовать значение по умолчанию.	ڈیفالٹ استعمال کرنے کے لیے خالی چھوڑ دیں۔
+note_yea	Advanced. Written as key=value pairs, separated by semicolons.	إعداد متقدم. يُكتب كأزواج key=value مفصولة بفواصل منقوطة.	高级。以分号分隔的键=值对形式书写。	उन्नत। अर्धविराम से अलग किए गए key=value जोड़ों के रूप में लिखा जाता है।	Avanzado. Se escribe como pares clave=valor separados por punto y coma.	Avancé. S'écrit sous forme de paires clé=valeur séparées par des points-virgules.	উন্নত। সেমিকোলন দিয়ে আলাদা করা key=value জোড়া হিসেবে লেখা হয়।	Avançado. Escrito como pares chave=valor separados por ponto e vírgula.	Дополнительно. Записывается как пары ключ=значение, разделённые точкой с запятой.	اعلیٰ۔ سیمی کالن سے الگ کیے گئے key=value جوڑوں کی صورت میں لکھا جاتا ہے۔
+notif_channel_downloads	Downloads	التنزيلات	下载	डाउनलोड	Descargas	Téléchargements	ডাউনলোড	Downloads	Загрузки	ڈاؤن لوڈز
+notif_downloading_n	Downloading %1$s files	جارٍ تنزيل %1$s ملفات	正在下载 %1$s 个文件	%1$s फ़ाइलें डाउनलोड हो रही हैं	Descargando %1$s archivos	Téléchargement de %1$s fichiers	%1$sটি ফাইল ডাউনলোড হচ্ছে	Baixando %1$s arquivos	Загружается файлов: %1$s	%1$s فائلیں ڈاؤن لوڈ ہو رہی ہیں
+notif_paused_by_android	Android limited the background time. Downloads keep going in short bursts — open YtClip to reset the limit	قيّد Android وقت العمل في الخلفية. يستمر التحميل على دفعات قصيرة — افتح YtClip لإعادة ضبط الحد	Android 限制了后台时间。下载将以短时突发方式继续 — 打开 YtClip 可重置限制	Android ने बैकग्राउंड समय सीमित कर दिया। डाउनलोड छोटी-छोटी अवधि में चलते रहते हैं — सीमा रीसेट करने के लिए YtClip खोलें	Android limitó el tiempo en segundo plano. Las descargas siguen en ráfagas cortas: abre YtClip para restablecer el límite	Android a limité le temps en arrière-plan. Les téléchargements continuent par courtes salves : ouvrez YtClip pour réinitialiser la limite	Android ব্যাকগ্রাউন্ডের সময় সীমিত করেছে। ডাউনলোড ছোট ছোট ঝাপটায় চলতে থাকে — সীমা রিসেট করতে YtClip খুলুন	O Android limitou o tempo em segundo plano. Os downloads continuam em rajadas curtas: abra o YtClip para redefinir o limite	Android ограничил фоновую работу. Загрузки идут короткими рывками — откройте YtClip, чтобы сбросить ограничение	Android نے پس منظر کا وقت محدود کر دیا۔ ڈاؤن لوڈز چھوٹی چھوٹی جھپٹوں میں چلتے رہتے ہیں — حد دوبارہ ترتیب دینے کے لیے YtClip کھولیں
+notif_saved	Saved: %1$s	تم الحفظ: %1$s	已保存：%1$s	सहेजा गया: %1$s	Guardado: %1$s	Enregistré : %1$s	সংরক্ষিত: %1$s	Salvo: %1$s	Сохранено: %1$s	محفوظ: %1$s
+notif_starting	Starting…	جارٍ البدء…	正在开始…	शुरू हो रहा है…	Comenzando…	Démarrage…	শুরু হচ্ছে…	Iniciando…	Запуск…	شروع ہو رہا ہے…
+notif_waiting_open_app	Android did not let YtClip run in the background. Downloads continue in short bursts — allow YtClip to run in the background or open the app	لم يسمح Android لـ YtClip بالعمل في الخلفية. يستمر التحميل على دفعات قصيرة — اسمح لـ YtClip بالتشغيل في الخلفية أو افتح التطبيق	Android 不允许 YtClip 在后台运行。下载将以短时突发方式继续 — 允许 YtClip 在后台运行或打开应用	Android ने YtClip को बैकग्राउंड में चलने नहीं दिया। डाउनलोड छोटी-छोटी अवधि में चलते रहते हैं — YtClip को बैकग्राउंड में चलने दें या ऐप खोलें	Android no dejó que YtClip se ejecutara en segundo plano. Las descargas continúan en ráfagas cortas: permite que YtClip se ejecute en segundo plano o abre la aplicación	Android n'a pas laissé YtClip s'exécuter en arrière-plan. Les téléchargements continuent par courtes salves : autorisez YtClip à s'exécuter en arrière-plan ou ouvrez l'application	Android YtClip-কে ব্যাকগ্রাউন্ডে চলতে দেয়নি। ডাউনলোড ছোট ছোট ঝাপটায় চলতে থাকে — YtClip-কে ব্যাকগ্রাউন্ডে চলার অনুমতি দিন বা অ্যাপ খুলুন	O Android não deixou o YtClip ser executado em segundo plano. Os downloads continuam em rajadas curtas: permita que o YtClip seja executado em segundo plano ou abra o aplicativo	Android не разрешил YtClip работать в фоне. Загрузки идут короткими рывками — разрешите YtClip работу в фоне или откройте приложение	Android نے YtClip کو پس منظر میں چلنے نہیں دیا۔ ڈاؤن لوڈز چھوٹی چھوٹی جھپٹوں میں چلتے رہتے ہیں — YtClip کو پس منظر میں چلنے دیں یا ایپ کھولیں
+notify_when_a_download	Notify when a download finishes	إشعار عند اكتمال التنزيل	下载完成时通知	डाउनलोड पूरा होने पर सूचना दें	Notificar cuando termine una descarga	Notifier à la fin d'un téléchargement	ডাউনলোড শেষ হলে জানান	Notificar quando um download terminar	Уведомлять о завершении загрузки	ڈاؤن لوڈ مکمل ہونے پر اطلاع دیں
+nudge_minus	−%1$ss	−%1$sث	−%1$s 秒	−%1$s से.	−%1$s s	−%1$s s	−%1$s সে.	−%1$s s	−%1$s с	−%1$s سیکنڈ
+nudge_plus	+%1$ss	+%1$sث	+%1$s 秒	+%1$s से.	+%1$s s	+%1$s s	+%1$s সে.	+%1$s s	+%1$s с	+%1$s سیکنڈ
+off	Off	متوقف	关闭	बंद	Desactivado	Désactivé	বন্ধ	Desativado	Выкл.	بند
+off_one_tap_starts	Off = one tap starts the download with your default quality	إيقاف = ضغطة واحدة تبدأ التنزيل بالجودة الافتراضية	关闭 = 轻点一下即按默认画质开始下载	बंद = एक टैप आपकी डिफ़ॉल्ट गुणवत्ता के साथ डाउनलोड शुरू करता है	Desactivado = un toque inicia la descarga con tu calidad predeterminada	Désactivé = un toucher lance le téléchargement avec votre qualité par défaut	বন্ধ = এক ট্যাপে আপনার ডিফল্ট মানে ডাউনলোড শুরু হয়	Desativado = um toque inicia o download com sua qualidade padrão	Выкл. = одно нажатие запускает загрузку с качеством по умолчанию	بند = ایک ٹیپ آپ کی ڈیفالٹ کوالٹی کے ساتھ ڈاؤن لوڈ شروع کرتا ہے
+offer_to_download_copied	Offer to download copied links	اقتراح تنزيل الروابط المنسوخة	提示下载复制的链接	कॉपी किए गए लिंक डाउनलोड करने की पेशकश करें	Ofrecer descargar los enlaces copiados	Proposer de télécharger les liens copiés	কপি করা লিঙ্ক ডাউনলোডের প্রস্তাব দিন	Oferecer baixar os links copiados	Предлагать скачать скопированные ссылки	کاپی کیے گئے لنکس ڈاؤن لوڈ کرنے کی پیشکش کریں
+ok	OK	موافق	确定	ठीक है	Aceptar	OK	ঠিক আছে	OK	ОК	ٹھیک ہے
+oldest	Oldest	الأقدم	最旧	सबसे पुराना	Más antiguos	Plus anciens	পুরোনো	Mais antigos	Сначала старые	سب سے پرانی
+open	Open	فتح	打开	खोलें	Abrir	Ouvrir	খুলুন	Abrir	Открыть	کھولیں
+optional_features	Optional features	ميزات اختيارية	可选功能	वैकल्पिक सुविधाएँ	Funciones opcionales	Fonctionnalités facultatives	ঐচ্ছিক বৈশিষ্ট্য	Recursos opcionais	Дополнительные функции	اختیاری خصوصیات
+other	Other…	أخرى…	其他…	अन्य…	Otro…	Autre…	অন্যান্য…	Outro…	Другое…	دیگر…
+other_with_code	Other: %1$s	أخرى: %1$s	其他：%1$s	अन्य: %1$s	Otro: %1$s	Autre : %1$s	অন্যান্য: %1$s	Outro: %1$s	Другое: %1$s	دیگر: %1$s
+outro	Outro	الخاتمة	片尾	समापन	Outro	Outro	সমাপ্তি	Encerramento	Финальная заставка	اختتامیہ
+parallel_fragments	Parallel fragments	الأجزاء المتوازية	并行分片	समानांतर फ़्रैगमेंट	Fragmentos en paralelo	Fragments parallèles	সমান্তরাল ফ্র্যাগমেন্ট	Fragmentos paralelos	Параллельные фрагменты	متوازی ٹکڑے
+part_audio	Audio	صوت	音频	ऑडियो	Audio	Audio	অডিও	Áudio	Аудио	آڈیو
+part_clip	Clip	مقطع	片段	क्लिप	Clip	Extrait	ক্লিপ	Clipe	Фрагмент	کلپ
+part_pct	%1$s %2$s%	%1$s %2$s%	%1$s %2$s%	%1$s %2$s%	%1$s %2$s%	%1$s %2$s%	%1$s %2$s%	%1$s %2$s%	%1$s %2$s%	%1$s %2$s%
+part_video	Video	فيديو	视频	वीडियो	Vídeo	Vidéo	ভিডিও	Vídeo	Видео	ویڈیو
+pause_all	Pause all	إيقاف الكل مؤقتًا	全部暂停	सभी रोकें	Pausar todo	Tout mettre en pause	সব বিরতি দিন	Pausar tudo	Приостановить все	سب روکیں
+pause_on_metered_networks	Pause on metered networks	الإيقاف المؤقت على الشبكات محدودة البيانات	在计流量网络上暂停	मीटर्ड नेटवर्क पर रोकें	Pausar en redes con límite de datos	Mettre en pause sur les réseaux à données limitées	মিটার্ড নেটওয়ার্কে বিরতি দিন	Pausar em redes com dados limitados	Приостанавливать в сетях с лимитом трафика	میٹرڈ نیٹ ورکس پر روکیں
+phase_compatibility	Trying a compatibility download…	جارٍ تجربة تنزيل متوافق…	正在尝试兼容下载…	संगत डाउनलोड आज़माया जा रहा है…	Probando una descarga compatible…	Essai d'un téléchargement compatible…	সামঞ্জস্যপূর্ণ ডাউনলোড চেষ্টা করা হচ্ছে…	Tentando um download compatível…	Пробуем совместимую загрузку…	مطابقت رکھنے والا ڈاؤن لوڈ آزمایا جا رہا ہے…
+phase_converting_audio	Converting audio…	جارٍ تحويل الصوت…	正在转换音频…	ऑडियो बदला जा रहा है…	Convirtiendo el audio…	Conversion de l'audio…	অডিও রূপান্তর হচ্ছে…	Convertendo o áudio…	Преобразование аудио…	آڈیو تبدیل کیا جا رہا ہے…
+phase_cover_art	Cover art…	الغلاف…	封面…	कवर आर्ट…	Carátula…	Pochette…	কভার আর্ট…	Capa…	Обложка…	کور آرٹ…
+phase_cutting	Cutting the selected clip on device…	جارٍ قص المقطع المحدد على الجهاز…	正在设备上剪切所选片段…	चयनित क्लिप डिवाइस पर काटी जा रही है…	Recortando el clip seleccionado en el dispositivo…	Découpe de l'extrait sélectionné sur l'appareil…	নির্বাচিত ক্লিপ ডিভাইসে কাটা হচ্ছে…	Cortando o clipe selecionado no dispositivo…	Вырезаем выбранный фрагмент на устройстве…	منتخب کلپ ڈیوائس پر کاٹا جا رہا ہے…
+phase_merging	Merging…	جارٍ الدمج…	正在合并…	मर्ज हो रहा है…	Combinando…	Fusion…	একত্রিত করা হচ্ছে…	Mesclando…	Объединение…	ملایا جا رہا ہے…
+phase_retrying	Retrying safely…	جارٍ إعادة المحاولة بأمان…	正在安全重试…	सुरक्षित रूप से पुनः प्रयास…	Reintentando de forma segura…	Nouvelle tentative sécurisée…	নিরাপদে পুনরায় চেষ্টা…	Tentando novamente com segurança…	Безопасный повтор…	محفوظ طریقے سے دوبارہ کوشش…
+phase_slow_connection	Slow connection — switching method…	الاتصال بطيء — جارٍ تبديل الطريقة…	连接缓慢 — 正在切换方法…	धीमा कनेक्शन — विधि बदली जा रही है…	Conexión lenta: cambiando de método…	Connexion lente : changement de méthode…	ধীর সংযোগ — পদ্ধতি বদলানো হচ্ছে…	Conexão lenta: mudando de método…	Медленное соединение — меняем способ…	سست کنکشن — طریقہ بدلا جا رہا ہے…
+phase_starting	Starting download…	جارٍ بدء التنزيل…	正在开始下载…	डाउनलोड शुरू हो रहा है…	Comenzando la descarga…	Démarrage du téléchargement…	ডাউনলোড শুরু হচ্ছে…	Iniciando o download…	Запуск загрузки…	ڈاؤن لوڈ شروع ہو رہا ہے…
+phase_subtitles	Subtitles…	الترجمة…	字幕…	उपशीर्षक…	Subtítulos…	Sous-titres…	সাবটাইটেল…	Legendas…	Субтитры…	سب ٹائٹلز…
+phase_tags	Tags & chapters…	الوسوم والفصول…	标签与章节…	टैग और अध्याय…	Etiquetas y capítulos…	Tags et chapitres…	ট্যাগ ও অধ্যায়…	Tags e capítulos…	Теги и главы…	ٹیگز اور ابواب…
+player_client	Player client	عميل المشغّل	播放器客户端	प्लेयर क्लाइंट	Cliente de reproducción	Client de lecture	প্লেয়ার ক্লায়েন্ট	Cliente do reprodutor	Клиент проигрывателя	پلیئر کلائنٹ
+playlist	Playlist	قائمة تشغيل	播放列表	प्लेलिस्ट	Lista de reproducción	Playlist	প্লেলিস্ট	Playlist	Плейлист	پلے لسٹ
+playlist_choose	Part of a playlist — choose videos	جزء من قائمة تشغيل — اختر الفيديوهات	属于播放列表 — 选择视频	प्लेलिस्ट का हिस्सा — वीडियो चुनें	Parte de una lista de reproducción: elige vídeos	Fait partie d'une playlist : choisissez les vidéos	প্লেলিস্টের অংশ — ভিডিও বেছে নিন	Parte de uma playlist: escolha os vídeos	Часть плейлиста — выберите видео	پلے لسٹ کا حصہ — ویڈیوز منتخب کریں
+playlist_title	%1$s (%2$s)	%1$s (%2$s)	%1$s（%2$s）	%1$s (%2$s)	%1$s (%2$s)	%1$s (%2$s)	%1$s (%2$s)	%1$s (%2$s)	%1$s (%2$s)	%1$s (%2$s)
+png	PNG	PNG	PNG	PNG	PNG	PNG	PNG	PNG	PNG	PNG
+precise_cut	Precise cut (slower)	قص دقيق (أبطأ)	精确剪切（较慢）	सटीक कट (धीमा)	Corte preciso (más lento)	Coupe précise (plus lent)	নিখুঁত কাটা (ধীর)	Corte preciso (mais lento)	Точная обрезка (медленнее)	درست کٹ (سست)
+precise_trimming_by_default	Precise trimming by default	قص دقيق افتراضيًا	默认使用精确裁剪	डिफ़ॉल्ट रूप से सटीक कटाई	Recorte preciso de forma predeterminada	Découpe précise par défaut	ডিফল্টভাবে নিখুঁত কাটা	Corte preciso por padrão	Точная обрезка по умолчанию	بطورِ ڈیفالٹ درست تراش
+preset_applied	Preset applied: %1$s	تم تطبيق الإعداد المسبق: %1$s	已应用预设：%1$s	प्रीसेट लागू: %1$s	Ajuste predefinido aplicado: %1$s	Préréglage appliqué : %1$s	প্রিসেট প্রয়োগ হয়েছে: %1$s	Predefinição aplicada: %1$s	Пресет применён: %1$s	پری سیٹ لاگو: %1$s
+preset_deleted	Preset deleted: %1$s	تم حذف الإعداد المسبق: %1$s	已删除预设：%1$s	प्रीसेट हटाया गया: %1$s	Ajuste predefinido eliminado: %1$s	Préréglage supprimé : %1$s	প্রিসেট মুছে ফেলা হয়েছে: %1$s	Predefinição excluída: %1$s	Пресет удалён: %1$s	پری سیٹ حذف: %1$s
+preset_name	Preset name	اسم الإعداد المسبق	预设名称	प्रीसेट का नाम	Nombre del ajuste predefinido	Nom du préréglage	প্রিসেটের নাম	Nome da predefinição	Название пресета	پری سیٹ کا نام
+preset_saved	Preset saved: %1$s	تم حفظ الإعداد المسبق: %1$s	已保存预设：%1$s	प्रीसेट सहेजा गया: %1$s	Ajuste predefinido guardado: %1$s	Préréglage enregistré : %1$s	প্রিসেট সংরক্ষিত হয়েছে: %1$s	Predefinição salva: %1$s	Пресет сохранён: %1$s	پری سیٹ محفوظ: %1$s
+presets	Presets	إعدادات مسبقة	预设	प्रीसेट	Ajustes predefinidos	Préréglages	প্রিসেট	Predefinições	Пресеты	پری سیٹس
+previews	Previews	اللقطات التشويقية	预览	पूर्वावलोकन	Previsualizaciones	Aperçus	প্রিভিউ	Prévias	Предпросмотр	پیش نظارے
+progress_details	%1$s  ·  %2$s	%1$s  ·  %2$s	%1$s  ·  %2$s	%1$s  ·  %2$s	%1$s  ·  %2$s	%1$s  ·  %2$s	%1$s  ·  %2$s	%1$s  ·  %2$s	%1$s  ·  %2$s	%1$s  ·  %2$s
+proxy	Proxy	وكيل (Proxy)	代理	प्रॉक्सी	Proxy	Proxy	প্রক্সি	Proxy	Прокси	پراکسی
+proxy_off	Off  ·  direct connection	متوقف  ·  اتصال مباشر	关闭  ·  直接连接	बंद  ·  सीधा कनेक्शन	Desactivado  ·  conexión directa	Désactivé  ·  connexion directe	বন্ধ  ·  সরাসরি সংযোগ	Desativado  ·  conexão direta	Выкл.  ·  прямое соединение	بند  ·  براہِ راست کنکشن
+q_1080p	1080p	1080p	1080p	1080p	1080p	1080p	1080p	1080p	1080p	1080p
+q_2k	2K	2K	2K	2K	2K	2K	2K	2K	2K	2K
+q_2k_1440p	2K (1440p)	2K (1440p)	2K（1440p）	2K (1440p)	2K (1440p)	2K (1440p)	2K (1440p)	2K (1440p)	2K (1440p)	2K (1440p)
+q_360p	360p	360p	360p	360p	360p	360p	360p	360p	360p	360p
+q_480p	480p	480p	480p	480p	480p	480p	480p	480p	480p	480p
+q_4_faster	4 (faster)	4 (أسرع)	4（更快）	4 (तेज़)	4 (más rápido)	4 (plus rapide)	4 (দ্রুততর)	4 (mais rápido)	4 (быстрее)	4 (تیز تر)
+q_4k	4K	4K	4K	4K	4K	4K	4K	4K	4K	4K
+q_720p	720p	720p	720p	720p	720p	720p	720p	720p	720p	720p
+q_8_fastest	8 (fastest)	8 (الأسرع)	8（最快）	8 (सबसे तेज़)	8 (el más rápido)	8 (le plus rapide)	8 (সবচেয়ে দ্রুত)	8 (o mais rápido)	8 (самый быстрый)	8 (سب سے تیز)
+q_audio_m4a	Original audio (M4A)	الصوت الأصلي (M4A)	原始音频（M4A）	मूल ऑडियो (M4A)	Audio original (M4A)	Audio d'origine (M4A)	মূল অডিও (M4A)	Áudio original (M4A)	Исходное аудио (M4A)	اصل آڈیو (M4A)
+q_audio_m4a_desc	Best quality, no re-encoding	أفضل جودة، بدون إعادة ترميز	最佳音质，不重新编码	सर्वश्रेष्ठ गुणवत्ता, बिना री-एनकोडिंग	La mejor calidad, sin recodificar	Meilleure qualité, sans réencodage	সেরা মান, পুনরায় এনকোড ছাড়া	Melhor qualidade, sem recodificação	Лучшее качество, без перекодирования	بہترین معیار، بغیر دوبارہ انکوڈنگ
+q_mp3_128	MP3 128K	MP3 128K	MP3 128K	MP3 128K	MP3 128K	MP3 128K	MP3 128K	MP3 128K	MP3 128K	MP3 128K
+q_mp3_128_desc	Plays on speakers, cars and watches	يعمل على مكبرات الصوت والسيارات والساعات	可在音箱、汽车和手表上播放	स्पीकर, कार और घड़ियों पर चलता है	Se reproduce en altavoces, coches y relojes	Se lit sur les enceintes, les voitures et les montres	স্পিকার, গাড়ি ও ঘড়িতে চলে	Reproduz em caixas de som, carros e relógios	Воспроизводится на колонках, в машинах и на часах	اسپیکر، گاڑیوں اور گھڑیوں پر چلتا ہے
+q_mp3_320	MP3 320K	MP3 320K	MP3 320K	MP3 320K	MP3 320K	MP3 320K	MP3 320K	MP3 320K	MP3 320K	MP3 320K
+q_mp3_320_desc	Highest MP3 quality	أعلى جودة MP3	最高 MP3 音质	सबसे उच्च MP3 गुणवत्ता	La máxima calidad MP3	Qualité MP3 la plus élevée	সর্বোচ্চ MP3 মান	A maior qualidade de MP3	Максимальное качество MP3	سب سے اعلیٰ MP3 معیار
+quality	Quality	الجودة	画质	गुणवत्ता	Calidad	Qualité	মান	Qualidade	Качество	کوالٹی
+quality_amp_format	Quality & format	الجودة والصيغة	画质与格式	गुणवत्ता और प्रारूप	Calidad y formato	Qualité et format	মান ও ফরম্যাট	Qualidade e formato	Качество и формат	کوالٹی اور فارمیٹ
+read_playlists_in_full	Read playlists in full	قراءة قوائم التشغيل بالكامل	完整读取播放列表	प्लेलिस्ट पूरी पढ़ें	Leer las listas de reproducción completas	Lire les playlists en entier	প্লেলিস্ট সম্পূর্ণ পড়ুন	Ler as playlists por completo	Читать плейлисты полностью	پلے لسٹس مکمل پڑھیں
+reading_formats	Reading formats… %1$ss	جارٍ قراءة الصيغ… %1$sث	正在读取格式… %1$s 秒	प्रारूप पढ़े जा रहे हैं… %1$s से.	Leyendo formatos… %1$s s	Lecture des formats… %1$s s	ফরম্যাট পড়া হচ্ছে… %1$s সে.	Lendo formatos… %1$s s	Чтение форматов… %1$s с	فارمیٹس پڑھے جا رہے ہیں… %1$s سیکنڈ
+reading_the_playlist	Reading the playlist…	جارٍ قراءة قائمة التشغيل…	正在读取播放列表…	प्लेलिस्ट पढ़ी जा रही है…	Leyendo la lista de reproducción…	Lecture de la playlist…	প্লেলিস্ট পড়া হচ্ছে…	Lendo a playlist…	Чтение плейлиста…	پلے لسٹ پڑھی جا رہی ہے…
+reading_video_details	Reading video details…	جارٍ قراءة تفاصيل الفيديو…	正在读取视频详情…	वीडियो विवरण पढ़ा जा रहा है…	Leyendo los detalles del vídeo…	Lecture des détails de la vidéo…	ভিডিওর বিবরণ পড়া হচ্ছে…	Lendo os detalhes do vídeo…	Чтение сведений о видео…	ویڈیو کی تفصیلات پڑھی جا رہی ہیں…
+ready_paste_a_link	Ready. Paste a link, or browse a site and tap Download.	جاهز. الصق رابطًا، أو تصفّح موقعًا ثم اضغط على تنزيل.	就绪。粘贴链接，或浏览网站并点击“下载”。	तैयार। लिंक पेस्ट करें, या कोई साइट ब्राउज़ करें और डाउनलोड पर टैप करें।	Listo. Pega un enlace, o explora un sitio y toca Descargar.	Prêt. Collez un lien, ou explorez un site et touchez Télécharger.	প্রস্তুত। একটি লিঙ্ক পেস্ট করুন, বা কোনো সাইট ব্রাউজ করে ডাউনলোডে ট্যাপ করুন।	Pronto. Cole um link, ou explore um site e toque em Baixar.	Готово. Вставьте ссылку или откройте сайт и нажмите «Скачать».	تیار۔ لنک پیسٹ کریں، یا کوئی سائٹ براؤز کریں اور ڈاؤن لوڈ پر ٹیپ کریں۔
+remember_site	Remember options per site	تذكّر الخيارات لكل موقع	记住每个网站的选项	प्रति साइट विकल्प याद रखें	Recordar las opciones por sitio	Mémoriser les options par site	প্রতি সাইটের বিকল্প মনে রাখুন	Lembrar opções por site	Запоминать настройки для каждого сайта	فی سائٹ اختیارات یاد رکھیں
+remember_site_sub	Pre-selects the last quality, subtitles and extras you used on that site	يختار مسبقًا آخر جودة وترجمة وإضافات استخدمتها في ذلك الموقع	预先选择你上次在该网站使用的画质、字幕和附加功能	उस साइट पर आपकी पिछली गुणवत्ता, उपशीर्षक और अतिरिक्त विकल्प पहले से चुन लेता है	Preselecciona la última calidad, los subtítulos y los extras que usaste en ese sitio	Présélectionne la dernière qualité, les sous-titres et les extras utilisés sur ce site	ওই সাইটে আপনার ব্যবহৃত শেষ মান, সাবটাইটেল ও অতিরিক্ত বিকল্প আগেই বেছে নেয়	Pré-seleciona a última qualidade, as legendas e os extras que você usou nesse site	Заранее выбирает последние качество, субтитры и дополнения, использованные на этом сайте	اس سائٹ پر آپ کی آخری استعمال کردہ کوالٹی، سب ٹائٹلز اور اضافی اختیارات پہلے سے منتخب کر لیتا ہے
+removes_accents_emoji_and	Removes accents, emoji and special characters from file names	يزيل الحركات والرموز التعبيرية والأحرف الخاصة من أسماء الملفات	从文件名中移除重音符号、表情符号和特殊字符	फ़ाइल नामों से उच्चारण चिह्न, इमोजी और विशेष वर्ण हटाता है	Elimina los acentos, los emoji y los caracteres especiales de los nombres de archivo	Supprime les accents, les emoji et les caractères spéciaux des noms de fichiers	ফাইলের নাম থেকে উচ্চারণ চিহ্ন, ইমোজি ও বিশেষ অক্ষর সরায়	Remove acentos, emojis e caracteres especiais dos nomes dos arquivos	Удаляет диакритику, эмодзи и специальные символы из имён файлов	فائل کے ناموں سے لہجے کے نشانات، ایموجی اور خاص حروف ہٹاتا ہے
+rename	Rename	إعادة تسمية	重命名	नाम बदलें	Cambiar nombre	Renommer	নাম পরিবর্তন	Renomear	Переименовать	نام بدلیں
+restore_settings_from_a	Restore settings from a file	استعادة الإعدادات من ملف	从文件恢复设置	फ़ाइल से सेटिंग्स पुनर्स्थापित करें	Restaurar los ajustes desde un archivo	Restaurer les paramètres depuis un fichier	ফাইল থেকে সেটিংস পুনরুদ্ধার করুন	Restaurar configurações de um arquivo	Восстановить настройки из файла	فائل سے ترتیبات بحال کریں
+restored_settings	Restored %1$s settings	تمت استعادة %1$s إعدادات	已恢复 %1$s 项设置	%1$s सेटिंग्स पुनर्स्थापित की गईं	Se restauraron %1$s ajustes	%1$s paramètres restaurés	%1$sটি সেটিংস পুনরুদ্ধার হয়েছে	%1$s configurações restauradas	Восстановлено настроек: %1$s	%1$s ترتیبات بحال کی گئیں
+resume_all	Resume all	استئناف الكل	全部继续	सभी फिर शुरू करें	Reanudar todo	Tout reprendre	সব পুনরায় শুরু করুন	Retomar tudo	Возобновить все	سب دوبارہ شروع کریں
+routes_downloads_through_a	Routes downloads through a proxy server. Leave empty to connect directly.	يمرّر التنزيلات عبر خادم وكيل. اتركه فارغًا للاتصال المباشر.	通过代理服务器路由下载。留空则直接连接。	डाउनलोड को प्रॉक्सी सर्वर से होकर भेजता है। सीधे कनेक्ट करने के लिए खाली छोड़ दें।	Enruta las descargas a través de un servidor proxy. Déjalo vacío para conectarte directamente.	Fait passer les téléchargements par un serveur proxy. Laissez vide pour vous connecter directement.	ডাউনলোড একটি প্রক্সি সার্ভারের মধ্য দিয়ে পাঠায়। সরাসরি সংযোগের জন্য খালি রাখুন।	Encaminha os downloads por um servidor proxy. Deixe vazio para conectar diretamente.	Направляет загрузки через прокси-сервер. Оставьте пустым для прямого подключения.	ڈاؤن لوڈز کو پراکسی سرور کے ذریعے بھیجتا ہے۔ براہِ راست جڑنے کے لیے خالی چھوڑ دیں۔
+safe_file_names	Safe file names	أسماء ملفات آمنة	安全的文件名	सुरक्षित फ़ाइल नाम	Nombres de archivo seguros	Noms de fichiers sûrs	নিরাপদ ফাইলের নাম	Nomes de arquivo seguros	Безопасные имена файлов	محفوظ فائل نام
+save	Save	حفظ	保存	सहेजें	Guardar	Enregistrer	সংরক্ষণ	Salvar	Сохранить	محفوظ کریں
+save_automatic_subtitles	Save automatic subtitles	حفظ الترجمات التلقائية	保存自动字幕	स्वतः उपशीर्षक सहेजें	Guardar subtítulos automáticos	Enregistrer les sous-titres automatiques	স্বয়ংক্রিয় সাবটাইটেল সংরক্ষণ করুন	Salvar legendas automáticas	Сохранять автоматические субтитры	خودکار سب ٹائٹلز محفوظ کریں
+save_preset	Save preset	حفظ إعداد مسبق	保存预设	प्रीसेट सहेजें	Guardar el ajuste predefinido	Enregistrer le préréglage	প্রিসেট সংরক্ষণ করুন	Salvar predefinição	Сохранить пресет	پری سیٹ محفوظ کریں
+save_settings_to_a	Save settings to a file	حفظ الإعدادات في ملف	将设置保存到文件	सेटिंग्स को फ़ाइल में सहेजें	Guardar los ajustes en un archivo	Enregistrer les paramètres dans un fichier	সেটিংস একটি ফাইলে সংরক্ষণ করুন	Salvar configurações em um arquivo	Сохранить настройки в файл	ترتیبات فائل میں محفوظ کریں
+saved_settings	Saved %1$s settings	تم حفظ %1$s إعدادات	已保存 %1$s 项设置	%1$s सेटिंग्स सहेजी गईं	Se guardaron %1$s ajustes	%1$s paramètres enregistrés	%1$sটি সেটিংস সংরক্ষিত হয়েছে	%1$s configurações salvas	Сохранено настроек: %1$s	%1$s ترتیبات محفوظ کی گئیں
+saves_each_chapter_as	Saves each chapter as its own file	يحفظ كل فصل كملف مستقل	将每个章节保存为单独的文件	प्रत्येक अध्याय को अलग फ़ाइल के रूप में सहेजता है	Guarda cada capítulo como un archivo propio	Enregistre chaque chapitre dans un fichier distinct	প্রতিটি অধ্যায় আলাদা ফাইল হিসেবে সংরক্ষণ করে	Salva cada capítulo como um arquivo próprio	Сохраняет каждую главу отдельным файлом	ہر باب کو الگ فائل کے طور پر محفوظ کرتا ہے
+sb_n_categories	%1$s categories removed	تمت إزالة %1$s فئات	已移除 %1$s 个类别	%1$s श्रेणियाँ हटाई गईं	%1$s categorías eliminadas	%1$s catégories supprimées	%1$sটি বিভাগ সরানো হয়েছে	%1$s categorias removidas	Удалено категорий: %1$s	%1$s زمرے ہٹائے گئے
+sb_off	Off	متوقف	关闭	बंद	Desactivado	Désactivé	বন্ধ	Desativado	Выкл.	بند
+sc_downloads	Downloads	التنزيلات	下载	डाउनलोड	Descargas	Téléchargements	ডাউনলোড	Downloads	Загрузки	ڈاؤن لوڈز
+sc_downloads_long	Open my downloads	فتح تنزيلاتي	打开我的下载	मेरे डाउनलोड खोलें	Abrir mis descargas	Ouvrir mes téléchargements	আমার ডাউনলোড খুলুন	Abrir meus downloads	Открыть мои загрузки	میرے ڈاؤن لوڈز کھولیں
+sc_paste	Paste & download	لصق وتنزيل	粘贴并下载	पेस्ट करें और डाउनलोड करें	Pegar y descargar	Coller et télécharger	পেস্ট করে ডাউনলোড করুন	Colar e baixar	Вставить и скачать	پیسٹ کریں اور ڈاؤن لوڈ کریں
+sc_paste_long	Download the link I copied	تنزيل الرابط الذي نسخته	下载我复制的链接	मेरा कॉपी किया हुआ लिंक डाउनलोड करें	Descargar el enlace que he copiado	Télécharger le lien que j'ai copié	আমার কপি করা লিঙ্ক ডাউনলোড করুন	Baixar o link que copiei	Скачать скопированную ссылку	میرا کاپی کردہ لنک ڈاؤن لوڈ کریں
+schedule	Schedule	الجدول الزمني	计划	शेड्यूल	Programar	Programmer	সময়সূচি	Agendar	Расписание	شیڈول
+recommended	Recommended	مقترحة	推荐	अनुशंसित	Recomendado	Recommandé	প্রস্তাবিত	Recomendado	Рекомендуется	تجویز کردہ
+all_formats	All formats	كل الصيغ	所有格式	सभी प्रारूप	Todos los formatos	Tous les formats	সব ফরম্যাট	Todos os formatos	Все форматы	تمام فارمیٹس
+section_streams	Every stream	كل المسارات	所有流	हर स्ट्रीम	Todos los flujos	Tous les flux	প্রতিটি স্ট্রিম	Todos os fluxos	Все потоки	ہر اسٹریم
+section_audio	Audio	الصوت	音频	ऑडियो	Audio	Audio	অডিও	Áudio	Аудио	آڈیو
+section_video	Video	الفيديو	视频	वीडियो	Vídeo	Vidéo	ভিডিও	Vídeo	Видео	ویڈیو
+self_promos	Self promos	الترويج الذاتي	自我推广	स्वयं का प्रचार	Autopromociones	Autopromotions	নিজস্ব প্রচার	Autopromoções	Самореклама	اپنی تشہیر
+share	Share	مشاركة	分享	साझा करें	Compartir	Partager	ভাগ করুন	Compartilhar	Поделиться	شیئر کریں
+share_report	Share report	مشاركة التقرير	分享报告	रिपोर्ट साझा करें	Compartir informe	Partager le rapport	রিপোর্ট ভাগ করুন	Compartilhar relatório	Поделиться отчётом	رپورٹ شیئر کریں
+sharp_on_big_screens	Sharp on big screens	واضح على الشاشات الكبيرة	在大屏幕上清晰	बड़ी स्क्रीन पर तेज़	Nítido en pantallas grandes	Net sur les grands écrans	বড় পর্দায় তীক্ষ্ণ	Nítido em telas grandes	Чётко на больших экранах	بڑی اسکرینوں پر واضح
+shows_a_notification_with	Shows a notification with the saved file name	يعرض إشعارًا باسم الملف المحفوظ	显示带有已保存文件名的通知	सहेजी गई फ़ाइल के नाम के साथ सूचना दिखाता है	Muestra una notificación con el nombre del archivo guardado	Affiche une notification avec le nom du fichier enregistré	সংরক্ষিত ফাইলের নামসহ একটি বিজ্ঞপ্তি দেখায়	Mostra uma notificação com o nome do arquivo salvo	Показывает уведомление с именем сохранённого файла	محفوظ شدہ فائل کے نام کے ساتھ اطلاع دکھاتا ہے
+shows_a_prompt_when	Shows a prompt when a video link is copied	يعرض اقتراحًا عند نسخ رابط فيديو	复制视频链接时显示提示	वीडियो लिंक कॉपी होने पर संकेत दिखाता है	Muestra un aviso cuando se copia un enlace de vídeo	Affiche une invite lorsqu'un lien de vidéo est copié	ভিডিওর লিঙ্ক কপি হলে একটি বার্তা দেখায়	Mostra um aviso quando um link de vídeo é copiado	Показывает запрос, когда скопирована ссылка на видео	ویڈیو کا لنک کاپی ہونے پر پیغام دکھاتا ہے
+sign_in	Sign in	تسجيل الدخول	登录	साइन इन करें	Iniciar sesión	Se connecter	সাইন ইন করুন	Entrar	Войти	سائن اِن کریں
+sign_in_to_youtube	Sign in to YouTube so downloads can use your account. If Google refuses the sign-in inside the app, import a cookies.txt file instead.	سجّل الدخول إلى YouTube حتى تتمكن التنزيلات من استخدام حسابك. إذا رفضت Google تسجيل الدخول داخل التطبيق، فاستورد ملف cookies.txt بدلًا من ذلك.	登录 YouTube，以便下载可以使用你的账号。如果 Google 拒绝在应用内登录，请改为导入 cookies.txt 文件。	YouTube में साइन इन करें ताकि डाउनलोड आपके खाते का उपयोग कर सकें। यदि Google ऐप के भीतर साइन-इन से मना करता है, तो इसके बजाय cookies.txt फ़ाइल इम्पोर्ट करें।	Inicia sesión en YouTube para que las descargas puedan usar tu cuenta. Si Google rechaza el inicio de sesión dentro de la aplicación, importa un archivo cookies.txt en su lugar.	Connectez-vous à YouTube pour que les téléchargements puissent utiliser votre compte. Si Google refuse la connexion dans l'application, importez plutôt un fichier cookies.txt.	YouTube-এ সাইন ইন করুন যাতে ডাউনলোড আপনার অ্যাকাউন্ট ব্যবহার করতে পারে। Google অ্যাপের ভেতরে সাইন-ইন প্রত্যাখ্যান করলে তার বদলে একটি cookies.txt ফাইল ইমপোর্ট করুন।	Entre no YouTube para que os downloads possam usar sua conta. Se o Google recusar o login dentro do aplicativo, importe um arquivo cookies.txt.	Войдите в YouTube, чтобы загрузки могли использовать ваш аккаунт. Если Google отказывает во входе внутри приложения, импортируйте файл cookies.txt.	YouTube میں سائن اِن کریں تاکہ ڈاؤن لوڈز آپ کا اکاؤنٹ استعمال کر سکیں۔ اگر Google ایپ کے اندر سائن اِن سے انکار کرے تو اس کے بجائے cookies.txt فائل امپورٹ کریں۔
+sign_out	Sign out	تسجيل الخروج	退出登录	साइन आउट करें	Cerrar sesión	Se déconnecter	সাইন আউট করুন	Sair	Выйти	سائن آؤٹ کریں
+signed_out	Signed out.	تم تسجيل الخروج.	已退出登录。	साइन आउट हो गया।	Sesión cerrada.	Déconnecté.	সাইন আউট হয়েছে।	Sessão encerrada.	Вы вышли из аккаунта.	سائن آؤٹ ہو گیا۔
+simultaneous_downloads	Simultaneous downloads	التنزيلات المتزامنة	同时下载数	एक साथ डाउनलोड	Descargas simultáneas	Téléchargements simultanés	একসাথে ডাউনলোড	Downloads simultâneos	Одновременные загрузки	بیک وقت ڈاؤن لوڈز
+skip_certificate_checks	Skip certificate checks	تخطّي التحقق من الشهادات	跳过证书验证	प्रमाणपत्र जाँच छोड़ें	Omitir la comprobación de certificados	Ignorer la vérification des certificats	সার্টিফিকেট যাচাই এড়িয়ে যান	Ignorar a verificação de certificados	Пропускать проверку сертификатов	سرٹیفکیٹ کی جانچ چھوڑیں
+skip_sponsors	Skip sponsor segments (SponsorBlock)	تخطّي المقاطع الإعلانية (SponsorBlock)	跳过赞助片段（SponsorBlock）	प्रायोजित हिस्से छोड़ें (SponsorBlock)	Omitir segmentos patrocinados (SponsorBlock)	Ignorer les segments sponsorisés (SponsorBlock)	স্পনসর অংশ এড়িয়ে যান (SponsorBlock)	Ignorar segmentos patrocinados (SponsorBlock)	Пропускать спонсорские вставки (SponsorBlock)	سپانسر شدہ حصے چھوڑیں (SponsorBlock)
+slower_but_cuts_exactly	Slower, but cuts exactly at your times	أبطأ، لكنه يقص عند الأوقات التي تحددها بدقة	较慢，但会按你的时间点精确剪切	धीमा, लेकिन आपके समय पर सटीक काटता है	Más lento, pero corta exactamente en tus tiempos	Plus lent, mais coupe exactement aux moments choisis	ধীর, কিন্তু আপনার সময়ে ঠিকভাবে কাটে	Mais lento, mas corta exatamente nos tempos escolhidos	Медленнее, но режет точно по вашему времени	سست، لیکن آپ کے اوقات پر بالکل درست کاٹتا ہے
+slower_to_open_big	Slower to open big playlists, but gets complete per-video details	أبطأ في فتح القوائم الكبيرة، لكنه يجلب تفاصيل كاملة لكل فيديو	打开大型播放列表较慢，但可获取每个视频的完整详情	बड़ी प्लेलिस्ट खोलने में धीमा, लेकिन हर वीडियो का पूरा विवरण मिलता है	Más lento al abrir listas grandes, pero obtiene los detalles completos de cada vídeo	Plus lent pour ouvrir les grandes playlists, mais obtient les détails complets de chaque vidéo	বড় প্লেলিস্ট খুলতে ধীর, কিন্তু প্রতিটি ভিডিওর সম্পূর্ণ বিবরণ পাওয়া যায়	Mais lento para abrir playlists grandes, mas obtém os detalhes completos de cada vídeo	Медленнее для больших плейлистов, но даёт полные сведения о каждом видео	بڑی پلے لسٹس کھولنے میں سست، لیکن ہر ویڈیو کی مکمل تفصیل ملتی ہے
+small_size_low_quality	Small size, low quality	حجم صغير، جودة منخفضة	文件小，画质低	छोटा आकार, कम गुणवत्ता	Tamaño pequeño, calidad baja	Petite taille, qualité réduite	ছোট আকার, কম মান	Tamanho pequeno, qualidade baixa	Небольшой размер, низкое качество	چھوٹا حجم، کم معیار
+sort	Sort	فرز	排序	क्रमबद्ध करें	Ordenar	Trier	সাজান	Ordenar	Сортировка	ترتیب دیں
+sort_by	Sort by	ترتيب حسب	排序方式	क्रमबद्ध करने का आधार	Ordenar por	Trier par	সাজানোর ভিত্তি	Ordenar por	Сортировать по	ترتیب دینے کی بنیاد
+speed	Speed	السرعة	速度	गति	Velocidad	Vitesse	গতি	Velocidade	Скорость	رفتار
+speed_limit	Speed limit	حد السرعة	速度限制	गति सीमा	Límite de velocidad	Limite de vitesse	গতি সীমা	Limite de velocidade	Ограничение скорости	رفتار کی حد
+speed_sub	%1$s active  ·  peak %2$s  ·  avg %3$s	%1$s نشط  ·  الذروة %2$s  ·  المتوسط %3$s	%1$s 个活动  ·  峰值 %2$s  ·  平均 %3$s	%1$s सक्रिय  ·  शिखर %2$s  ·  औसत %3$s	%1$s activas  ·  pico %2$s  ·  media %3$s	%1$s actifs  ·  pointe %2$s  ·  moyenne %3$s	%1$s সক্রিয়  ·  সর্বোচ্চ %2$s  ·  গড় %3$s	%1$s ativos  ·  pico %2$s  ·  média %3$s	Активно: %1$s  ·  пик %2$s  ·  средняя %3$s	%1$s فعال  ·  بلند ترین %2$s  ·  اوسط %3$s
+split_by_chapters	Split by chapters	تقسيم حسب الفصول	按章节拆分	अध्यायों के अनुसार विभाजित करें	Dividir por capítulos	Diviser par chapitres	অধ্যায় অনুযায়ী ভাগ করুন	Dividir por capítulos	Разделить по главам	ابواب کے مطابق تقسیم کریں
+sponsorblock_categories	SponsorBlock categories	فئات SponsorBlock	SponsorBlock 类别	SponsorBlock श्रेणियाँ	Categorías de SponsorBlock	Catégories SponsorBlock	SponsorBlock বিভাগ	Categorias do SponsorBlock	Категории SponsorBlock	SponsorBlock زمرے
+sponsorblock_remove_these_parts	SponsorBlock: remove these parts	SponsorBlock: أزل هذه الأجزاء	SponsorBlock：移除这些部分	SponsorBlock: ये हिस्से हटाएँ	SponsorBlock: eliminar estas partes	SponsorBlock : supprimer ces parties	SponsorBlock: এই অংশগুলো সরান	SponsorBlock: remover estas partes	SponsorBlock: удалять эти части	SponsorBlock: یہ حصے ہٹائیں
+sponsors	Sponsors	الإعلانات الممولة	赞助	प्रायोजक	Patrocinadores	Sponsors	স্পনসর	Patrocinadores	Спонсоры	سپانسرز
+square_cover_art_for	Square cover art for audio	غلاف مربع للصوت	音频使用方形封面	ऑडियो के लिए वर्गाकार कवर आर्ट	Carátula cuadrada para el audio	Pochette carrée pour l'audio	অডিওর জন্য বর্গাকার কভার আর্ট	Capa quadrada para o áudio	Квадратная обложка для аудио	آڈیو کے لیے مربع کور آرٹ
+srt	SRT	SRT	SRT	SRT	SRT	SRT	SRT	SRT	SRT	SRT
+stable	Stable	مستقرة	稳定版	स्थिर	Estable	Stable	স্থিতিশীল	Estável	Стабильный	مستحکم
+start	Start	البداية	开始	प्रारंभ	Inicio	Début	শুরু	Início	Начало	آغاز
+start_now_message	%1$s\n\nThis download is waiting (%2$s). Start it now, ignoring the schedule, Wi-Fi-only and metered-network pauses?	%1$s\n\nهذا التنزيل في الانتظار (%2$s). هل تريد بدءه الآن، مع تجاهل الجدول الزمني وشرط Wi-Fi والشبكات محدودة البيانات؟	%1$s\n\n此下载正在等待（%2$s）。现在就开始，忽略计划任务、仅 Wi-Fi 和计流量网络暂停吗？	%1$s\n\nयह डाउनलोड प्रतीक्षा में है (%2$s)। शेड्यूल, केवल Wi-Fi और मीटर्ड नेटवर्क रोक को अनदेखा करके अभी शुरू करें?	%1$s\n\nEsta descarga está en espera (%2$s). ¿Iniciarla ahora, ignorando la programación, la pausa de solo Wi-Fi y la de redes con límite de datos?	%1$s\n\nCe téléchargement est en attente (%2$s). Le lancer maintenant, en ignorant la planification ainsi que les pauses Wi-Fi uniquement et réseaux à données limitées ?	%1$s\n\nএই ডাউনলোডটি অপেক্ষায় আছে (%2$s)। সময়সূচি, শুধু Wi-Fi এবং মিটার্ড নেটওয়ার্কের বিরতি উপেক্ষা করে এখনই শুরু করবেন?	%1$s\n\nEste download está aguardando (%2$s). Iniciá-lo agora, ignorando o agendamento, a pausa de somente Wi-Fi e a de redes com dados limitados?	%1$s\n\nЭта загрузка ожидает (%2$s). Запустить её сейчас, игнорируя расписание, ожидание Wi-Fi и паузу в сетях с лимитом трафика?	%1$s\n\nیہ ڈاؤن لوڈ انتظار میں ہے (%2$s)۔ شیڈول، صرف Wi-Fi اور میٹرڈ نیٹ ورک کی رکاوٹ کو نظر انداز کرتے ہوئے ابھی شروع کریں؟
+starting_engine	Starting engine…	جارٍ تشغيل المحرك…	正在启动引擎…	इंजन शुरू हो रहा है…	Iniciando el motor…	Démarrage du moteur…	ইঞ্জিন শুরু হচ্ছে…	Iniciando o motor…	Запуск движка…	انجن شروع ہو رہا ہے…
+startup_failed	Startup failed: %1$s	فشل بدء التشغيل: %1$s	启动失败：%1$s	शुरुआत विफल: %1$s	Error al iniciar: %1$s	Échec du démarrage : %1$s	শুরু করা যায়নি: %1$s	Falha ao iniciar: %1$s	Ошибка запуска: %1$s	آغاز ناکام: %1$s
+status_failed	Failed: %1$s. Tap to retry.	فشل: %1$s. اضغط لإعادة المحاولة.	失败：%1$s。点击重试。	विफल: %1$s। पुनः प्रयास के लिए टैप करें।	Error: %1$s. Toca para reintentar.	Échec : %1$s. Touchez pour réessayer.	ব্যর্থ: %1$s। পুনরায় চেষ্টা করতে ট্যাপ করুন।	Falha: %1$s. Toque para tentar novamente.	Ошибка: %1$s. Нажмите, чтобы повторить.	ناکام: %1$s۔ دوبارہ کوشش کے لیے ٹیپ کریں۔
+status_paused	Paused	متوقف مؤقتًا	已暂停	रुका हुआ	En pausa	En pause	বিরতি	Pausado	Приостановлено	رکا ہوا
+status_pct	· %1$s%	· %1$s%	· %1$s%	· %1$s%	· %1$s%	· %1$s%	· %1$s%	· %1$s%	· %1$s%	· %1$s%
+status_processing	Processing…	جارٍ المعالجة…	正在处理…	प्रोसेस हो रहा है…	Procesando…	Traitement…	প্রক্রিয়াকরণ হচ্ছে…	Processando…	Обработка…	پروسیس ہو رہا ہے…
+status_starting	Starting…	جارٍ البدء…	正在开始…	शुरू हो रहा है…	Comenzando…	Démarrage…	শুরু হচ্ছে…	Iniciando…	Запуск…	شروع ہو رہا ہے…
+status_waiting	Waiting…	في الانتظار…	正在等待…	प्रतीक्षा हो रही है…	En espera…	En attente…	অপেক্ষা করছে…	Aguardando…	Ожидание…	انتظار ہو رہا ہے…
+sub_arabic	Arabic	العربية	阿拉伯语	अरबी	Árabe	Arabe	আরবি	Árabe	Арабский	عربی
+sub_english	English	الإنجليزية	英语	अंग्रेज़ी	Inglés	Anglais	ইংরেজি	Inglês	Английский	انگریزی
+sub_french	French	الفرنسية	法语	फ़्रेंच	Francés	Français	ফরাসি	Francês	Французский	فرانسیسی
+sub_original	Original	الأصلية	原始语言	मूल	Original	Origine	মূল	Original	Оригинал	اصل
+sub_spanish	Spanish	الإسبانية	西班牙语	स्पेनिश	Español	Espagnol	স্প্যানিশ	Espanhol	Испанский	ہسپانوی
+subs_only	Subtitles only (skip the video)	الترجمة فقط (تخطّي الفيديو)	仅字幕（跳过视频）	केवल उपशीर्षक (वीडियो छोड़ें)	Solo subtítulos (omitir el vídeo)	Sous-titres uniquement (ignorer la vidéo)	শুধু সাবটাইটেল (ভিডিও বাদ দিন)	Somente legendas (ignorar o vídeo)	Только субтитры (без видео)	صرف سب ٹائٹلز (ویڈیو چھوڑیں)
+subscription_reminders	Subscription reminders	تذكيرات الاشتراك	订阅提醒	सदस्यता अनुस्मारक	Recordatorios de suscripción	Rappels d'abonnement	সাবস্ক্রিপশন অনুস্মারক	Lembretes de inscrição	Напоминания о подписках	سبسکرپشن یاد دہانیاں
+subtitle_format	Subtitle format	صيغة الترجمة	字幕格式	उपशीर्षक प्रारूप	Formato de subtítulos	Format des sous-titres	সাবটাইটেল ফরম্যাট	Formato da legenda	Формат субтитров	سب ٹائٹل فارمیٹ
+subtitle_language	Subtitle language	لغة الترجمة	字幕语言	उपशीर्षक भाषा	Idioma de los subtítulos	Langue des sous-titres	সাবটাইটেলের ভাষা	Idioma da legenda	Язык субтитров	سب ٹائٹل کی زبان
+subtitles_translation	Subtitles / translation	الترجمة النصية / الترجمة	字幕 / 翻译	उपशीर्षक / अनुवाद	Subtítulos / traducción	Sous-titres / traduction	সাবটাইটেল / অনুবাদ	Legendas / tradução	Субтитры / перевод	سب ٹائٹلز / ترجمہ
+tab_downloaded	Downloaded	تم التنزيل	已下载	डाउनलोड किए गए	Descargados	Téléchargés	ডাউনলোড করা	Baixados	Скачанные	ڈاؤن لوڈ شدہ
+tab_downloading	Downloading	قيد التنزيل	正在下载	डाउनलोड हो रहे हैं	Descargando	Téléchargement	ডাউনলোড হচ্ছে	Baixando	Загрузка	ڈاؤن لوڈ ہو رہے ہیں
+the_end_time_is	The end time is after the end of the video.	وقت النهاية بعد نهاية الفيديو.	结束时间晚于视频结尾。	अंतिम समय वीडियो के अंत के बाद है।	La hora de fin es posterior al final del vídeo.	L'heure de fin est après la fin de la vidéo.	শেষের সময় ভিডিওর শেষের পরে।	O horário final é posterior ao fim do vídeo.	Время окончания позже конца видео.	اختتامی وقت ویڈیو کے اختتام کے بعد ہے۔
+the_end_time_must	The end time must be after the start time.	يجب أن يكون وقت النهاية بعد وقت البداية.	结束时间必须晚于开始时间。	अंतिम समय प्रारंभ समय के बाद होना चाहिए।	La hora de fin debe ser posterior a la hora de inicio.	L'heure de fin doit être après l'heure de début.	শেষের সময় শুরুর সময়ের পরে হতে হবে।	O horário final deve ser posterior ao horário inicial.	Время окончания должно быть позже времени начала.	اختتامی وقت آغاز کے وقت کے بعد ہونا چاہیے۔
+the_engine_is_still	The engine is still starting. Try again in a moment.	المحرك لا يزال قيد التشغيل. حاول مرة أخرى بعد قليل.	引擎仍在启动。请稍后再试。	इंजन अभी शुरू हो रहा है। कृपया थोड़ी देर बाद प्रयास करें।	El motor aún se está iniciando. Inténtalo de nuevo en un momento.	Le moteur démarre encore. Réessayez dans un instant.	ইঞ্জিন এখনও শুরু হচ্ছে। একটু পরে আবার চেষ্টা করুন।	O motor ainda está iniciando. Tente novamente em um instante.	Движок ещё запускается. Повторите через мгновение.	انجن ابھی شروع ہو رہا ہے۔ ایک لمحے بعد دوبارہ کوشش کریں۔
+the_playlist_is_empty	The playlist is empty.	قائمة التشغيل فارغة.	播放列表为空。	प्लेलिस्ट खाली है।	La lista de reproducción está vacía.	La playlist est vide.	প্লেলিস্ট খালি।	A playlist está vazia.	Плейлист пуст.	پلے لسٹ خالی ہے۔
+the_start_time_is	The start time is after the end of the video.	وقت البداية بعد نهاية الفيديو.	开始时间晚于结束时间。	प्रारंभ समय अंतिम समय के बाद है।	La hora de inicio es posterior a la hora de fin.	L'heure de début est après l'heure de fin.	শুরুর সময় শেষের সময়ের পরে।	O horário inicial é posterior ao horário final.	Время начала позже времени окончания.	آغاز کا وقت اختتامی وقت کے بعد ہے۔
+theme	Theme	المظهر	主题	थीम	Tema	Thème	থিম	Tema	Тема	تھیم
+there_is_no_link	There is no link in the clipboard.	لا يوجد رابط في الحافظة.	剪贴板中没有链接。	क्लिपबोर्ड में कोई लिंक नहीं है।	No hay ningún enlace en el portapapeles.	Il n'y a aucun lien dans le presse-papiers.	ক্লিপবোর্ডে কোনো লিঙ্ক নেই।	Não há nenhum link na área de transferência.	В буфере обмена нет ссылки.	کلپ بورڈ میں کوئی لنک نہیں ہے۔
+they_will_use_your	They will use your default quality from Settings.	ستستخدم الجودة الافتراضية من الإعدادات.	它们将使用你在设置中的默认画质。	वे सेटिंग्स से आपकी डिफ़ॉल्ट गुणवत्ता का उपयोग करेंगे।	Usarán tu calidad predeterminada de los ajustes.	Ils utiliseront votre qualité par défaut définie dans les paramètres.	সেগুলো সেটিংস থেকে আপনার ডিফল্ট মান ব্যবহার করবে।	Usarão sua qualidade padrão das configurações.	Будет использовано качество по умолчанию из настроек.	وہ ترتیبات سے آپ کی ڈیفالٹ کوالٹی استعمال کریں گے۔
+this_download_needs_about	This download needs about %1$s but only %2$s is free.	يحتاج هذا التنزيل إلى نحو %1$s، لكن المساحة المتاحة %2$s فقط.	此下载需要约 %1$s，但仅剩 %2$s 可用。	इस डाउनलोड के लिए लगभग %1$s चाहिए लेकिन केवल %2$s खाली है।	Esta descarga necesita unos %1$s pero solo hay %2$s libres.	Ce téléchargement nécessite environ %1$s mais seulement %2$s sont disponibles.	এই ডাউনলোডের জন্য প্রায় %1$s দরকার কিন্তু মাত্র %2$s খালি আছে।	Este download precisa de cerca de %1$s, mas só há %2$s livres.	Для этой загрузки нужно около %1$s, но свободно только %2$s.	اس ڈاؤن لوڈ کے لیے تقریباً %1$s درکار ہے لیکن صرف %2$s خالی ہے۔
+thumbnail_format	Thumbnail format	صيغة الصورة المصغّرة	缩略图格式	थंबनेल प्रारूप	Formato de la miniatura	Format de la miniature	থাম্বনেইল ফরম্যাট	Formato da miniatura	Формат миниатюры	تھمب نیل فارمیٹ
+title	Title	العنوان	标题	शीर्षक	Título	Titre	শিরোনাম	Título	Название	عنوان
+title_quality	Title (quality)	العنوان (الجودة)	标题（画质）	शीर्षक (गुणवत्ता)	Título (calidad)	Titre (qualité)	শিরোনাম (মান)	Título (qualidade)	Название (качество)	عنوان (کوالٹی)
+title_video_id	Title [video ID]	العنوان [معرّف الفيديو]	标题 [视频 ID]	शीर्षक [वीडियो ID]	Título [ID del vídeo]	Titre [ID de la vidéo]	শিরোনাম [ভিডিও ID]	Título [ID do vídeo]	Название [ID видео]	عنوان [ویڈیو ID]
+titles_chapters_and_album	Titles, chapters and album art inside the file	العناوين والفصول وغلاف الألبوم داخل الملف	在文件内写入标题、章节和专辑封面	फ़ाइल के भीतर शीर्षक, अध्याय और एल्बम आर्ट	Títulos, capítulos y carátula del álbum dentro del archivo	Titres, chapitres et pochette d'album dans le fichier	ফাইলের ভেতরে শিরোনাম, অধ্যায় ও অ্যালবাম আর্ট	Títulos, capítulos e capa do álbum dentro do arquivo	Названия, главы и обложка альбома внутри файла	فائل کے اندر عنوانات، ابواب اور البم آرٹ
+tries_again_twice_when	Tries again twice when the connection drops	يحاول مرتين إضافيتين عند انقطاع الاتصال	连接中断时再重试两次	कनेक्शन टूटने पर दो बार पुनः प्रयास करता है	Vuelve a intentarlo dos veces cuando se corta la conexión	Réessaie deux fois lorsque la connexion est interrompue	সংযোগ বিচ্ছিন্ন হলে দুবার পুনরায় চেষ্টা করে	Tenta novamente duas vezes quando a conexão cai	Повторяет попытку дважды при обрыве соединения	کنکشن منقطع ہونے پر دو بار دوبارہ کوشش کرتا ہے
+trim_first_30	First 30s	أول 30 ث	前 30 秒	पहले 30 से.	Primeros 30 s	30 premières s	প্রথম ৩০ সে.	Primeiros 30 s	Первые 30 с	پہلے 30 سیکنڈ
+trim_first_60	First 60s	أول 60 ث	前 60 秒	पहले 60 से.	Primeros 60 s	60 premières s	প্রথম ৬০ সে.	Primeiros 60 s	Первые 60 с	پہلے 60 سیکنڈ
+trim_last_30	Last 30s	آخر 30 ث	后 30 秒	अंतिम 30 से.	Últimos 30 s	30 dernières s	শেষ ৩০ সে.	Últimos 30 s	Последние 30 с	آخری 30 سیکنڈ
+trim_part	Trim a part of the video	قص جزء من الفيديو	裁剪视频的一部分	वीडियो का एक हिस्सा काटें	Recortar una parte del vídeo	Couper une partie de la vidéo	ভিডিওর একটি অংশ কাটুন	Cortar uma parte do vídeo	Вырезать часть видео	ویڈیو کا ایک حصہ تراشیں
+trim_reset	Reset	إعادة ضبط	重置	रीसेट करें	Restablecer	Réinitialiser	রিসেট	Redefinir	Сбросить	ری سیٹ
+trim_summary	%1$s  →  %2$s  ·  clip %3$s	%1$s  ←  %2$s  ·  المقطع %3$s	%1$s  →  %2$s  ·  片段 %3$s	%1$s  →  %2$s  ·  क्लिप %3$s	%1$s  →  %2$s  ·  clip %3$s	%1$s  →  %2$s  ·  extrait %3$s	%1$s  →  %2$s  ·  ক্লিপ %3$s	%1$s  →  %2$s  ·  clipe %3$s	%1$s  →  %2$s  ·  фрагмент %3$s	%1$s  →  %2$s  ·  کلپ %3$s
+trim_type_hint	%1$s\nEnter hours, minutes and seconds (leave End empty for the end)	%1$s\nأدخل الساعات والدقائق والثواني (اترك حقل النهاية فارغًا حتى النهاية)	%1$s\n输入时、分、秒（“结束”留空表示到结尾）	%1$s\nघंटे, मिनट और सेकंड लिखें (अंत तक जाने के लिए अंत खाली छोड़ दें)	%1$s\nEscribe horas, minutos y segundos (deja Fin vacío para el final)	%1$s\nSaisissez les heures, minutes et secondes (laissez Fin vide pour la fin)	%1$s\nঘণ্টা, মিনিট ও সেকেন্ড লিখুন (শেষ পর্যন্ত যেতে শেষ খালি রাখুন)	%1$s\nDigite horas, minutos e segundos (deixe Fim vazio para o final)	%1$s\nВведите часы, минуты и секунды (оставьте «Конец» пустым до конца)	%1$s\nگھنٹے، منٹ اور سیکنڈ لکھیں (اختتام تک جانے کے لیے اختتام خالی چھوڑ دیں)
+turbo_downloads_aria2c	Turbo downloads (aria2c)	تنزيلات فائقة السرعة (aria2c)	极速下载（aria2c）	टर्बो डाउनलोड (aria2c)	Descargas turbo (aria2c)	Téléchargements turbo (aria2c)	টার্বো ডাউনলোড (aria2c)	Downloads turbo (aria2c)	Турбо-загрузки (aria2c)	ٹربو ڈاؤن لوڈز (aria2c)
+turn_on_anyway	Turn on anyway	التشغيل على أي حال	仍然开启	फिर भी चालू करें	Activar de todos modos	Activer quand même	তবুও চালু করুন	Ativar mesmo assim	Всё равно включить	پھر بھی آن کریں
+tv	TV	TV	电视	टीवी	TV	TV	টিভি	TV	ТВ	ٹی وی
+ultra_hd_2160p	4K (2160p)	4K (2160p)	4K（2160p）	4K (2160p)	4K (2160p)	4K (2160p)	4K (2160p)	4K (2160p)	4K (2160p)	4K (2160p)
+ultra_hd_very_large	Ultra HD — very large file	Ultra HD — ملف كبير جدًا	超高清 — 文件非常大	Ultra HD — बहुत बड़ी फ़ाइल	Ultra HD: archivo muy grande	Ultra HD : fichier très volumineux	Ultra HD — খুব বড় ফাইল	Ultra HD: arquivo muito grande	Ultra HD — очень большой файл	Ultra HD — بہت بڑی فائل
+unlimited	Unlimited	غير محدود	无限制	असीमित	Sin límite	Illimité	সীমাহীন	Ilimitado	Без ограничений	لامحدود
+up_to_16_connections	Up to 16 connections per file — much faster; falls back by itself	حتى 16 اتصالًا لكل ملف — أسرع بكثير؛ يعود للوضع العادي تلقائيًا	每个文件最多 16 个连接 — 快得多；会自动回退	प्रति फ़ाइल 16 कनेक्शन तक — बहुत तेज़; आवश्यकता होने पर स्वतः वापस	Hasta 16 conexiones por archivo: mucho más rápido; vuelve atrás por sí solo	Jusqu'à 16 connexions par fichier : beaucoup plus rapide ; revient en arrière tout seul	প্রতি ফাইলে ১৬টি পর্যন্ত সংযোগ — অনেক দ্রুত; প্রয়োজনে নিজেই পিছিয়ে যায়	Até 16 conexões por arquivo: muito mais rápido; volta sozinho se necessário	До 16 соединений на файл — намного быстрее; при необходимости откатывается само	فی فائل 16 تک کنکشنز — کہیں زیادہ تیز؛ ضرورت پڑنے پر خود واپس چلا جاتا ہے
+update_failed	Update failed — check the connection.	فشل التحديث — تحقق من الاتصال.	更新失败 — 请检查连接。	अपडेट विफल — कनेक्शन जाँचें।	Error al actualizar: comprueba la conexión.	Échec de la mise à jour : vérifiez la connexion.	আপডেট ব্যর্থ — সংযোগ পরীক্ষা করুন।	Falha na atualização: verifique a conexão.	Не удалось обновить — проверьте соединение.	اپ ڈیٹ ناکام — کنکشن چیک کریں۔
+update_yt_dlp_automatically	Update yt-dlp automatically	تحديث yt-dlp تلقائيًا	自动更新 yt-dlp	yt-dlp स्वतः अपडेट करें	Actualizar yt-dlp automáticamente	Mettre à jour yt-dlp automatiquement	yt-dlp স্বয়ংক্রিয়ভাবে আপডেট করুন	Atualizar o yt-dlp automaticamente	Обновлять yt-dlp автоматически	yt-dlp خودکار طور پر اپ ڈیٹ کریں
+updating_engine	Updating engine…	جارٍ تحديث المحرك…	正在更新引擎…	इंजन अपडेट हो रहा है…	Actualizando el motor…	Mise à jour du moteur…	ইঞ্জিন আপডেট হচ্ছে…	Atualizando o motor…	Обновление движка…	انجن اپ ڈیٹ ہو رہا ہے…
+updating_the_engine	Updating the engine…	جارٍ تحديث المحرك…	正在更新引擎…	इंजन अपडेट हो रहा है…	Actualizando el motor…	Mise à jour du moteur…	ইঞ্জিন আপডেট হচ্ছে…	Atualizando o motor…	Обновление движка…	انجن اپ ڈیٹ ہو رہا ہے…
+upload_date_title	Upload date - Title	تاريخ الرفع - العنوان	上传日期 - 标题	अपलोड तिथि - शीर्षक	Fecha de subida - Título	Date de mise en ligne - Titre	আপলোডের তারিখ - শিরোনাম	Data de envio - Título	Дата загрузки - Название	اپ لوڈ کی تاریخ - عنوان
+use_auto_generated_captions	Use auto-generated captions when no manual ones exist	استخدام التسميات التوضيحية التلقائية عند عدم وجود ترجمات يدوية	没有手动字幕时使用自动生成的字幕	जब मैन्युअल उपशीर्षक न हों तब स्वतः जनरेट किए गए उपशीर्षक उपयोग करें	Usar subtítulos generados automáticamente cuando no existan manuales	Utiliser les sous-titres générés automatiquement quand il n'en existe pas de manuels	ম্যানুয়াল সাবটাইটেল না থাকলে স্বয়ংক্রিয়ভাবে তৈরি সাবটাইটেল ব্যবহার করুন	Usar legendas geradas automaticamente quando não houver legendas manuais	Использовать автоматические субтитры, если нет ручных	جب دستی سب ٹائٹلز نہ ہوں تو خودکار طور پر بنے سب ٹائٹلز استعمال کریں
+use_ipv4_only_fixes	Use IPv4 only; fixes some connection failures	استخدام IPv4 فقط؛ يعالج بعض أعطال الاتصال	仅使用 IPv4；可修复某些连接失败	केवल IPv4 उपयोग करें; कुछ कनेक्शन विफलताएँ ठीक करता है	Usar solo IPv4; corrige algunos fallos de conexión	Utiliser uniquement IPv4 ; corrige certains échecs de connexion	শুধু IPv4 ব্যবহার করুন; কিছু সংযোগ ব্যর্থতা ঠিক করে	Usar apenas IPv4; corrige algumas falhas de conexão	Только IPv4; исправляет некоторые сбои соединения	صرف IPv4 استعمال کریں؛ کچھ کنکشن کی ناکامیاں ٹھیک کرتا ہے
+use_my_google_account	Use my Google account	استخدام حسابي في Google	使用我的 Google 账号	मेरा Google खाता उपयोग करें	Usar mi cuenta de Google	Utiliser mon compte Google	আমার Google অ্যাকাউন্ট ব্যবহার করুন	Usar minha conta do Google	Использовать мой аккаунт Google	میرا Google اکاؤنٹ استعمال کریں
+user_agent	User agent	وكيل المستخدم (User agent)	用户代理	यूज़र एजेंट	Agente de usuario	Agent utilisateur	ইউজার এজেন্ট	Agente de usuário	User-Agent	یوزر ایجنٹ
+very_low_quality	Very low quality	جودة منخفضة جدًا	画质很低	बहुत कम गुणवत्ता	Calidad muy baja	Qualité très réduite	খুব কম মান	Qualidade muito baixa	Очень низкое качество	بہت کم معیار
+view	View	عرض	查看	देखें	Ver	Afficher	দেখুন	Ver	Просмотр	دیکھیں
+view_download_log	View download log	عرض سجل التنزيل	查看下载日志	डाउनलोड लॉग देखें	Ver el registro de descargas	Afficher le journal des téléchargements	ডাউনলোড লগ দেখুন	Ver o registro de downloads	Посмотреть журнал загрузок	ڈاؤن لوڈ لاگ دیکھیں
+vtt	VTT	VTT	VTT	VTT	VTT	VTT	VTT	VTT	VTT	VTT
+wait_for_wi_fi	Wait for Wi-Fi instead of using mobile data	الانتظار حتى يتوفر Wi-Fi بدلًا من استخدام بيانات الهاتف	等待 Wi-Fi，不使用移动数据	मोबाइल डेटा के बजाय Wi-Fi की प्रतीक्षा करें	Esperar al Wi-Fi en lugar de usar datos móviles	Attendre le Wi-Fi au lieu d'utiliser les données mobiles	মোবাইল ডেটার বদলে Wi-Fi-এর জন্য অপেক্ষা করুন	Esperar o Wi-Fi em vez de usar dados móveis	Ждать Wi-Fi вместо мобильных данных	موبائل ڈیٹا کے بجائے Wi-Fi کا انتظار کریں
+waiting_for_wifi	Waiting for Wi-Fi — tap Resume to continue	في انتظار Wi-Fi — اضغط على استئناف للمتابعة	正在等待 Wi-Fi — 点击“继续”以继续	Wi-Fi की प्रतीक्षा हो रही है — जारी रखने के लिए फिर शुरू करें पर टैप करें	Esperando al Wi-Fi: toca Reanudar para continuar	En attente du Wi-Fi : touchez Reprendre pour continuer	Wi-Fi-এর জন্য অপেক্ষা করছে — চালিয়ে যেতে পুনরায় শুরু করুন-এ ট্যাপ করুন	Esperando o Wi-Fi: toque em Retomar para continuar	Ожидание Wi-Fi — нажмите «Возобновить», чтобы продолжить	Wi-Fi کا انتظار ہو رہا ہے — جاری رکھنے کے لیے دوبارہ شروع کریں پر ٹیپ کریں
+waiting_metered	Waiting: the network is metered	في الانتظار: الشبكة محدودة البيانات	正在等待：当前网络按流量计费	प्रतीक्षा: नेटवर्क मीटर्ड है	En espera: la red tiene límite de datos	En attente : le réseau est à données limitées	অপেক্ষা করছে: নেটওয়ার্ক মিটার্ড	Aguardando: a rede tem dados limitados	Ожидание: сеть с лимитом трафика	انتظار: نیٹ ورک میٹرڈ ہے
+waiting_schedule	Waiting for the schedule window	في انتظار نافذة الجدول الزمني	正在等待计划时间段	शेड्यूल समय-सीमा की प्रतीक्षा हो रही है	Esperando el intervalo programado	En attente de la plage programmée	সময়সূচির সময়সীমার জন্য অপেক্ষা করছে	Esperando o intervalo agendado	Ожидание окна расписания	شیڈول کی وقت کی حد کا انتظار ہو رہا ہے
+waits_while_the_connection	Waits while the connection is metered (for example mobile data)	ينتظر ما دام الاتصال محدود البيانات (مثل بيانات الهاتف)	在连接按流量计费时等待（例如移动数据）	जब तक कनेक्शन मीटर्ड है (उदाहरण मोबाइल डेटा) तब तक प्रतीक्षा करता है	Espera mientras la conexión tiene límite de datos (por ejemplo, datos móviles)	Attend tant que la connexion est à données limitées (par exemple les données mobiles)	সংযোগ মিটার্ড থাকা পর্যন্ত অপেক্ষা করে (যেমন মোবাইল ডেটা)	Espera enquanto a conexão tiver dados limitados (por exemplo, dados móveis)	Ждёт, пока соединение с лимитом трафика (например, мобильные данные)	جب تک کنکشن میٹرڈ ہے (مثلاً موبائل ڈیٹا) انتظار کرتا ہے
+web	Web	Web	网页	वेब	Web	Web	ওয়েব	Web	Веб	ویب
+web_safari	Web Safari	Web Safari	Web Safari	Web Safari	Web Safari	Web Safari	Web Safari	Web Safari	Веб Safari	Web Safari
+what_s_new	What's new	ما الجديد	更新内容	नया क्या है	Novedades	Nouveautés	নতুন কী	Novidades	Что нового	نیا کیا ہے
+wi_fi_only	Wi-Fi only	Wi-Fi فقط	仅 Wi-Fi	केवल Wi-Fi	Solo Wi-Fi	Wi-Fi uniquement	শুধু Wi-Fi	Somente Wi-Fi	Только Wi-Fi	صرف Wi-Fi
+window_end	Window end	نهاية النافذة	时间段结束	समय-सीमा का अंत	Fin del intervalo	Fin de la plage	সময়সীমার শেষ	Fim do intervalo	Конец интервала	وقت کی حد کا اختتام
+window_start	Window start	بداية النافذة	时间段开始	समय-सीमा का प्रारंभ	Inicio del intervalo	Début de la plage	সময়সীমার শুরু	Início do intervalo	Начало интервала	وقت کی حد کا آغاز
+writes_the_final_file	Writes the final file directly instead of a .part file first	يكتب الملف النهائي مباشرة بدلًا من ملف ‎.part أولًا	直接写入最终文件，而不是先写入 .part 文件	पहले .part फ़ाइल बनाने के बजाय सीधे अंतिम फ़ाइल लिखता है	Escribe el archivo final directamente en lugar de un archivo .part primero	Écrit directement le fichier final au lieu d'un fichier .part	আগে .part ফাইল না বানিয়ে সরাসরি চূড়ান্ত ফাইল লেখে	Grava o arquivo final diretamente em vez de um arquivo .part primeiro	Сразу записывает итоговый файл, без промежуточного .part	پہلے .part فائل بنانے کے بجائے براہِ راست حتمی فائل لکھتا ہے
+yes_cancel_all	Yes, cancel all	نعم، إلغاء الكل	是，全部取消	हाँ, सभी रद्द करें	Sí, cancelar todo	Oui, tout annuler	হ্যাঁ, সব বাতিল করুন	Sim, cancelar tudo	Да, отменить все	ہاں، سب منسوخ کریں
+youtube_engine	YouTube engine	محرك YouTube	YouTube 引擎	YouTube इंजन	Motor de YouTube	Moteur YouTube	YouTube ইঞ্জিন	Motor do YouTube	Движок YouTube	YouTube انجن
+yt_dlp_update_channel	yt-dlp update channel	قناة تحديث yt-dlp	yt-dlp 更新通道	yt-dlp अपडेट चैनल	Canal de actualización de yt-dlp	Canal de mise à jour de yt-dlp	yt-dlp আপডেট চ্যানেল	Canal de atualização do yt-dlp	Канал обновлений yt-dlp	yt-dlp اپ ڈیٹ چینل
+zero_speed	0 KB/s	0 KB/s	0 KB/s	0 KB/s	0 KB/s	0 Ko/s	0 KB/s	0 KB/s	0 КБ/с	0 KB/s
+add_site	Add site	إضافة موقع	添加网站	साइट जोड़ें	Añadir sitio	Ajouter un site	সাইট যোগ করুন	Adicionar site	Добавить сайт	سائٹ شامل کریں
+already_downloaded	You already downloaded this video.	لقد حمّلت هذا الفيديو من قبل.	你已经下载过此视频。	आपने यह वीडियो पहले ही डाउनलोड कर लिया है।	Ya has descargado este vídeo.	Vous avez déjà téléchargé cette vidéo.	আপনি এই ভিডিওটি আগেই ডাউনলোড করেছেন।	Você já baixou este vídeo.	Вы уже скачивали это видео.	آپ یہ ویڈیو پہلے ہی ڈاؤن لوڈ کر چکے ہیں۔
+app_language	App language	لغة التطبيق	应用语言	ऐप की भाषा	Idioma de la aplicación	Langue de l'application	অ্যাপের ভাষা	Idioma do aplicativo	Язык приложения	ایپ کی زبان
+appearance_amp_privacy	Appearance and privacy	المظهر والخصوصية	外观与隐私	रूप और गोपनीयता	Apariencia y privacidad	Apparence et confidentialité	চেহারা ও গোপনীয়তা	Aparência e privacidade	Оформление и конфиденциальность	ظاہری شکل اور رازداری
+audio_only	Audio only	صوت فقط	仅音频	केवल ऑडियो	Solo audio	Audio uniquement	শুধু অডিও	Somente áudio	Только аудио	صرف آڈیو
+audio_only_btn	Audio only	صوت فقط	仅音频	केवल ऑडियो	Solo audio	Audio uniquement	শুধু অডিও	Somente áudio	Только аудио	صرف آڈیو
+bitrate_kbps	%1$s kbps	%1$s ك.ب/ث	%1$s kbps	%1$s kbps	%1$s kbps	%1$s kbit/s	%1$s kbps	%1$s kbps	%1$s кбит/с	%1$s kbps
+cd_fullscreen	Fullscreen	ملء الشاشة	全屏	पूर्ण स्क्रीन	Pantalla completa	Plein écran	পূর্ণ পর্দা	Tela cheia	Полный экран	پوری اسکرین
+cd_play	Play or pause	تشغيل أو إيقاف مؤقت	播放或暂停	चलाएँ या रोकें	Reproducir o pausar	Lire ou mettre en pause	চালান বা বিরতি দিন	Reproduzir ou pausar	Воспроизвести или приостановить	چلائیں یا روکیں
+cd_video	Video	فيديو	视频	वीडियो	Vídeo	Vidéo	ভিডিও	Vídeo	Видео	ویڈیو
+clear_failed	Clear failed	مسح الفاشلة	清除失败项	विफल साफ़ करें	Borrar las fallidas	Effacer les échecs	ব্যর্থগুলো মুছুন	Limpar as com falha	Очистить неудачные	ناکام صاف کریں
+clip_label_link	Link	رابط	链接	लिंक	Enlace	Lien	লিঙ্ক	Link	Ссылка	لنک
+copy_details	Copy	نسخ	复制	कॉपी करें	Copiar	Copier	কপি করুন	Copiar	Копировать	کاپی کریں
+copy_link	Copy link	نسخ الرابط	复制链接	लिंक कॉपी करें	Copiar enlace	Copier le lien	লিঙ্ক কপি করুন	Copiar link	Копировать ссылку	لنک کاپی کریں
+delete_n_files	Delete %1$s files?	حذف %1$s ملفات؟	删除 %1$s 个文件？	%1$s फ़ाइलें हटाएँ?	¿Eliminar %1$s archivos?	Supprimer %1$s fichiers ?	%1$sটি ফাইল মুছবেন?	Excluir %1$s arquivos?	Удалить файлов: %1$s?	%1$s فائلیں حذف کریں؟
+delete_selected	Delete selected	حذف المحدد	删除所选内容	चयनित हटाएँ	Eliminar lo seleccionado	Supprimer la sélection	নির্বাচিত মুছুন	Excluir selecionados	Удалить выбранное	منتخب کردہ حذف کریں
+deleted_n_files	Deleted %1$s files	تم حذف %1$s ملفات	已删除 %1$s 个文件	%1$s फ़ाइलें हटाई गईं	Se eliminaron %1$s archivos	%1$s fichiers supprimés	%1$sটি ফাইল মোছা হয়েছে	%1$s arquivos excluídos	Удалено файлов: %1$s	%1$s فائلیں حذف کی گئیں
+detail_added	Added	تاريخ الإضافة	添加时间	जोड़ा गया	Añadido	Ajouté	যোগ করা হয়েছে	Adicionado	Добавлено	شامل کیا گیا
+detail_bitrate	Bitrate	معدل البت	比特率	बिटरेट	Tasa de bits	Débit	বিটরেট	Taxa de bits	Битрейт	بٹ ریٹ
+detail_folder	Folder	المجلد	文件夹	फ़ोल्डर	Carpeta	Dossier	ফোল্ডার	Pasta	Папка	فولڈر
+detail_length	Length	المدة	时长	अवधि	Duración	Durée	সময়কাল	Duração	Длительность	دورانیہ
+detail_name	Name	الاسم	名称	नाम	Nombre	Nom	নাম	Nome	Имя	نام
+detail_resolution	Resolution	الدقة	分辨率	रेज़ोल्यूशन	Resolución	Résolution	রেজোলিউশন	Resolução	Разрешение	ریزولیوشن
+detail_size	Size	الحجم	大小	आकार	Tamaño	Taille	আকার	Tamanho	Размер	حجم
+detail_tags	Tags	الوسوم	标签	टैग	Etiquetas	Tags	ট্যাগ	Tags	Теги	ٹیگز
+detail_type	Type	النوع	类型	प्रकार	Tipo	Type	ধরন	Tipo	Тип	قسم
+details	Details	التفاصيل	详情	विवरण	Detalles	Détails	বিবরণ	Detalhes	Сведения	تفصیلات
+export_history	Export history as CSV	تصدير السجل بصيغة CSV	将历史记录导出为 CSV	इतिहास CSV के रूप में एक्सपोर्ट करें	Exportar el historial como CSV	Exporter l'historique en CSV	ইতিহাস CSV হিসেবে এক্সপোর্ট করুন	Exportar histórico como CSV	Экспорт истории в CSV	تاریخ CSV کے طور پر ایکسپورٹ کریں
+export_history_sub	Saves the list of finished downloads as a spreadsheet file	يحفظ قائمة التنزيلات المكتملة كملف جدول بيانات	将已完成的下载列表保存为电子表格文件	पूर्ण डाउनलोड की सूची को स्प्रेडशीट फ़ाइल के रूप में सहेजता है	Guarda la lista de descargas finalizadas como una hoja de cálculo	Enregistre la liste des téléchargements terminés dans un fichier tableur	সম্পন্ন ডাউনলোডের তালিকা স্প্রেডশিট ফাইল হিসেবে সংরক্ষণ করে	Salva a lista de downloads concluídos como um arquivo de planilha	Сохраняет список завершённых загрузок как файл таблицы	مکمل شدہ ڈاؤن لوڈز کی فہرست اسپریڈ شیٹ فائل کے طور پر محفوظ کرتا ہے
+file_details	File details	تفاصيل الملف	文件详情	फ़ाइल विवरण	Detalles del archivo	Détails du fichier	ফাইলের বিবরণ	Detalhes do arquivo	Сведения о файле	فائل کی تفصیلات
+file_name_hint	File name (optional)	اسم الملف (اختياري)	文件名（可选）	फ़ाइल का नाम (वैकल्पिक)	Nombre del archivo (opcional)	Nom du fichier (facultatif)	ফাইলের নাম (ঐচ্ছিক)	Nome do arquivo (opcional)	Имя файла (необязательно)	فائل کا نام (اختیاری)
+file_too_large	That file is too large (over 5 MB).	هذا الملف كبير جدًا (أكثر من 5 ميغابايت).	该文件太大（超过 5 MB）。	वह फ़ाइल बहुत बड़ी है (5 MB से अधिक)।	Ese archivo es demasiado grande (más de 5 MB).	Ce fichier est trop volumineux (plus de 5 Mo).	ওই ফাইলটি খুব বড় (5 MB-এর বেশি)।	Esse arquivo é grande demais (mais de 5 MB).	Этот файл слишком большой (более 5 МБ).	وہ فائل بہت بڑی ہے (5 MB سے زیادہ)۔
+filter_all	All	الكل	全部	सभी	Todos	Tout	সব	Todos	Все	سب
+filter_audio	Audio	صوت	音频	ऑडियो	Audio	Audio	অডিও	Áudio	Аудио	آڈیو
+filter_subtitled	Subtitles	ترجمة	字幕	उपशीर्षक	Subtítulos	Sous-titres	সাবটাইটেল	Legendas	Субтитры	سب ٹائٹلز
+filter_video	Video	فيديو	视频	वीडियो	Vídeo	Vidéo	ভিডিও	Vídeo	Видео	ویڈیو
+grab_links	Grab links	التقاط الروابط	抓取链接	लिंक पकड़ें	Capturar enlaces	Récupérer les liens	লিঙ্ক সংগ্রহ করুন	Capturar links	Собрать ссылки	لنکس حاصل کریں
+history_exported	Exported %1$s entries	تم تصدير %1$s إدخالات	已导出 %1$s 条记录	%1$s प्रविष्टियाँ एक्सपोर्ट की गईं	Se exportaron %1$s entradas	%1$s entrées exportées	%1$sটি এন্ট্রি এক্সপোর্ট হয়েছে	%1$s entradas exportadas	Экспортировано записей: %1$s	%1$s اندراجات ایکسپورٹ کیے گئے
+import_links	Import links from a text file	استيراد روابط من ملف نصي	从文本文件导入链接	टेक्स्ट फ़ाइल से लिंक इम्पोर्ट करें	Importar enlaces desde un archivo de texto	Importer des liens depuis un fichier texte	টেক্সট ফাইল থেকে লিঙ্ক ইমপোর্ট করুন	Importar links de um arquivo de texto	Импорт ссылок из текстового файла	ٹیکسٹ فائل سے لنکس امپورٹ کریں
+import_links_sub	Every link in the file is offered as one batch (up to 200)	تُعرض كل الروابط في الملف كدفعة واحدة (حتى 200)	文件中的所有链接作为一个批次提供（最多 200 个）	फ़ाइल के सभी लिंक एक बैच के रूप में पेश किए जाते हैं (200 तक)	Todos los enlaces del archivo se ofrecen como un solo lote (hasta 200)	Tous les liens du fichier sont proposés en un seul lot (jusqu'à 200)	ফাইলের সব লিঙ্ক একটি ব্যাচ হিসেবে দেওয়া হয় (২০০টি পর্যন্ত)	Todos os links do arquivo são oferecidos como um único lote (até 200)	Все ссылки из файла предлагаются одним пакетом (до 200)	فائل کے تمام لنکس ایک بیچ کے طور پر پیش کیے جاتے ہیں (200 تک)
+incognito	Incognito mode	وضع التصفح الخفي	无痕模式	गुप्त मोड	Modo incógnito	Mode navigation privée	ছদ্মবেশী মোড	Modo anônimo	Режим инкогнито	پوشیدہ موڈ
+incognito_off	Off: the browser keeps you signed in	متوقف: المتصفح يبقيك مسجلاً	关闭：浏览器保持登录状态	बंद: ब्राउज़र में आप साइन-इन रहते हैं	Desactivado: el navegador mantiene tu sesión iniciada	Désactivé : le navigateur reste connecté	বন্ধ: ব্রাউজারে আপনি সাইন-ইন থাকেন	Desativado: o navegador mantém você conectado	Выкл.: браузер остаётся в аккаунте	بند: براؤزر میں آپ سائن اِن رہتے ہیں
+incognito_on	On: no cookies, no history, no saved searches	مفعّل: بلا ملفات تعريف ارتباط ولا سجل ولا عمليات بحث محفوظة	开启：不使用 cookies、不记录历史、不保存搜索	चालू: कोई cookies नहीं, कोई इतिहास नहीं, कोई सहेजी गई खोज नहीं	Activado: sin cookies, sin historial, sin búsquedas guardadas	Activé : pas de cookies, pas d'historique, pas de recherches enregistrées	চালু: কোনো cookies নেই, কোনো ইতিহাস নেই, কোনো সংরক্ষিত অনুসন্ধান নেই	Ativado: sem cookies, sem histórico, sem pesquisas salvas	Вкл.: без cookies, без истории, без сохранённых поисков	آن: کوئی cookies نہیں، کوئی تاریخ نہیں، کوئی محفوظ تلاش نہیں
+lang_arabic	العربية	العربية	العربية	العربية	العربية	العربية	العربية	العربية	العربية	العربية
+lang_bengali	বাংলা	বাংলা	বাংলা	বাংলা	বাংলা	বাংলা	বাংলা	বাংলা	বাংলা	বাংলা
+lang_chinese	中文	中文	中文	中文	中文	中文	中文	中文	中文	中文
+lang_french	Français	Français	Français	Français	Français	Français	Français	Français	Français	Français
+lang_hindi	हिन्दी	हिन्दी	हिन्दी	हिन्दी	हिन्दी	हिन्दी	हिन्दी	हिन्दी	हिन्दी	हिन्दी
+lang_portuguese	Português	Português	Português	Português	Português	Português	Português	Português	Português	Português
+lang_russian	Русский	Русский	Русский	Русский	Русский	Русский	Русский	Русский	Русский	Русский
+lang_spanish	Español	Español	Español	Español	Español	Español	Español	Español	Español	Español
+lang_urdu	اردو	اردو	اردو	اردو	اردو	اردو	اردو	اردو	اردو	اردو
+lang_english	English	English	English	English	English	English	English	English	English	English
+link_copied	Link copied	تم نسخ الرابط	链接已复制	लिंक कॉपी हुआ	Enlace copiado	Lien copié	লিঙ্ক কপি হয়েছে	Link copiado	Ссылка скопирована	لنک کاپی ہو گیا
+n_selected	%1$s selected	%1$s محدد	已选择 %1$s 项	%1$s चयनित	%1$s seleccionados	%1$s sélectionnés	%1$sটি নির্বাচিত	%1$s selecionados	Выбрано: %1$s	%1$s منتخب
+no_history_to_export	There is no history to export yet.	لا يوجد سجل لتصديره بعد.	还没有可导出的历史记录。	एक्सपोर्ट करने के लिए अभी कोई इतिहास नहीं है।	Todavía no hay historial para exportar.	Il n'y a pas encore d'historique à exporter.	এক্সপোর্ট করার মতো এখনও কোনো ইতিহাস নেই।	Ainda não há histórico para exportar.	Истории для экспорта пока нет.	ایکسپورٹ کرنے کے لیے ابھی کوئی تاریخ نہیں ہے۔
+no_links_in_file	No links were found in that file.	لم يُعثر على روابط في هذا الملف.	在该文件中未找到链接。	उस फ़ाइल में कोई लिंक नहीं मिला।	No se encontraron enlaces en ese archivo.	Aucun lien n'a été trouvé dans ce fichier.	ওই ফাইলে কোনো লিঙ্ক পাওয়া যায়নি।	Nenhum link foi encontrado nesse arquivo.	В этом файле ссылки не найдены.	اس فائل میں کوئی لنک نہیں ملا۔
+no_links_on_page	No video links were found on this page.	لم يُعثر على روابط فيديو في هذه الصفحة.	在此页面上未找到视频链接。	इस पृष्ठ पर कोई वीडियो लिंक नहीं मिला।	No se encontraron enlaces de vídeo en esta página.	Aucun lien de vidéo n'a été trouvé sur cette page.	এই পাতায় কোনো ভিডিও লিঙ্ক পাওয়া যায়নি।	Nenhum link de vídeo foi encontrado nesta página.	На этой странице ссылки на видео не найдены.	اس صفحے پر کوئی ویڈیو لنک نہیں ملا۔
+open_link	Open link	فتح الرابط	打开链接	लिंक खोलें	Abrir enlace	Ouvrir le lien	লিঙ্ক খুলুন	Abrir link	Открыть ссылку	لنک کھولیں
+open_with	Open with…	فتح بواسطة…	打开方式…	इसके साथ खोलें…	Abrir con…	Ouvrir avec…	এর সাথে খুলুন…	Abrir com…	Открыть с помощью…	کے ساتھ کھولیں…
+play	Play	تشغيل	播放	चलाएँ	Reproducir	Lire	চালান	Reproduzir	Воспроизвести	چلائیں
+player_error	This file could not be played here.	تعذّر تشغيل هذا الملف هنا.	此文件无法在此处播放。	यह फ़ाइल यहाँ नहीं चलाई जा सकी।	Este archivo no se pudo reproducir aquí.	Ce fichier n'a pas pu être lu ici.	এই ফাইলটি এখানে চালানো যায়নি।	Este arquivo não pôde ser reproduzido aqui.	Этот файл не удалось воспроизвести здесь.	یہ فائل یہاں نہیں چلائی جا سکی۔
+queue_active	%1$s active	%1$s نشط	%1$s 个活动	%1$s सक्रिय	%1$s activas	%1$s actifs	%1$s সক্রিয়	%1$s ativos	Активно: %1$s	%1$s فعال
+queue_hint	Long-press a download for more actions	اضغط مطولاً على تنزيل لمزيد من الإجراءات	长按下载可查看更多操作	अधिक क्रियाओं के लिए किसी डाउनलोड को देर तक दबाएँ	Mantén pulsada una descarga para más acciones	Appui long sur un téléchargement pour plus d'actions	আরও কাজের জন্য একটি ডাউনলোড দীর্ঘক্ষণ চাপুন	Pressione e segure um download para mais ações	Удерживайте загрузку, чтобы увидеть больше действий	مزید کاموں کے لیے کسی ڈاؤن لوڈ کو دیر تک دبائیں
+queue_info	%1$s active · %2$s left	%1$s نشط · %2$s متبقٍ	%1$s 个活动 · 剩余 %2$s	%1$s सक्रिय · %2$s शेष	%1$s activas · %2$s restantes	%1$s actifs · %2$s restants	%1$s সক্রিয় · %2$s বাকি	%1$s ativos · %2$s restantes	Активно: %1$s · осталось %2$s	%1$s فعال · %2$s باقی
+queue_info_eta	%1$s active · %2$s left · about %3$s	%1$s نشط · %2$s متبقٍ · حوالي %3$s	%1$s 个活动 · 剩余 %2$s · 约 %3$s	%1$s सक्रिय · %2$s शेष · लगभग %3$s	%1$s activas · %2$s restantes · unos %3$s	%1$s actifs · %2$s restants · environ %3$s	%1$s সক্রিয় · %2$s বাকি · প্রায় %3$s	%1$s ativos · %2$s restantes · cerca de %3$s	Активно: %1$s · осталось %2$s · около %3$s	%1$s فعال · %2$s باقی · تقریباً %3$s
+remove_site	Remove %1$s?	إزالة %1$s؟	移除 %1$s？	%1$s हटाएँ?	¿Eliminar %1$s?	Supprimer %1$s ?	%1$s সরাবেন?	Remover %1$s?	Удалить %1$s?	%1$s ہٹائیں؟
+retried_n	Retrying %1$s downloads	إعادة محاولة %1$s تنزيلات	正在重试 %1$s 个下载	%1$s डाउनलोड पुनः आज़माए जा रहे हैं	Reintentando %1$s descargas	Nouvelle tentative pour %1$s téléchargements	%1$sটি ডাউনলোড পুনরায় চেষ্টা করা হচ্ছে	Tentando novamente %1$s downloads	Повтор загрузок: %1$s	%1$s ڈاؤن لوڈز دوبارہ آزمائے جا رہے ہیں
+retry_failed	Retry failed	إعادة المحاولة	重试失败项	विफल पुनः आज़माएँ	Reintentar las fallidas	Réessayer les échecs	ব্যর্থগুলো পুনরায় চেষ্টা করুন	Tentar novamente as com falha	Повторить неудачные	ناکام دوبارہ آزمائیں
+run_next	Run next	تشغيل التالي	接下来运行	अगला चलाएँ	Ejecutar a continuación	Lancer ensuite	পরেরটি চালান	Executar em seguida	Запустить следующей	اگلا چلائیں
+sc_audio	Audio	صوت	音频	ऑडियो	Audio	Audio	অডিও	Áudio	Аудио	آڈیو
+sc_audio_long	Paste & download audio	لصق وتنزيل الصوت	粘贴并下载音频	पेस्ट करें और ऑडियो डाउनलोड करें	Pegar y descargar audio	Coller et télécharger l'audio	পেস্ট করে অডিও ডাউনলোড করুন	Colar e baixar áudio	Вставить и скачать аудио	پیسٹ کریں اور آڈیو ڈاؤن لوڈ کریں
+search_settings	Search settings	ابحث في الإعدادات	搜索设置	सेटिंग्स खोजें	Buscar ajustes	Rechercher dans les paramètres	সেটিংস খুঁজুন	Pesquisar configurações	Поиск настроек	ترتیبات تلاش کریں
+select_all	Select all	تحديد الكل	全选	सभी चुनें	Seleccionar todo	Tout sélectionner	সব নির্বাচন করুন	Selecionar tudo	Выбрать все	سب منتخب کریں
+show_error	Show error	عرض الخطأ	显示错误	त्रुटि दिखाएँ	Mostrar error	Afficher l'erreur	ত্রুটি দেখান	Mostrar erro	Показать ошибку	خرابی دکھائیں
+site_added	Added %1$s	تمت إضافة %1$s	已添加 %1$s	%1$s जोड़ा गया	Se añadió %1$s	%1$s ajouté	%1$s যোগ হয়েছে	%1$s adicionado	Добавлено: %1$s	%1$s شامل کیا گیا
+site_address	Address (https://example.com)	العنوان (https://example.com)	地址（https://example.com）	पता (https://example.com)	Dirección (https://example.com)	Adresse (https://example.com)	ঠিকানা (https://example.com)	Endereço (https://example.com)	Адрес (https://example.com)	پتہ (https://example.com)
+site_invalid	That is not a valid site name or address.	اسم الموقع أو عنوانه غير صالح.	这不是有效的网站名称或地址。	यह मान्य साइट नाम या पता नहीं है।	Ese no es un nombre o una dirección de sitio válidos.	Ce nom ou cette adresse de site n'est pas valide.	এটি বৈধ সাইটের নাম বা ঠিকানা নয়।	Esse não é um nome ou endereço de site válido.	Это недопустимое имя или адрес сайта.	یہ درست سائٹ کا نام یا پتہ نہیں ہے۔
+site_name	Name	الاسم	名称	नाम	Nombre	Nom	নাম	Nome	Название	نام
+site_removed	Removed %1$s	تمت إزالة %1$s	已移除 %1$s	%1$s हटाया गया	Se eliminó %1$s	%1$s supprimé	%1$s সরানো হয়েছে	%1$s removido	Удалено: %1$s	%1$s ہٹایا گیا
+stat_failed	Failed in the queue	فاشلة في قائمة الانتظار	队列中失败	कतार में विफल	Fallidas en la cola	Échecs dans la file	সারিতে ব্যর্থ	Com falha na fila	Неудачных в очереди	قطار میں ناکام
+stat_finished	Finished downloads	التنزيلات المكتملة	已完成的下载	पूर्ण डाउनलोड	Descargas finalizadas	Téléchargements terminés	সম্পন্ন ডাউনলোড	Downloads concluídos	Завершённые загрузки	مکمل شدہ ڈاؤن لوڈز
+stat_library	Files in the library	الملفات في المكتبة	库中的文件	लाइब्रेरी में फ़ाइलें	Archivos en la biblioteca	Fichiers dans la bibliothèque	লাইব্রেরিতে ফাইল	Arquivos na biblioteca	Файлов в библиотеке	لائبریری میں فائلیں
+stat_library_size	Library size	حجم المكتبة	库大小	लाइब्रेरी का आकार	Tamaño de la biblioteca	Taille de la bibliothèque	লাইব্রেরির আকার	Tamanho da biblioteca	Размер библиотеки	لائبریری کا حجم
+stat_queue	Waiting in the queue	في قائمة الانتظار	队列中等待	कतार में प्रतीक्षारत	En espera en la cola	En attente dans la file	সারিতে অপেক্ষমাণ	Aguardando na fila	Ожидают в очереди	قطار میں منتظر
+stat_today	Today	اليوم	今天	आज	Hoy	Aujourd'hui	আজ	Hoje	Сегодня	آج
+stat_video_audio	Video / audio	فيديو / صوت	视频 / 音频	वीडियो / ऑडियो	Vídeo / audio	Vidéo / audio	ভিডিও / অডিও	Vídeo / áudio	Видео / аудио	ویڈیو / آڈیو
+stat_week	Last 7 days	آخر 7 أيام	最近 7 天	पिछले 7 दिन	Últimos 7 días	7 derniers jours	গত ৭ দিন	Últimos 7 dias	Последние 7 дней	گزشتہ 7 دن
+statistics	Statistics	إحصاءات	统计	आँकड़े	Estadísticas	Statistiques	পরিসংখ্যান	Estatísticas	Статистика	شماریات
+statistics_sub	Counts of your downloads and library	أعداد التنزيلات والمكتبة	你的下载和库的计数	आपके डाउनलोड और लाइब्रेरी की गिनती	Recuentos de tus descargas y tu biblioteca	Décomptes de vos téléchargements et de votre bibliothèque	আপনার ডাউনলোড ও লাইব্রেরির গণনা	Contagens dos seus downloads e da sua biblioteca	Подсчёты ваших загрузок и библиотеки	آپ کے ڈاؤن لوڈز اور لائبریری کے اعداد و شمار
+system_default	System default	افتراضي النظام	系统默认	सिस्टम डिफ़ॉल्ट	Predeterminado del sistema	Par défaut du système	সিস্টেম ডিফল্ট	Padrão do sistema	Системный по умолчанию	سسٹم ڈیفالٹ
+task_menu_title	Download actions	إجراءات التنزيل	下载操作	डाउनलोड क्रियाएँ	Acciones de descarga	Actions de téléchargement	ডাউনলোড কাজ	Ações de download	Действия с загрузкой	ڈاؤن لوڈ کے اقدامات
+theme_sub	Colours and animations	الألوان والحركات	颜色和动画	रंग और एनिमेशन	Colores y animaciones	Couleurs et animations	রঙ ও অ্যানিমেশন	Cores e animações	Цвета и анимации	رنگ اور اینیمیشنز

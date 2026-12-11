@@ -237,7 +237,8 @@ internal fun MainActivity.appVersion(): String = runCatching { packageManager.ge
 
 /** Short list of what changed, shown from Settings > About. */
 internal fun MainActivity.changelogDialog() {
-    val text = (resources.getStringArray(R.array.changelog_11_0) + resources.getStringArray(R.array.changelog_10_0)).joinToString("\n")
+    val text = (resources.getStringArray(R.array.changelog_11_1) + resources.getStringArray(R.array.changelog_11_0) +
+        resources.getStringArray(R.array.changelog_10_0)).joinToString("\n")
     MaterialAlertDialogBuilder(this).setTitle(getString(R.string.what_s_new)).setMessage(text)
         .setPositiveButton(getString(R.string.close), null).show()
 }

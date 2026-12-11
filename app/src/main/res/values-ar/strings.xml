@@ -505,6 +505,13 @@
     <string name="youtube_engine">محرك YouTube</string>
     <string name="yt_dlp_update_channel">قناة تحديث yt-dlp</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_11_1">
+        <item>11.1</item>
+        <item>• تظهر كل الجودات الآن خلال ثوانٍ قليلة: تُقرأ القائمة باستخدام مشغّلات YouTube نفسها التي يعتمدها yt-dlp افتراضيًا.</item>
+        <item>• تظهر الصور المصغّرة للتنزيلات في قائمة الانتظار وللملفات المحفوظة.</item>
+        <item>• أيقونة جديدة للتطبيق.</item>
+        <item>• التطبيق متاح الآن بأكثر عشر لغات تحدثًا: الإنجليزية والصينية والهندية والإسبانية والعربية والفرنسية والبنغالية والبرتغالية والروسية والأردية.</item>
+    </string-array>
     <string-array name="changelog_11_0">
         <item>11.0</item>
         <item>• مشغّل مدمج جديد: اضغط على ملف محمَّل لمشاهدته أو الاستماع إليه، مع التحكم في السرعة وملء الشاشة والمشاركة.</item>

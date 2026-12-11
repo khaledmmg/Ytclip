@@ -506,6 +506,13 @@
     <string name="youtube_engine">YouTube engine</string>
     <string name="yt_dlp_update_channel">yt-dlp update channel</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_11_1">
+        <item>11.1</item>
+        <item>• Every quality now appears within a few seconds: the list is read with the same YouTube players yt-dlp uses by default.</item>
+        <item>• Thumbnails are shown for downloads in the queue and for saved files.</item>
+        <item>• New app icon.</item>
+        <item>• The app is now available in the ten most spoken languages: English, Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Russian and Urdu.</item>
+    </string-array>
     <string-array name="changelog_11_0">
         <item>11.0</item>
         <item>• New built-in player: tap a downloaded file to watch or listen, with speed control, fullscreen and sharing.</item>
