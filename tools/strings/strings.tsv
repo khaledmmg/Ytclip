@@ -8,7 +8,6 @@ account_signed_in	Signed in through the Browse tab	تم تسجيل الدخول 
 added_n_downloads	Added %1$s downloads	تمت إضافة %1$s تنزيلات
 added_to_downloads	Added to downloads	تمت الإضافة إلى التنزيلات
 advanced_add_yt_dlp	Advanced. Add yt-dlp flags separated by spaces, for example: --sleep-interval 2. Each flag takes one value. Output path, cookies and the download engine are managed by the app and cannot be changed here.	إعداد متقدم. أضف وسائط yt-dlp مفصولة بمسافات، مثل: --sleep-interval 2. كل وسيط يأخذ قيمة واحدة. مسار الإخراج وملفات تعريف الارتباط ومحرك التنزيل يديرها التطبيق ولا يمكن تغييرها هنا.
-android_vr	Android VR	Android VR
 animations	Animations	الحركات
 app_name	YtClip	YtClip
 app_version	Version %1$s  ·  tap to see what changed	الإصدار %1$s  ·  اضغط لمعرفة ما تغيّر
@@ -124,7 +123,6 @@ extra_youtube_extractor_args	Extra YouTube extractor args	وسائط إضافي�
 extra_yt_dlp_options	Extra yt-dlp options	خيارات yt-dlp الإضافية
 extras	Extras	إضافات
 fast_144p	Fast (144p)	سريع (144p)
-fast_reading_recommended	Fast reading (recommended)	قراءة سريعة (موصى بها)
 file_name	File name	اسم الملف
 files_amp_playlists	Files & playlists	الملفات وقوائم التشغيل
 files_stats	%1$s files  ·  %2$s	%1$s ملف  ·  %2$s
@@ -165,8 +163,6 @@ link_copied_download_it	Link copied — download it?	تم نسخ رابط — ه
 link_your_google_account	Link your Google account	اربط حسابك في Google
 live_or_unknown_length	Live or unknown length	بث مباشر أو مدة غير معروفة
 loading	Loading…	جارٍ التحميل…
-loading_all_qualities	Loading all qualities…	جارٍ تحميل جميع الجودات…
-loading_all_qualities_s	Loading all qualities… %1$ss	جارٍ تحميل جميع الجودات… %1$sث
 loading_video_length	Loading video length…	جارٍ تحميل مدة الفيديو…
 loads_a_settings_file	Loads a settings file saved by YtClip	يحمّل ملف إعدادات محفوظًا من YtClip
 log_downloads	Log downloads	تسجيل التنزيلات
@@ -220,7 +216,6 @@ off_one_tap_starts	Off = one tap starts the download with your default quality	�
 offer_to_download_copied	Offer to download copied links	اقتراح تنزيل الروابط المنسوخة
 ok	OK	موافق
 oldest	Oldest	الأقدم
-only_the_quick_qualities	Only the quick qualities are available for this video.	تتوفر لهذا الفيديو الجودات السريعة فقط.
 open	Open	فتح
 optional_features	Optional features	ميزات اختيارية
 other	Other…	أخرى…
@@ -276,7 +271,6 @@ q_mp3_320	MP3 320K	MP3 320K
 q_mp3_320_desc	Highest MP3 quality	أعلى جودة MP3
 quality	Quality	الجودة
 quality_amp_format	Quality & format	الجودة والصيغة
-quicker_youtube_client_turn	Quicker YouTube client; turn off if a video fails to load	عميل YouTube أسرع؛ أوقفه إذا تعذّر تحميل فيديو
 read_playlists_in_full	Read playlists in full	قراءة قوائم التشغيل بالكامل
 reading_formats	Reading formats… %1$ss	جارٍ قراءة الصيغ… %1$sث
 reading_the_playlist	Reading the playlist…	جارٍ قراءة قائمة التشغيل…
@@ -461,6 +455,14 @@ incognito	Incognito mode	وضع التصفح الخفي
 incognito_off	Off: the browser keeps you signed in	متوقف: المتصفح يبقيك مسجلاً
 incognito_on	On: no cookies, no history, no saved searches	مفعّل: بلا ملفات تعريف ارتباط ولا سجل ولا عمليات بحث محفوظة
 lang_arabic	العربية	العربية
+lang_bengali	বাংলা	বাংলা
+lang_chinese	中文	中文
+lang_french	Français	Français
+lang_hindi	हिन्दी	हिन्दी
+lang_portuguese	Português	Português
+lang_russian	Русский	Русский
+lang_spanish	Español	Español
+lang_urdu	اردو	اردو
 lang_english	English	English
 link_copied	Link copied	تم نسخ الرابط
 n_selected	%1$s selected	%1$s محدد

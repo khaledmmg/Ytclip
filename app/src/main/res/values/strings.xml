@@ -14,7 +14,6 @@
     <string name="all_formats">All formats</string>
     <string name="allow">Allow</string>
     <string name="already_downloaded">You already downloaded this video.</string>
-    <string name="android_vr">Android VR</string>
     <string name="animations">Animations</string>
     <string name="app_language">App language</string>
     <string name="app_name">YtClip</string>
@@ -155,7 +154,6 @@
     <string name="extra_yt_dlp_options">Extra yt-dlp options</string>
     <string name="extras">Extras</string>
     <string name="fast_144p">Fast (144p)</string>
-    <string name="fast_reading_recommended">Fast reading (recommended)</string>
     <string name="file_details">File details</string>
     <string name="file_name">File name</string>
     <string name="file_name_hint">File name (optional)</string>
@@ -203,7 +201,15 @@
     <string name="keep_waiting">Keep waiting</string>
     <string name="keeps_a_short_log">Keeps a short log of finished and failed downloads</string>
     <string name="lang_arabic">العربية</string>
+    <string name="lang_bengali">বাংলা</string>
+    <string name="lang_chinese">中文</string>
     <string name="lang_english">English</string>
+    <string name="lang_french">Français</string>
+    <string name="lang_hindi">हिन्दी</string>
+    <string name="lang_portuguese">Português</string>
+    <string name="lang_russian">Русский</string>
+    <string name="lang_spanish">Español</string>
+    <string name="lang_urdu">اردو</string>
     <string name="language_code_e_g">Language code, e.g. de, tr, ru, hi</string>
     <string name="largest">Largest</string>
     <string name="last_200_lines">Last 200 lines</string>
@@ -213,8 +219,6 @@
     <string name="link_your_google_account">Link your Google account</string>
     <string name="live_or_unknown_length">Live or unknown length</string>
     <string name="loading">Loading…</string>
-    <string name="loading_all_qualities">Loading all qualities…</string>
-    <string name="loading_all_qualities_s">Loading all qualities… %1$ss</string>
     <string name="loading_video_length">Loading video length…</string>
     <string name="loads_a_settings_file">Loads a settings file saved by YtClip</string>
     <string name="log_downloads">Log downloads</string>
@@ -273,7 +277,6 @@
     <string name="offer_to_download_copied">Offer to download copied links</string>
     <string name="ok">OK</string>
     <string name="oldest">Oldest</string>
-    <string name="only_the_quick_qualities">Only the quick qualities are available for this video.</string>
     <string name="open">Open</string>
     <string name="open_link">Open link</string>
     <string name="open_with">Open with…</string>
@@ -337,7 +340,6 @@
     <string name="queue_hint">Long-press a download for more actions</string>
     <string name="queue_info">%1$s active · %2$s left</string>
     <string name="queue_info_eta">%1$s active · %2$s left · about %3$s</string>
-    <string name="quicker_youtube_client_turn">Quicker YouTube client; turn off if a video fails to load</string>
     <string name="read_playlists_in_full">Read playlists in full</string>
     <string name="reading_formats">Reading formats… %1$ss</string>
     <string name="reading_the_playlist">Reading the playlist…</string>

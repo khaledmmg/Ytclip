@@ -71,7 +71,6 @@ internal fun MainActivity.setupSettings() {
             .setNegativeButton(getString(R.string.cancel), null).show()
     })
     addGroup(getString(R.string.speed))
-    switchRow(getString(R.string.fast_reading_recommended), "fast", true) { getString(R.string.quicker_youtube_client_turn) }
     switchRow(getString(R.string.turbo_downloads_aria2c), "turbo", true) { getString(R.string.up_to_16_connections) }
     choiceRow(getString(R.string.simultaneous_downloads), "parallel", listOf("1", "2", "3"), 1)
     choiceRow(getString(R.string.connections_per_download), "threads", listOf("1", getString(R.string.q_4_faster), getString(R.string.q_8_fastest)), 2)
@@ -134,7 +133,7 @@ internal fun MainActivity.setupSettings() {
     addRow(getString(R.string.window_end), { hhmm(prefs.getInt("sched_to", 360)) }, { timeDialog("sched_to", 360) })
 
     addGroup(getString(R.string.youtube_engine))
-    choiceRow(getString(R.string.player_client), "pclient", listOf(getString(R.string.auto), getString(R.string.android_vr), getString(R.string.tv), getString(R.string.web_safari), getString(R.string.web), getString(R.string.mobile_web)), 0)
+    choiceRow(getString(R.string.player_client), "pclient", listOf(getString(R.string.auto), getString(R.string.tv), getString(R.string.web_safari), getString(R.string.web), getString(R.string.mobile_web)), 0)
     addRow(getString(R.string.data_sync_id), { prefs.getString("dsid", "").orEmpty().ifBlank { getString(R.string.not_set) } }, {
         textDialog(getString(R.string.data_sync_id), "dsid", getString(R.string.hint_dsid), false, getString(R.string.note_dsid))
     })
@@ -197,16 +196,30 @@ internal fun MainActivity.applySettingsFilter(query: String) {
     settingsTitle?.visibility = if (needle.isEmpty()) View.VISIBLE else View.GONE
 }
 
-internal fun MainActivity.languageLabel(): String = when (prefs.getString("lang", "").orEmpty()) {
+/** The languages the app is translated into, most spoken first ("" = follow the system). */
+internal val APP_LANGUAGES = listOf("", "en", "zh", "hi", "es", "ar", "fr", "bn", "pt", "ru", "ur")
+
+/** The name of a language in that language itself, so it can be found whatever the phone is set to. */
+internal fun MainActivity.languageName(tag: String): String = when (tag) {
     "en" -> getString(R.string.lang_english)
+    "zh" -> getString(R.string.lang_chinese)
+    "hi" -> getString(R.string.lang_hindi)
+    "es" -> getString(R.string.lang_spanish)
     "ar" -> getString(R.string.lang_arabic)
+    "fr" -> getString(R.string.lang_french)
+    "bn" -> getString(R.string.lang_bengali)
+    "pt" -> getString(R.string.lang_portuguese)
+    "ru" -> getString(R.string.lang_russian)
+    "ur" -> getString(R.string.lang_urdu)
     else -> getString(R.string.system_default)
 }
 
-/** App language: follow the system, English or Arabic. The activity is recreated with the new language. */
+internal fun MainActivity.languageLabel(): String = languageName(prefs.getString("lang", "").orEmpty())
+
+/** App language: follow the system or one of the ten most spoken languages. The activity is recreated with the new language. */
 internal fun MainActivity.languageDialog() {
-    val tags = listOf("", "en", "ar")
-    val labels = arrayOf(getString(R.string.system_default), getString(R.string.lang_english), getString(R.string.lang_arabic))
+    val tags = APP_LANGUAGES
+    val labels = tags.map { languageName(it) }.toTypedArray()
     val cur = prefs.getString("lang", "").orEmpty()
     MaterialAlertDialogBuilder(this).setTitle(getString(R.string.app_language))
         .setSingleChoiceItems(labels, tags.indexOf(cur).coerceAtLeast(0)) { d, i ->
