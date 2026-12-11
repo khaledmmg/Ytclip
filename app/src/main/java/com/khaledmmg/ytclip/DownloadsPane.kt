@@ -15,6 +15,8 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.MediaStore
@@ -472,6 +474,11 @@ internal class TaskAdapter(private val act: MainActivity) : ListAdapter<TaskRow,
         val r = holder.r
         r.title.text = row.title
         r.thumb.setImageBitmap(t.thumb)
+        r.root.tag = t.id
+        // no picture was kept (quick add, or the app was restarted): fetch the thumbnail from its address
+        if (t.thumb == null && t.thumbUrl.isNotEmpty()) act.loadThumb(t.thumbUrl) { bmp ->
+            if (bmp != null) { t.thumb = bmp; if (r.root.tag == t.id) r.thumb.setImageBitmap(bmp) }
+        }
         r.dur.visibility = if (row.durShown) View.VISIBLE else View.GONE
         r.dur.text = row.dur
         r.status.text = row.status
@@ -492,6 +499,28 @@ internal class TaskAdapter(private val act: MainActivity) : ListAdapter<TaskRow,
         }
         r.root.setOnLongClickListener { act.taskMenu(t); true } // long-press: run next, copy or open the link, error
     }
+}
+
+/**
+ * A small picture of a saved file: what Android's media store knows, or, when it knows nothing yet, a frame
+ * (video) or the embedded cover art (audio) read from the file itself.
+ */
+internal fun MainActivity.fileThumb(f: Item): Bitmap? {
+    runCatching { contentResolver.loadThumbnail(f.uri, Size(192, 108), null) }.getOrNull()?.let { return it }
+    return runCatching {
+        contentResolver.openFileDescriptor(f.uri, "r")?.use { pfd ->
+            MediaMetadataRetriever().use { mmr ->
+                mmr.setDataSource(pfd.fileDescriptor)
+                val full = if (f.mime.startsWith("video/")) mmr.getFrameAtTime(1_000_000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                else mmr.embeddedPicture?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+                full?.let { bmp ->
+                    val w = 384
+                    val h = (bmp.height.toLong() * w / bmp.width.coerceAtLeast(1)).toInt().coerceAtLeast(1)
+                    Bitmap.createScaledBitmap(bmp, w, h, true).also { if (it !== bmp) bmp.recycle() }
+                }
+            }
+        }
+    }.getOrNull()
 }
 
 internal object FileDiff : DiffUtil.ItemCallback<FileRow>() {
@@ -524,9 +553,7 @@ internal class FileAdapter(private val act: MainActivity) : ListAdapter<FileRow,
         if (cached != null) r.thumb.setImageBitmap(cached) else {
             r.thumb.setImageDrawable(null)
             act.lifecycleScope.launch {
-                val bmp = withContext(Dispatchers.IO) {
-                    runCatching { act.contentResolver.loadThumbnail(f.uri, Size(192, 108), null) }.getOrNull()
-                }
+                val bmp = withContext(Dispatchers.IO) { act.fileThumb(f) }
                 if (bmp != null) { act.thumbCache.put(f.uri, bmp); if (r.root.tag == f.uri) r.thumb.setImageBitmap(bmp) }
             }
         }

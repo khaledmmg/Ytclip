@@ -226,7 +226,6 @@ internal fun DL.runTask(t: DL.Task): DL.Saved {
     val rate = listOf("", "1M", "2M", "5M")[prefs.getInt("speed", 0).coerceIn(0, 3)]
     val codec = if (o.h <= 1080) "h264" else "vp9"
     val embed = prefs.getBoolean("embed", true)
-    val fast = prefs.getBoolean("fast", true) && infoOk && DL.cookiesArg() == null
     val turbo = turboOk && prefs.getBoolean("turbo", true)
 
     // rich = first attempt (quick client, turbo downloader, tags); the retry is plain and safe
@@ -239,7 +238,7 @@ internal fun DL.runTask(t: DL.Task): DL.Saved {
             addOption("--no-playlist")
             addOption("-N", conn.toString())
             if (rate.isNotEmpty()) addOption("--limit-rate", rate)
-            DL.common(this, rich && fast && f == null && !simple && t.clientIdx == 0, client = CLIENTS.getOrNull(t.clientIdx))
+            DL.common(this, client = CLIENTS.getOrNull(t.clientIdx))
             if (rich && turbo && !o.trim && !o.skipVideo && !fidHls) {
                 addOption("--downloader", "libaria2c.so") // up to 16 connections per file
                 addOption("--downloader-args", "aria2c:--file-allocation=none") // no fake full-size files: real bytes only
@@ -288,7 +287,7 @@ internal fun DL.runTask(t: DL.Task): DL.Saved {
                 addOption("--convert-subs", subExt)
                 if (o.embedSubs && !o.skipVideo && !o.audio) addOption("--embed-subs")
             }
-            if (rich && ffmpegOk && o.thumb && !o.skipVideo) { // cover art goes inside the file; no separate image
+            if (!simple && ffmpegOk && o.thumb && !o.skipVideo) { // cover art goes inside the file; no separate image
                 addOption("--embed-thumbnail")
                 addOption("--convert-thumbnails", if (prefs.getInt("thumbfmt", 0) == 1) "png" else "jpg")
                 // square crop for audio covers: centered, uses the thumbnail's height as the width

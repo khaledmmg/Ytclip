@@ -96,6 +96,7 @@ object DL {
         @Volatile var note = ""
         @Volatile var startNow = false // true when the user asked to run this download now, ignoring schedule / Wi-Fi / metered waits
         @Volatile var waiting = false  // true while the download waits for the schedule window, Wi-Fi or an unmetered network
+        @Volatile var thumbUrl = ""    // address of the thumbnail, shown in the queue when no picture was kept ([thumb])
         val pid get() = "ytclip-task-$id"
     }
 
@@ -321,7 +322,7 @@ object DL {
                     .onSuccess { prefs.edit().putLong("upd", System.currentTimeMillis()).apply() }
             }
             if (System.currentTimeMillis() - prefs.getLong("warm", 0L) > 12 * 3600_000L) {
-                runCatching { DL.extract("https://www.youtube.com/watch?v=jNQXAC9IVRw", "ytclip-warm", false) }
+                runCatching { DL.extract("https://www.youtube.com/watch?v=jNQXAC9IVRw", "ytclip-warm") }
                     .onSuccess { it.delete(); prefs.edit().putLong("warm", System.currentTimeMillis()).apply() }
             }
         }
@@ -357,15 +358,8 @@ object DL {
 
     // =====================  reading video details (cached, prefetched)  =====================
 
-    private val fulls = LinkedHashMap<String, InfoJob>()
-
-    fun fastMode() = prefs.getBoolean("fast", true) && DL.cookiesArg() == null
-
-    /** Quick read (Android VR client): few qualities, but ready in seconds. */
-    fun info(link: String): Deferred<File> = DL.jobFor(infos, link, "ytclip-info") { pid -> DL.extract(link, pid, fastMode()) }
-
-    /** Complete read with the default clients: every quality, but slower. */
-    fun infoFull(link: String): Deferred<File> = DL.jobFor(fulls, link, "ytclip-full") { pid -> DL.extract(link, pid, false) }
+    /** Reads a video's details once (cached, shared by the sheet and the download): every quality yt-dlp can get. */
+    fun info(link: String): Deferred<File> = DL.jobFor(infos, link, "ytclip-info") { pid -> DL.extract(link, pid) }
 
     /** The library adds --no-cache-dir unless we give a folder: without a cache YouTube's player is re-processed every time (minutes). */
     internal val ytCache: String get() = File(app.filesDir, "ytdlp-cache").apply { mkdirs() }.absolutePath

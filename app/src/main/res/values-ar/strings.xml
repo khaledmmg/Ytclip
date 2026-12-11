@@ -14,7 +14,6 @@
     <string name="all_formats">كل الصيغ</string>
     <string name="allow">السماح</string>
     <string name="already_downloaded">لقد حمّلت هذا الفيديو من قبل.</string>
-    <string name="android_vr">Android VR</string>
     <string name="animations">الحركات</string>
     <string name="app_language">لغة التطبيق</string>
     <string name="app_name">YtClip</string>
@@ -154,7 +153,6 @@
     <string name="extra_yt_dlp_options">خيارات yt-dlp الإضافية</string>
     <string name="extras">إضافات</string>
     <string name="fast_144p">سريع (144p)</string>
-    <string name="fast_reading_recommended">قراءة سريعة (موصى بها)</string>
     <string name="file_details">تفاصيل الملف</string>
     <string name="file_name">اسم الملف</string>
     <string name="file_name_hint">اسم الملف (اختياري)</string>
@@ -202,7 +200,15 @@
     <string name="keep_waiting">مواصلة الانتظار</string>
     <string name="keeps_a_short_log">يحتفظ بسجل قصير للتنزيلات المكتملة والفاشلة</string>
     <string name="lang_arabic">العربية</string>
+    <string name="lang_bengali">বাংলা</string>
+    <string name="lang_chinese">中文</string>
     <string name="lang_english">English</string>
+    <string name="lang_french">Français</string>
+    <string name="lang_hindi">हिन्दी</string>
+    <string name="lang_portuguese">Português</string>
+    <string name="lang_russian">Русский</string>
+    <string name="lang_spanish">Español</string>
+    <string name="lang_urdu">اردو</string>
     <string name="language_code_e_g">رمز اللغة، مثل de وtr وru وhi</string>
     <string name="largest">الأكبر حجمًا</string>
     <string name="last_200_lines">آخر 200 سطر</string>
@@ -212,8 +218,6 @@
     <string name="link_your_google_account">اربط حسابك في Google</string>
     <string name="live_or_unknown_length">بث مباشر أو مدة غير معروفة</string>
     <string name="loading">جارٍ التحميل…</string>
-    <string name="loading_all_qualities">جارٍ تحميل جميع الجودات…</string>
-    <string name="loading_all_qualities_s">جارٍ تحميل جميع الجودات… %1$sث</string>
     <string name="loading_video_length">جارٍ تحميل مدة الفيديو…</string>
     <string name="loads_a_settings_file">يحمّل ملف إعدادات محفوظًا من YtClip</string>
     <string name="log_downloads">تسجيل التنزيلات</string>
@@ -272,7 +276,6 @@
     <string name="offer_to_download_copied">اقتراح تنزيل الروابط المنسوخة</string>
     <string name="ok">موافق</string>
     <string name="oldest">الأقدم</string>
-    <string name="only_the_quick_qualities">تتوفر لهذا الفيديو الجودات السريعة فقط.</string>
     <string name="open">فتح</string>
     <string name="open_link">فتح الرابط</string>
     <string name="open_with">فتح بواسطة…</string>
@@ -336,7 +339,6 @@
     <string name="queue_hint">اضغط مطولاً على تنزيل لمزيد من الإجراءات</string>
     <string name="queue_info">%1$s نشط · %2$s متبقٍ</string>
     <string name="queue_info_eta">%1$s نشط · %2$s متبقٍ · حوالي %3$s</string>
-    <string name="quicker_youtube_client_turn">عميل YouTube أسرع؛ أوقفه إذا تعذّر تحميل فيديو</string>
     <string name="read_playlists_in_full">قراءة قوائم التشغيل بالكامل</string>
     <string name="reading_formats">جارٍ قراءة الصيغ… %1$sث</string>
     <string name="reading_the_playlist">جارٍ قراءة قائمة التشغيل…</string>
@@ -503,6 +505,13 @@
     <string name="youtube_engine">محرك YouTube</string>
     <string name="yt_dlp_update_channel">قناة تحديث yt-dlp</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_11_1">
+        <item>11.1</item>
+        <item>• تظهر كل الجودات الآن خلال ثوانٍ قليلة: تُقرأ القائمة باستخدام مشغّلات YouTube نفسها التي يعتمدها yt-dlp افتراضيًا.</item>
+        <item>• تظهر الصور المصغّرة للتنزيلات في قائمة الانتظار وللملفات المحفوظة.</item>
+        <item>• أيقونة جديدة للتطبيق.</item>
+        <item>• التطبيق متاح الآن بأكثر عشر لغات تحدثًا: الإنجليزية والصينية والهندية والإسبانية والعربية والفرنسية والبنغالية والبرتغالية والروسية والأردية.</item>
+    </string-array>
     <string-array name="changelog_11_0">
         <item>11.0</item>
         <item>• مشغّل مدمج جديد: اضغط على ملف محمَّل لمشاهدته أو الاستماع إليه، مع التحكم في السرعة وملء الشاشة والمشاركة.</item>
