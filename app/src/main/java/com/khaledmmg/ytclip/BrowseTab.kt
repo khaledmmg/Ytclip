@@ -279,8 +279,7 @@ internal fun MainActivity.onBrowse(u: String?) {
     if (browsing) ui.grabFab.show() else ui.grabFab.hide()
     // start reading the video's details while the user is still watching, so Download is instant
     ui.root.removeCallbacks(prefetch)
-    ui.root.removeCallbacks(prefetchFull)
-    if (yt) { ui.root.postDelayed(prefetch, 1500); ui.root.postDelayed(prefetchFull, 6000) }
+    if (yt) ui.root.postDelayed(prefetch, 1500)
 }
 
 internal fun MainActivity.clipText(): String {
@@ -349,7 +348,6 @@ internal fun MainActivity.fetchSuggestions(q: String) {
         val l = extractUrl(q)
         if (DL.ready && ytRe.containsMatchIn(l)) {
             DL.info(l)
-            if (prefs.getBoolean("allFormats", true)) DL.infoFull(l)
             Thread { runCatching { FastMeta.get(l) } }.start()
         }
         showRows(emptyList()); return

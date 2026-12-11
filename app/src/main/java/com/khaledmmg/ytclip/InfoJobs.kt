@@ -43,21 +43,14 @@ internal fun DL.jobFor(map: LinkedHashMap<String, DL.InfoJob>, link: String, pre
         }
     }
 
-internal fun DL.extract(link: String, pid: String, fast: Boolean): File {
-    fun go(f: Boolean): String {
-        val r = YoutubeDLRequest(link).apply {
-            addOption("--dump-single-json")
-            addOption("--no-playlist")
-            addOption("--no-warnings")
-            DL.common(this, f, true)
-        }
-        return YoutubeDL.getInstance().execute(r, pid) { _, _, _ -> }.out
+internal fun DL.extract(link: String, pid: String): File {
+    val r = YoutubeDLRequest(link).apply {
+        addOption("--dump-single-json")
+        addOption("--no-playlist")
+        addOption("--no-warnings")
+        DL.common(this, skipSubs = true)
     }
-    val out = try {
-        go(fast)
-    } catch (e: Exception) {
-        if (fast && pid !in killed) go(false) else throw e
-    }
+    val out = YoutubeDL.getInstance().execute(r, pid) { _, _, _ -> }.out
     val json = out.lines().lastOrNull { it.trimStart().startsWith("{") } ?: error(app.getString(R.string.err_no_details))
     return File(app.cacheDir, "info-${System.currentTimeMillis()}.json").apply { writeText(json) }
 }
@@ -71,7 +64,7 @@ internal fun DL.playlist(link: String): Pair<String, List<DL.Entry>> {
         addOption("--dump-single-json")
         addOption("--no-warnings")
         addOption("--playlist-end", "200")
-        DL.common(this, false)
+        DL.common(this)
     }
     val out = YoutubeDL.getInstance().execute(r, "ytclip-playlist-${System.nanoTime()}") { _, _, _ -> }.out
     val json = out.lines().lastOrNull { it.trimStart().startsWith("{") } ?: error(app.getString(R.string.err_playlist))

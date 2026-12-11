@@ -125,7 +125,7 @@ internal fun MainActivity.openSheet(l: String) {
     if (Regex("""[?&]list=""").containsMatchIn(l) && !Regex("""[?&]v=|youtu\.be/""").containsMatchIn(l)) return openPlaylist(l)
     if (!prefs.getBoolean("ask", true)) return quickAdd(listOf(l))
     val g = ++gen
-    link = l; duration = 0; infoFile = null; fullJob = null
+    link = l; duration = 0; infoFile = null; thumbUrl = ""; metaRich = false
     ui.titleView.text = getString(R.string.loading)
     ui.metaView.text = getString(R.string.reading_video_details)
     ui.thumb.setImageDrawable(null)
@@ -137,7 +137,7 @@ internal fun MainActivity.openSheet(l: String) {
     ui.playlistBtn.visibility = if (Regex("""[?&]list=""").containsMatchIn(l)) View.VISIBLE else View.GONE
     selStart = 0; selEnd = 0
     ui.range.isEnabled = false
-    selKey = ""; fullFile = null; ui.qualityNote.text = ""
+    selKey = ""; ui.qualityNote.text = ""
     ui.fileName.setText("")
     ui.dupNote.visibility = if (Done.has(this, l)) View.VISIBLE else View.GONE // the duplicate check
     val site = if (prefs.getBoolean("siteDefaults", true)) Presets.site(prefs, siteOf(l)) else null
@@ -153,9 +153,9 @@ internal fun MainActivity.openSheet(l: String) {
     loadFastMeta(l, g)
     val t0 = System.currentTimeMillis()
     lifecycleScope.launch {
-        while (g == gen && infoFile == null && ui.sheet.visibility == View.VISIBLE) {
+        while (g == gen && infoFile == null && !metaReady && ui.sheet.visibility == View.VISIBLE) {
             delay(1000)
-            if (infoFile == null) ui.metaView.text = (if (duration > 0) getString(R.string.length_x, fmt(duration)) + "  ·  " else "") +
+            if (infoFile == null && !metaReady) ui.metaView.text = (if (duration > 0) getString(R.string.length_x, fmt(duration)) + "  ·  " else "") +
                 getString(R.string.reading_formats, ((System.currentTimeMillis() - t0) / 1000).toString())
         }
     }
@@ -163,6 +163,7 @@ internal fun MainActivity.openSheet(l: String) {
         val q = previews[l] ?: withContext(Dispatchers.IO) { quickPreview(l) }?.also { previews[l] = it }
         if (q != null && g == gen) {
             if (infoFile == null) ui.titleView.text = q.first
+            if (thumbUrl.isEmpty()) thumbUrl = q.third
             q.second?.let { if (ui.thumb.drawable == null) ui.thumb.setImageBitmap(it) }
         }
     }
@@ -182,24 +183,31 @@ internal fun MainActivity.openSheet(l: String) {
             if (d > 1) { duration = d; onDurationKnown() }
             j.optString("title").takeIf { it.isNotEmpty() }?.let { ui.titleView.text = it }
             ui.metaView.text = if (duration > 0) getString(R.string.length_x, fmt(duration)) else getString(R.string.live_or_unknown_length)
-            if (fullFile == null && !metaReady) buildQuality(j)
+            if (!metaRich) buildQuality(j) // the quick list was poor: the complete one replaces it
             val tu = j.optString("thumbnail")
+            if (tu.isNotEmpty()) thumbUrl = tu
             if (ui.thumb.drawable == null && tu.isNotEmpty()) {
                 withContext(Dispatchers.IO) { bitmap(tu) }?.let { ui.thumb.setImageBitmap(it) }
             }
         } catch (e: Exception) {
-            if (g == gen) ui.metaView.text = getString(R.string.couldn_t_read_details, msgOf(e, getString(R.string.err_unknown)))
+            if (g == gen && !metaReady) ui.metaView.text = getString(R.string.couldn_t_read_details, msgOf(e, getString(R.string.err_unknown)))
         }
     }
 }
 
-internal fun MainActivity.quickPreview(l: String): Pair<String, Bitmap?>? = runCatching {
+/** Title, thumbnail and its address straight from YouTube's public oEmbed service (title, picture, address). */
+internal fun MainActivity.quickPreview(l: String): Triple<String, Bitmap?, String>? = runCatching {
     val c = URL("https://www.youtube.com/oembed?format=json&url=" + Uri.encode(l)).openConnection() as HttpURLConnection
     c.connectTimeout = 4000
     c.readTimeout = 4000
     val j = JSONObject(c.inputStream.bufferedReader().readText())
-    Pair(j.getString("title"), bitmap(j.optString("thumbnail_url")))
+    val tu = j.optString("thumbnail_url")
+    Triple(j.getString("title"), bitmap(tu), tu)
 }.getOrNull()
+
+/** The address of a YouTube video's thumbnail, known without asking anyone. */
+internal fun youTubeThumb(link: String): String =
+    FastMeta.videoId(link)?.let { "https://i.ytimg.com/vi/$it/hqdefault.jpg" }.orEmpty()
 
 /** Video length (seconds) straight from the YouTube page, so the trim slider works at once. */
 internal fun MainActivity.lengthOf(l: String): Int {
@@ -225,8 +233,18 @@ internal fun MainActivity.lengthOf(l: String): Int {
     }.getOrDefault(0)
 }
 
-internal fun MainActivity.bitmap(u: String): Bitmap? =
-    runCatching { URL(u).openStream().use { BitmapFactory.decodeStream(it) } }.getOrNull()
+/** Downloads a picture; [maxWidth] > 0 shrinks it while decoding, so a list of thumbnails stays light. */
+internal fun MainActivity.bitmap(u: String, maxWidth: Int = 0): Bitmap? = runCatching {
+    URL(u).openStream().use { input ->
+        if (maxWidth <= 0) return@runCatching BitmapFactory.decodeStream(input)
+        val bytes = input.readBytes()
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        var sample = 1
+        while (bounds.outWidth / sample > maxWidth * 2) sample *= 2
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+    }
+}.getOrNull()
 
 internal fun MainActivity.subCode() = when (ui.subGroup.checkedChipId) {
     R.id.sEn -> "en"; R.id.sAr -> "ar"; R.id.sFr -> "fr"; R.id.sEs -> "es"
@@ -347,17 +365,10 @@ internal fun MainActivity.enqueueFromSheet(force: Boolean = false, audioOnly: Bo
     if (prefs.getBoolean("siteDefaults", true)) Presets.saveSite(prefs, siteOf(link), currentPreset())
     val dir = File(DL.tasksRoot(), UUID.randomUUID().toString()).apply { mkdirs() }
     val bmp = (ui.thumb.drawable as? BitmapDrawable)?.bitmap
-    val useFull = fullFile?.takeIf { it.exists() }
-    val quick = infoFile?.takeIf { it.exists() }
+    val ready = infoFile?.takeIf { it.exists() }
     // Reuse a finished read; otherwise wait for the read already running (the video is never read twice).
-    // An exact stream needs the complete read: when it is still running, the download waits for it.
-    val job = when {
-        useFull != null -> null
-        q.fid.isNotEmpty() -> fullJob ?: infoJob
-        quick != null -> null
-        else -> infoJob
-    }
-    val t = DL.Task(DL.nextId++, link, ui.titleView.text.toString(), bmp, o, job, useFull ?: quick, dir)
+    val t = DL.Task(DL.nextId++, link, ui.titleView.text.toString(), bmp, o, if (ready == null) infoJob else null, ready, dir)
+    t.thumbUrl = thumbUrl.ifEmpty { youTubeThumb(link) }
     t.duration = duration
     t.est = est
     if (Build.VERSION.SDK_INT >= 33 &&
@@ -524,49 +535,25 @@ internal fun MainActivity.refreshSizes() {
     }
 }
 
-/** Fast path (about a second): YouTube's player API gives the length, title and every quality with exact sizes. */
+/**
+ * Fast path (about a second): YouTube's player API gives the length, title and every quality with exact sizes.
+ * When it has no answer, the list is filled by the yt-dlp read that is running anyway (see openSheet).
+ */
 internal fun MainActivity.loadFastMeta(l: String, g: Int) {
     lifecycleScope.launch {
         val m = withContext(Dispatchers.IO) { runCatching { FastMeta.get(l) }.getOrNull() }
-        if (g != gen) return@launch
-        if (m == null) { startFull(l, g); return@launch } // fallback: the slower yt-dlp read
+        if (g != gen || m == null) return@launch
         metaReady = true
+        metaRich = m.rich
         m.title.takeIf { it.isNotEmpty() }?.let { ui.titleView.text = it }
         if (m.duration > 1) { duration = m.duration; onDurationKnown() }
         ui.metaView.text = if (duration > 0) getString(R.string.length_x, fmt(duration)) else getString(R.string.live_or_unknown_length)
         buildQuality(JSONObject().put("formats", m.formats))
-        // the quick list is on screen now; the complete list of streams follows in the background
-        startFull(l, g)
-        if (ui.thumb.drawable == null && m.thumb.isNotEmpty()) {
-            withContext(Dispatchers.IO) { bitmap(m.thumb) }?.let { if (g == gen) ui.thumb.setImageBitmap(it) }
-        }
-    }
-}
-
-internal fun MainActivity.startFull(l: String, g: Int) {
-    if (!DL.fastMode()) return
-    ui.qualityNote.text = getString(R.string.loading_all_qualities)
-    val t0 = System.currentTimeMillis()
-    val fj = DL.infoFull(l)
-    fullJob = fj
-    lifecycleScope.launch {
-        while (g == gen && !fj.isCompleted && ui.sheet.visibility == View.VISIBLE) {
-            delay(1000)
-            if (!fj.isCompleted) ui.qualityNote.text = getString(R.string.loading_all_qualities_s, ((System.currentTimeMillis() - t0) / 1000).toString())
-        }
-    }
-    lifecycleScope.launch {
-        try {
-            val f = fj.await()
-            if (g != gen) return@launch
-            fullFile = f
-            val j2 = withContext(Dispatchers.IO) { JSONObject(f.readText()) }
-            val d = j2.optInt("duration", 0)
-            if (d > 1 && duration <= 1) { duration = d; onDurationKnown() }
-            buildQuality(j2)
-            ui.qualityNote.text = ""
-        } catch (e: Exception) {
-            if (g == gen) ui.qualityNote.text = getString(R.string.only_the_quick_qualities)
+        if (m.thumb.isNotEmpty()) {
+            thumbUrl = m.thumb
+            if (ui.thumb.drawable == null) {
+                withContext(Dispatchers.IO) { bitmap(m.thumb) }?.let { if (g == gen) ui.thumb.setImageBitmap(it) }
+            }
         }
     }
 }
@@ -719,7 +706,9 @@ internal fun MainActivity.quickAdd(urls: List<String>, titles: List<String> = em
     urls.forEachIndexed { i, u ->
         val dir = File(DL.tasksRoot(), UUID.randomUUID().toString()).apply { mkdirs() }
         val o = DL.Opts(q.audio, q.h, false, 0, 0, prefs.getBoolean("precise", false), null, false, true, false, false, q.afmt, q.abr)
-        DL.add(DL.Task(DL.nextId++, u, titles.getOrNull(i) ?: u, null, o, null, null, dir))
+        val t = DL.Task(DL.nextId++, u, titles.getOrNull(i) ?: u, null, o, null, null, dir)
+        t.thumbUrl = youTubeThumb(u)
+        DL.add(t)
     }
     askNotif()
     maybeAskBackground()

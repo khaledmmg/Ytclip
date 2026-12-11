@@ -72,7 +72,7 @@ class MainActivity : AppCompatActivity() {
     internal val settingGroups = mutableListOf<SettingGroup>()         // every settings group, for the search box
     internal var settingsTitle: View? = null
     internal val suggestRun = Runnable { fetchSuggestions(ui.searchBox.text.toString().trim()) }
-    internal val previews = HashMap<String, Pair<String, Bitmap?>>()
+    internal val previews = HashMap<String, Triple<String, Bitmap?, String>>()
     internal val lens = HashMap<String, Int>()
     internal var allItems = listOf<Item>()
     internal val qualityRows = ArrayList<QRow>()
@@ -82,10 +82,10 @@ class MainActivity : AppCompatActivity() {
     internal var qOpts = listOf<QOpt>()
     internal var selKey = ""
     internal var wantKey = "" // the quality the user (or a preset) asked for; the closest offered one is selected
-    internal var fullFile: File? = null
-    internal var infoJob: Deferred<File>? = null
-    internal var fullJob: Deferred<File>? = null   // the complete read (every stream), started in the background
-    internal var metaReady = false
+    internal var infoJob: Deferred<File>? = null   // the read of the video's details, shared with the download
+    internal var metaReady = false                 // the quick list from YouTube's player API is on screen
+    internal var metaRich = false                  // … and it lists several heights
+    internal var thumbUrl = ""                     // best thumbnail address found for the open sheet
     internal lateinit var typeFields: List<EditText>
 
     internal var browseUrl = ""
@@ -97,6 +97,17 @@ class MainActivity : AppCompatActivity() {
     internal var sheetGen = 0
     internal val refreshers = mutableListOf<() -> Unit>()
     internal val thumbCache = LruCache<Uri, Bitmap>(60)
+    internal val urlThumbs = LruCache<String, Bitmap>(40)
+
+    /** Loads a thumbnail from the web off the main thread; [done] runs on the main thread (null when it failed). */
+    internal fun loadThumb(url: String, done: (Bitmap?) -> Unit) {
+        urlThumbs.get(url)?.let { done(it); return }
+        lifecycleScope.launch {
+            val bmp = withContext(Dispatchers.IO) { runCatching { bitmap(url, 256) }.getOrNull() }
+            if (bmp != null) urlThumbs.put(url, bmp)
+            done(bmp)
+        }
+    }
     internal lateinit var taskAdapter: TaskAdapter
     internal lateinit var fileAdapter: FileAdapter
     internal var taskRows = listOf<TaskRow>()
@@ -166,17 +177,17 @@ class MainActivity : AppCompatActivity() {
             Thread { runCatching { FastMeta.get(browseUrl) } }.start()
         }
     }
-    // The complete read is heavy: it waits until the user stays on the video, so it is ready when the sheet opens
-    // and it never competes with the page that is loading.
-    internal val prefetchFull = Runnable {
-        if (DL.ready && ytRe.containsMatchIn(browseUrl) && prefs.getBoolean("allFormats", true)) DL.infoFull(browseUrl)
-    }
 
     // =====================  lifecycle  =====================
 
     override fun onCreate(savedInstanceState: Bundle?) {
         DL.attach(this)
         installCrashHandler()
+        // The player client list lost its second entry (Android VR no longer works): keep what the user chose.
+        if (!prefs.getBoolean("pclientV2", false)) {
+            val pc = prefs.getInt("pclient", 0)
+            prefs.edit().putBoolean("pclientV2", true).putInt("pclient", if (pc >= 2) pc - 1 else 0).apply()
+        }
         // The language chosen in Settings. AppCompat applies it to this process; below Android 13 the system
         // does not keep it, so it is stored in the settings and applied again at every start.
         val wantLang = prefs.getString("lang", "").orEmpty()

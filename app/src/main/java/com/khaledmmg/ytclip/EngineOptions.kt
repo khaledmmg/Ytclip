@@ -68,7 +68,7 @@ internal fun DL.cookiesArg(): String? {
     }.getOrNull()
 }
 
-internal fun DL.common(r: YoutubeDLRequest, fast: Boolean, skipSubs: Boolean = false, client: String? = null) {
+internal fun DL.common(r: YoutubeDLRequest, skipSubs: Boolean = false, client: String? = null) {
     r.addOption("--cache-dir", ytCache)
     r.addOption("--socket-timeout", "20")
     r.addOption("--retries", "3")
@@ -78,10 +78,10 @@ internal fun DL.common(r: YoutubeDLRequest, fast: Boolean, skipSubs: Boolean = f
     // Not while certificate checks are off: that code could then come from anyone on the network.
     if (!prefs.getBoolean("nocert", false)) r.addOption("--remote-components", "ejs:github")
     prefs.getString("proxy", "")?.trim()?.takeIf { it.isNotEmpty() }?.let { r.addOption("--proxy", it) }
-    // The Android VR client needs no JavaScript solving and no login: far quicker than the default list.
+    // The player client chosen in Settings (YouTube only); otherwise yt-dlp picks its own current default.
     // skip=translated_subs keeps the details small (hundreds of translated caption entries are not needed here)
-    val pcName = listOf(null, "android_vr", "tv", "web_safari", "web", "mweb").getOrNull(prefs.getInt("pclient", 0))
-    val pc = client?.takeIf { it.isNotEmpty() } ?: pcName ?: if (fast) "android_vr" else null
+    val pcName = listOf(null, "tv", "web_safari", "web", "mweb").getOrNull(prefs.getInt("pclient", 0))
+    val pc = client?.takeIf { it.isNotEmpty() } ?: pcName
     val ea = listOfNotNull(
         pc?.let { "player_client=$it" },
         prefs.getString("dsid", "")?.trim()?.takeIf { it.isNotEmpty() }?.let { "data_sync_id=$it" },
