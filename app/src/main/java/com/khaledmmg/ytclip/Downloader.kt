@@ -322,7 +322,7 @@ object DL {
                     .onSuccess { prefs.edit().putLong("upd", System.currentTimeMillis()).apply() }
             }
             if (System.currentTimeMillis() - prefs.getLong("warm", 0L) > 12 * 3600_000L) {
-                runCatching { DL.extract("https://www.youtube.com/watch?v=jNQXAC9IVRw", "ytclip-warm", false) }
+                runCatching { DL.extract("https://www.youtube.com/watch?v=jNQXAC9IVRw", "ytclip-warm") }
                     .onSuccess { it.delete(); prefs.edit().putLong("warm", System.currentTimeMillis()).apply() }
             }
         }
