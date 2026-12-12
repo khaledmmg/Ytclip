@@ -62,9 +62,26 @@ trap on_exit EXIT
 
 abis=${YTCLIP_ABIS:-arm64-v8a}
 gradle_args=(-Pytclip.abis="$abis" --stacktrace)
-if [ "${GITHUB_ACTIONS:-}" = true ]; then
-    gradle_args+=(--refresh-dependencies)
-fi
+
+# Gradle, with the output in a log file. When the network refused a download (Maven Central answers
+# "429 Too Many Requests" to addresses shared by many runners) the same command is tried again,
+# at most twice; any other failure is final.
+gradle() { # gradle <log file> <task...>
+    local log=$1
+    shift
+    local attempt=1
+    while true; do
+        if ./gradlew "$@" 2>&1 | tee "$log"; then
+            return 0
+        fi
+        if [ "$attempt" -ge 3 ] || ! grep -q -E "Too Many Requests|Could not (GET|HEAD)|Connection reset|Premature end of Content-Length|Read timed out" "$log"; then
+            return 1
+        fi
+        attempt=$((attempt + 1))
+        echo "tools/ci.sh: the network refused a download, trying again (attempt $attempt of 3)" >&2
+        sleep $((attempt * 20))
+    done
+}
 
 step "String resources are up to date"
 python3 tools/gen_strings.py --check 2>&1 | tee "$logs/strings.log"
@@ -104,12 +121,12 @@ root=$PWD
     -o "$root/app/src/main/jniLibs" build --release) 2>&1 | tee "$logs/cargo-android.log"
 
 step "Unit tests (the Kotlin reference and the Rust engine)"
-./gradlew testDebugUnitTest "${gradle_args[@]}" 2>&1 | tee "$logs/tests.log"
+gradle "$logs/tests.log" testDebugUnitTest "${gradle_args[@]}"
 python3 tools/check_test_results.py app/build/test-results/testDebugUnitTest \
     --require com.khaledmmg.ytclip.engine.EngineParityTest 2>&1 | tee -a "$logs/tests.log"
 
 step "Android lint"
-if ! ./gradlew lintDebug "${gradle_args[@]}" 2>&1 | tee "$logs/lint.log"; then
+if ! gradle "$logs/lint.log" lintDebug "${gradle_args[@]}"; then
     echo "== Lint report"
     cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt | tee -a "$logs/lint.log"
     exit 1
@@ -126,12 +143,12 @@ if [ "$release" = true ]; then
         note warning "No signing key configured: the APK is signed with the public development key from the repository (keystore/ytclip-dev.p12). Add the YTCLIP_KEYSTORE_BASE64 secret to sign with your own key."
     fi
     step "Release APK"
-    ./gradlew assembleRelease "${gradle_args[@]}" 2>&1 | tee "$logs/assemble.log"
+    gradle "$logs/assemble.log" assembleRelease "${gradle_args[@]}"
     apk=app/build/outputs/apk/release/app-release.apk
     verify_args=(--require-signature)
 else
     step "Debug APK"
-    ./gradlew assembleDebug "${gradle_args[@]}" 2>&1 | tee "$logs/assemble.log"
+    gradle "$logs/assemble.log" assembleDebug "${gradle_args[@]}"
     apk=app/build/outputs/apk/debug/app-debug.apk
     verify_args=()
 fi
