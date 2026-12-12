@@ -7,7 +7,7 @@ val abis: List<String> = (project.findProperty("ytclip.abis") as String?)
     ?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
     ?: listOf("arm64-v8a")
 
-// Signing of the release build. Set YTCLIP_KEYSTORE_FILE and the matching passwords (see .github/workflows/build.yml)
+// Signing of the release build. Set YTCLIP_KEYSTORE_FILE and the matching passwords (see .github/workflows/ci.yml)
 // to sign with your own key. Without them the APK is signed with the public development key in
 // keystore/ytclip-dev.p12, so it can be installed: Android refuses an unsigned package.
 val keystorePath = providers.environmentVariable("YTCLIP_KEYSTORE_FILE").orNull
@@ -82,9 +82,28 @@ android {
     // With built-in Kotlin only android.sourceSets may add Kotlin source directories. The sources live in
     // src/main/java and src/test/java, so those folders are registered as Kotlin directories explicitly.
     sourceSets {
-        getByName("main") { kotlin.directories += "src/main/java" }
+        getByName("main") {
+            kotlin.directories += "src/main/java"
+            // The engine: its Kotlin sources, and the generated Java bridge to the Rust library. Only the
+            // bridge package is taken; java/com/khaledmmg/ytclip/engine/ref/RefKt.java is the same class as
+            // the Kotlin file class of the reference and would clash with it.
+            kotlin.directories += "src/engine/kotlin"
+            java.srcDir("../rust/ytclip-engine/java/rustanything")
+        }
         getByName("test") { kotlin.directories += "src/test/java" }
     }
+}
+
+// The Rust engine for this machine, when it has been built (cargo build --manifest-path rust/ytclip-engine):
+// the unit tests then run against it, and EngineParityTest compares its answers with the Kotlin reference.
+val hostEngine = listOf("debug", "release")
+    .flatMap { profile -> listOf("libytclip_engine.so", "libytclip_engine.dylib").map { rootProject.file("rust/ytclip-engine/target/$profile/$it") } }
+    .firstOrNull { it.isFile }
+tasks.withType<Test>().configureEach {
+    if (hostEngine != null) systemProperty("rust-anything.lib.ytclip_engine", hostEngine.absolutePath)
+    // The text helpers write the digits of the default locale; the tests expect the ones of a fixed locale.
+    systemProperty("user.language", "en")
+    systemProperty("user.country", "US")
 }
 
 kotlin {

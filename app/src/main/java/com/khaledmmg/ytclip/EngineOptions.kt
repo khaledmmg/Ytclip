@@ -10,6 +10,7 @@
 package com.khaledmmg.ytclip
 
 import android.webkit.CookieManager
+import com.khaledmmg.ytclip.engine.Engine
 import com.yausername.youtubedl_android.YoutubeDLRequest
 
 /**
@@ -19,7 +20,8 @@ import com.yausername.youtubedl_android.YoutubeDLRequest
 
 /** Adds the user's extra yt-dlp flags. A flag may take the next token as its value, or use --flag=value. */
 internal fun DL.applyExtraOptions(r: YoutubeDLRequest) {
-    val tokens = splitArgs(prefs.getString("extra", "").orEmpty())
+    val tokens = Engine.splitArgs(prefs.getString("extra", "").orEmpty())
+    val blocked = Engine.blockedFlags()
     var i = 0
     while (i < tokens.size) {
         val tok = tokens[i++]
@@ -27,7 +29,7 @@ internal fun DL.applyExtraOptions(r: YoutubeDLRequest) {
         val eq = tok.indexOf('=')
         val longForm = tok.startsWith("--") && eq > 0
         val name = if (longForm) tok.substring(0, eq) else tok
-        if (name in ExtraArgs.BLOCKED) continue
+        if (name in blocked) continue
         when {
             longForm -> r.addOption(name, tok.substring(eq + 1))
             i < tokens.size && !tokens[i].startsWith("-") -> { r.addOption(name, tokens[i]); i++ }
@@ -37,13 +39,7 @@ internal fun DL.applyExtraOptions(r: YoutubeDLRequest) {
 }
 
 /** File name pattern chosen in Settings. The quality tag (e.g. " (1080P)") is added by the caller. */
-internal fun DL.nameTemplate(): String = when (prefs.getInt("fname", 0)) {
-    1 -> "%(title).80s"
-    2 -> "%(uploader).40s - %(title).80s"
-    3 -> "%(upload_date).8s - %(title).80s"
-    4 -> "%(title).80s [%(id)s]"
-    else -> "%(title).80s"
-}
+internal fun DL.nameTemplate(): String = Engine.nameTemplate(prefs.getInt("fname", 0))
 
 /** Path of a cookies file for yt-dlp, or null when no account should be used. */
 internal fun DL.cookiesArg(): String? {

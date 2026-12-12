@@ -54,24 +54,22 @@ YtClip-এর জন্য **Android 10 (API 29) বা নতুন** এবং
 **ক্লাউডে বিল্ড করুন (Android Studio ছাড়া)**
 
 1. GitHub-এ এই রিপোজিটরি ফর্ক করুন (অথবা নিজের রিপোজিটরিতে পুশ করুন)।
-2. **Actions → Build APK → Run workflow** খুলুন। ওয়ার্কফ্লোটি ইউনিট টেস্ট ও Android lint চালায়, সংক্ষিপ্ত রিলিজ APK বিল্ড করে, তা যাচাই করে এবং তার SHA-256 চেকসাম লেখে।
+2. **Actions → CI → Run workflow** খুলুন। ওয়ার্কফ্লোটি ইউনিট টেস্ট ও Android lint চালায়, সংক্ষিপ্ত রিলিজ APK বিল্ড করে, তা যাচাই করে এবং তার SHA-256 চেকসাম লেখে।
 3. *publish* চালু থাকলে, `v<সংস্করণ>` ট্যাগসহ একটি GitHub **Release** তৈরি হয় যাতে স্বাক্ষরিত APK, চেকসাম ও যাচাই প্রতিবেদন থাকে। *publish* বন্ধ থাকলে, রানের **Artifacts** থেকে APK ডাউনলোড করুন (`ytclip-release-apk`)।
-4. **Verify Android build** ওয়ার্কফ্লো প্রতিটি push ও pull request-এ চলে এবং একটি ডিবাগ APK (`ytclip-debug-apk`) ৭ দিন রাখে।
+4. **CI** ওয়ার্কফ্লো প্রতিটি push ও pull request-এ চলে এবং একটি ডিবাগ APK (`ytclip-debug-apk`) ৭ দিন রাখে।
 
 **নিজের কম্পিউটারে বিল্ড করুন**
 
 ```bash
 git clone <repository-url>
 cd YtClip
-./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
-./gradlew assembleRelease        # shrunk with R8 and signed
-./gradlew testDebugUnitTest lintDebug
-python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts
+tools/ci.sh                     # every check CI runs, and a debug APK with the Rust engine
+tools/ci.sh --release           # the same, and a signed release APK in build/dist/
 ```
 
-প্রয়োজনীয়তা: JDK 17 এবং Android SDK (build-tools-সহ compile SDK 36)। Gradle 9.9.3 wrapper থেকে আসে (Android Gradle Plugin 9.5.3, Kotlin 2.5.0), এবং এর ডাউনলোড অফিসিয়াল SHA-256 চেকসাম দিয়ে যাচাই করা হয়।
+প্রয়োজনীয়তা: JDK 17 এবং Android SDK (build-tools-সহ compile SDK 36)। Gradle 9.9.3 wrapper থেকে আসে (Android Gradle Plugin 9.5.3, Kotlin 2.5.0), এবং এর ডাউনলোড অফিসিয়াল SHA-256 চেকসাম দিয়ে যাচাই করা হয়। `tools/ci.sh`-এর জন্য Rust (`aarch64-linux-android` টার্গেটসহ), cargo-ndk এবং একটি NDK-ও প্রয়োজন: এটি টেস্টের জন্য এবং APK-এর জন্য Rust ইঞ্জিন বিল্ড করে।
 
-*স্বাক্ষর।* Android স্বাক্ষর ছাড়া প্যাকেজ ইনস্টল করতে অস্বীকার করে, তাই রিলিজ APK সবসময় স্বাক্ষরিত থাকে। আপনার নিজের চাবি ছাড়া এটি `keystore/ytclip-dev.p12`-এর সর্বজনীন ডেভেলপমেন্ট চাবি দিয়ে স্বাক্ষরিত হয়: যে কেউ এই রিপোজিটরি পড়তে পারে সে এমন APK বিল্ড করতে পারে যা Android YtClip-এর আপডেট হিসেবে গ্রহণ করবে। প্রকৃত রিলিজের জন্য নিজের চাবি তৈরি করুন (`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`), তা গোপন রাখুন, এবং `assembleRelease`-এর আগে এই পরিবেশ ভেরিয়েবলগুলো সেট করুন অথবা সংশ্লিষ্ট রিপোজিটরি সিক্রেট **Build APK** ওয়ার্কফ্লোতে যোগ করুন:
+*স্বাক্ষর।* Android স্বাক্ষর ছাড়া প্যাকেজ ইনস্টল করতে অস্বীকার করে, তাই রিলিজ APK সবসময় স্বাক্ষরিত থাকে। আপনার নিজের চাবি ছাড়া এটি `keystore/ytclip-dev.p12`-এর সর্বজনীন ডেভেলপমেন্ট চাবি দিয়ে স্বাক্ষরিত হয়: যে কেউ এই রিপোজিটরি পড়তে পারে সে এমন APK বিল্ড করতে পারে যা Android YtClip-এর আপডেট হিসেবে গ্রহণ করবে। প্রকৃত রিলিজের জন্য নিজের চাবি তৈরি করুন (`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`), তা গোপন রাখুন, এবং `assembleRelease`-এর আগে এই পরিবেশ ভেরিয়েবলগুলো সেট করুন অথবা সংশ্লিষ্ট রিপোজিটরি সিক্রেট **CI** ওয়ার্কফ্লোতে যোগ করুন:
 
 | পরিবেশ ভেরিয়েবল | GitHub সিক্রেট | অর্থ |
 |---|---|---|
@@ -85,18 +83,17 @@ python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-f
 *এমুলেটর / x86_64।* APK-তে কেবল `arm64-v8a` নেটিভ লাইব্রেরি আছে। x86_64 এমুলেটরের জন্য দুটি ABI-ই বিল্ড করুন:
 
 ```bash
-./gradlew assembleDebug -Pytclip.abis=arm64-v8a,x86_64
-python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts --allow-abi x86_64
+YTCLIP_ABIS=arm64-v8a,x86_64 tools/ci.sh
 ```
 
 ### ওয়ার্কফ্লো
 
 | ওয়ার্কফ্লো | কখন | যা করে |
 |---|---|---|
-| **Verify Android build** (`.github/workflows/verify.yml`) | `main`-এ push ও pull request, অথবা ম্যানুয়াল | ইউনিট টেস্ট, Android lint, ডিবাগ APK, APK যাচাই; কেবল-পঠন অনুমতি |
-| **Build APK** (`.github/workflows/build.yml`) | ম্যানুয়াল | টেস্ট, lint, স্বাক্ষরিত বা স্বাক্ষরহীন রিলিজ APK, যাচাই, চেকসাম, ঐচ্ছিক GitHub রিলিজ `v<versionName>` |
+| **CI** (`.github/workflows/ci.yml`), job `verify` | `main`-এ push ও pull request, অথবা ম্যানুয়াল | ইউনিট টেস্ট, Android lint, ডিবাগ APK, APK যাচাই; কেবল-পঠন অনুমতি |
+| **CI** (`.github/workflows/ci.yml`), job `release` | ম্যানুয়াল | টেস্ট, lint, স্বাক্ষরিত বা স্বাক্ষরহীন রিলিজ APK, যাচাই, চেকসাম, ঐচ্ছিক GitHub রিলিজ `v<versionName>` |
 
-সব তৃতীয়-পক্ষ অ্যাকশন একটি নির্দিষ্ট কমিটে পিন করা এবং Dependabot সেগুলো Gradle নির্ভরতার সাথে প্রতি সপ্তাহে আপডেট করে।
+সব তৃতীয়-পক্ষ অ্যাকশন একটি নির্দিষ্ট কমিটে পিন করা এবং Dependabot সেগুলো Gradle নির্ভরতার সাথে প্রতি সপ্তাহে আপডেট করে। দুটি জবই `tools/ci.sh` চালায়, যা Rust ইঞ্জিনও বিল্ড করে এবং তার উত্তরগুলো Kotlin রেফারেন্সের সাথে তুলনা করে।
 
 ### অ্যাপ ব্যবহার
 1. **ব্রাউজ** → একটি ভিডিও খুলুন (অথবা হোমে লিংক পেস্ট করুন) → **ডাউনলোড** ট্যাপ করুন।
@@ -140,10 +137,13 @@ app/src/main/java/com/khaledmmg/ytclip/
   MediaStoreSave.kt    সম্পূর্ণ ফাইল Movies/ বা Music/-এ লেখা
   Notifier.kt          অগ্রগতি ও "সংরক্ষিত" বিজ্ঞপ্তি
   KeepAliveService.kt  ফোরগ্রাউন্ড সার্ভিস
-  Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, ProgressParse.kt, FastMeta.kt, SpeedGraphView.kt
+  Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
 app/src/test/          বিশুদ্ধ সহায়কগুলোর ইউনিট টেস্ট (./gradlew testDebugUnitTest দিয়ে চলে)
-tools/verify_apk.py    দুটি ওয়ার্কফ্লোতে ব্যবহৃত APK পরীক্ষা
+app/src/engine/         ইঞ্জিন: JNI-এর মাধ্যমে Rust, ফলব্যাক হিসেবে Kotlin রেফারেন্সসহ
+tools/verify_apk.py    tools/ci.sh যে APK পরীক্ষাগুলো চালায়
+tools/ci.sh             CI যে একটি কমান্ড চালায়: চেক, Rust ইঞ্জিন, ডিবাগ বা রিলিজ APK
 tools/gen_strings.py   tools/strings/*.tsv থেকে values/strings.xml এবং values-<ভাষা>/strings.xml (দশটি ভাষা) লেখে
+rust/ytclip-engine/     রেফারেন্সের Rust পোর্ট এবং তার JNI ব্রিজ
 ```
 
 ### গোপনীয়তা

@@ -54,24 +54,22 @@
 **البناء في السحابة (دون Android Studio)**
 
 1. انسخ هذا المستودع (Fork) على GitHub أو ارفعه إلى مستودعك.
-2. افتح **Actions ← Build APK ← Run workflow**. يشغّل سير العمل اختبارات الوحدة وAndroid lint، ويبني ملف الإصدار بعد تصغيره، ويتحقق منه ويكتب بصمة SHA-256.
+2. افتح **Actions ← CI ← Run workflow**. يشغّل سير العمل اختبارات الوحدة وAndroid lint، ويبني ملف الإصدار بعد تصغيره، ويتحقق منه ويكتب بصمة SHA-256.
 3. إذا بقي خيار *publish* مفعّلًا، يُنشأ **Release** بوسم `v<الإصدار>` يضم الملف الموقَّع والبصمة وتقرير التحقق. وإذا أوقفته، نزّل الملف من **Artifacts** في صفحة التشغيل (`ytclip-release-apk`).
-4. أما سير العمل **Verify Android build** فيعمل عند كل دفع وطلب دمج، ويحتفظ بملف تصحيح (`ytclip-debug-apk`) لمدة 7 أيام.
+4. أما سير العمل **CI** فيعمل عند كل دفع وطلب دمج، ويحتفظ بملف تصحيح (`ytclip-debug-apk`) لمدة 7 أيام.
 
 **البناء على جهازك**
 
 ```bash
 git clone <repository-url>
 cd YtClip
-./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
-./gradlew assembleRelease        # مصغَّر بـ R8 وموقَّع
-./gradlew testDebugUnitTest lintDebug
-python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts
+tools/ci.sh                     # every check CI runs, and a debug APK with the Rust engine
+tools/ci.sh --release           # the same, and a signed release APK in build/dist/
 ```
 
-المتطلبات: JDK 17 وAndroid SDK (compile SDK 36 مع build-tools). يأتي Gradle 9.9.3 من الـ wrapper (مع Android Gradle Plugin 9.5.3 وKotlin 2.5.0)، ويُتحقق من تنزيله ببصمة SHA-256 الرسمية.
+المتطلبات: JDK 17 وAndroid SDK (compile SDK 36 مع build-tools). يأتي Gradle 9.9.3 من الـ wrapper (مع Android Gradle Plugin 9.5.3 وKotlin 2.5.0)، ويُتحقق من تنزيله ببصمة SHA-256 الرسمية. يحتاج `tools/ci.sh` أيضًا إلى Rust (مع هدف `aarch64-linux-android`) وcargo-ndk وNDK: فهو يبني محرك Rust للاختبارات ولملف APK.
 
-*التوقيع.* يرفض Android تثبيت أي حزمة غير موقَّعة، لذلك يُوقَّع ملف الإصدار دائمًا. وبدون مفتاحك الخاص يُوقَّع بمفتاح التطوير العام في `keystore/ytclip-dev.p12`: أي شخص يستطيع قراءة المستودع يستطيع بناء ملف يقبله Android كتحديث لـ YtClip. للإصدار الحقيقي أنشئ مفتاحك الخاص (`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`)، واحتفظ به سرًّا، واضبط متغيرات البيئة التالية قبل `assembleRelease` أو أضف الأسرار المقابلة إلى سير العمل **Build APK**:
+*التوقيع.* يرفض Android تثبيت أي حزمة غير موقَّعة، لذلك يُوقَّع ملف الإصدار دائمًا. وبدون مفتاحك الخاص يُوقَّع بمفتاح التطوير العام في `keystore/ytclip-dev.p12`: أي شخص يستطيع قراءة المستودع يستطيع بناء ملف يقبله Android كتحديث لـ YtClip. للإصدار الحقيقي أنشئ مفتاحك الخاص (`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`)، واحتفظ به سرًّا، واضبط متغيرات البيئة التالية قبل `assembleRelease` أو أضف الأسرار المقابلة إلى سير العمل **CI**:
 
 | متغير البيئة | سر GitHub | المعنى |
 |---|---|---|
@@ -85,18 +83,17 @@ python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-f
 *المحاكي / x86_64.* يحتوي الملف على مكتبات `arm64-v8a` فقط. للبناء على محاكي x86_64 أضف المعماريتين:
 
 ```bash
-./gradlew assembleDebug -Pytclip.abis=arm64-v8a,x86_64
-python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts --allow-abi x86_64
+YTCLIP_ABIS=arm64-v8a,x86_64 tools/ci.sh
 ```
 
 ### سير العمل
 
 | سير العمل | متى | ماذا يفعل |
 |---|---|---|
-| **Verify Android build** (`.github/workflows/verify.yml`) | عند الدفع وطلب الدمج على `main`، أو يدويًا | اختبارات الوحدة وAndroid lint وملف تصحيح APK والتحقق من APK؛ صلاحيات قراءة فقط |
-| **Build APK** (`.github/workflows/build.yml`) | يدويًا | اختبارات وlint وملف إصدار موقَّع أو غير موقَّع، وتحقق، وبصمة، وإصدار GitHub اختياري `v<versionName>` |
+| **CI** (`.github/workflows/ci.yml`), job `verify` | عند الدفع وطلب الدمج على `main`، أو يدويًا | اختبارات الوحدة وAndroid lint وملف تصحيح APK والتحقق من APK؛ صلاحيات قراءة فقط |
+| **CI** (`.github/workflows/ci.yml`), job `release` | يدويًا | اختبارات وlint وملف إصدار موقَّع أو غير موقَّع، وتحقق، وبصمة، وإصدار GitHub اختياري `v<versionName>` |
 
-جميع إجراءات الأطراف الثالثة مثبّتة على التزام محدد ويحدّثها Dependabot أسبوعيًا، مع اعتماديات Gradle.
+جميع إجراءات الأطراف الثالثة مثبّتة على التزام محدد ويحدّثها Dependabot أسبوعيًا، مع اعتماديات Gradle. تشغّل المهمتان `tools/ci.sh`، الذي يبني أيضًا محرك Rust ويقارن إجاباته بالمرجع المكتوب بـ Kotlin.
 
 ### طريقة الاستخدام
 1. **Browse** ← افتح فيديو (أو الصق رابطاً في الصفحة الرئيسية) ← اضغط **Download**.
@@ -106,7 +103,7 @@ python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-f
 
 ### الإعدادات
 الجودة الافتراضية · البيانات الوصفية والفصول والغلاف · نمط اسم الملف · التقسيم حسب الفصول · أسماء ملفات آمنة · صيغة الترجمة والصورة المصغرة · حفظ الترجمات التلقائية · غلاف مربع · فئات SponsorBlock · مجلد التنزيل · التحميل التوربو · التنزيلات المتزامنة · الاتصالات لكل تنزيل · حد السرعة · السؤال قبل التحميل · واي فاي فقط · إعادة المحاولة التلقائية · القص الدقيق افتراضياً · تذكّر الخيارات لكل موقع · حساب جوجل · خيارات yt-dlp الإضافية · وكيل (Proxy) · **إصدار المحرك وتحديثه** · الأجزاء المتوازية · اقتراح تنزيل الروابط المنسوخة · تحديث المحرك تلقائيًا · إشعار عند اكتمال التنزيل · فرض IPv4 · تخطي التحقق من الشهادات (مع تأكيد) · الإيقاف المؤقت على الشبكات محدودة البيانات · وكيل المستخدم · ترويسات HTTP مخصصة · نافذة الجدول الزمني للتنزيل · عميل مشغّل يوتيوب · معرّف Data Sync · وسائط مستخرج يوتيوب الإضافية · قناة تحديث yt-dlp · بدون ملفات جزئية · قراءة قوائم التشغيل بالكامل · سجل التنزيلات · تنظيف الملفات المؤقتة · السجل · نسخ احتياطي للإعدادات · ما الجديد.
-أما السمة واللون والحركات فتُختار من زر لوحة الألوان في تبويب التصفح أو من الإعدادات؛ ويمكن البحث في الإعدادات واختيار لغة التطبيق (النظام أو إحدى عشر لغات) منها.
+أما السمة واللون والحركات فتُختار من زر لوحة الألوان في تبويب التصفح أو من الإعدادات؛ ويمكن البحث في الإعدادات واختيار لغة التطبيق (النظام أو عشر لغات) منها.
 
 ### حل المشاكل
 - **توقفت التنزيلات ويقول الإشعار إن Android أوقفها:** يفرض Android 15 حداً للعمل في الخلفية مدته ست ساعات. يحفظ YtClip القائمة ويشعرك، ثم يكمل عند إعادة فتح التطبيق.
@@ -140,10 +137,13 @@ app/src/main/java/com/khaledmmg/ytclip/
   MediaStoreSave.kt    كتابة الملف النهائي في Movies/ أو Music/
   Notifier.kt          إشعارات التقدم والحفظ
   KeepAliveService.kt  الخدمة الأمامية
-  Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, ProgressParse.kt, FastMeta.kt, SpeedGraphView.kt
+  Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
 app/src/test/          اختبارات وحدة للأدوات المساعدة (تُشغَّل بـ ./gradlew testDebugUnitTest)
-tools/verify_apk.py    فحوص ملف APK المستخدمة في سيرَي العمل
+app/src/engine/         المحرك: Rust عبر JNI، مع مرجع Kotlin بديلًا
+tools/verify_apk.py    فحوص ملف APK التي يشغّلها tools/ci.sh
+tools/ci.sh             الأمر الوحيد الذي يشغّله CI: الفحوص ومحرك Rust وملف تصحيح أو إصدار
 tools/gen_strings.py   يكتب values/strings.xml وvalues-<language>/strings.xml (عشر لغات) من tools/strings/*.tsv
+rust/ytclip-engine/     نقل Rust للمرجع وجسر JNI الخاص به
 ```
 
 ### الخصوصية

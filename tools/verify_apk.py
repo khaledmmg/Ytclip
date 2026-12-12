@@ -4,7 +4,8 @@ Checks an Android APK before it is published. Standard library only.
 
   python3 tools/verify_apk.py app-debug.apk --gradle-file app/build.gradle.kts --require-tools
 
-Always runs: file present, SHA-256, archive CRC, required entries, native ABI list, engine libraries.
+Always runs: file present, SHA-256, archive CRC, required entries, native ABI list, engine libraries
+(the Rust engine, libytclip_engine.so, is mandatory; ffmpeg and aria2c are warnings).
 Needs Android build-tools (aapt2 or aapt, apksigner): package id, version code and name, SDK levels,
 permissions, launcher activity, and the signature. Use --require-tools in CI so those checks cannot be skipped.
 An unsigned APK (a release build without a signing key) is reported as a warning; pass --require-signature
@@ -40,6 +41,7 @@ ALLOWED_PERMISSIONS = {                           # AndroidManifest.xml
     "android.permission.POST_NOTIFICATIONS",
 }
 ENGINE_LIBS = {"ffmpeg": "libffmpeg", "aria2c": "libaria2c"}   # warn if missing (names may differ by release)
+RUST_ENGINE = "libytclip_engine.so"   # fail if missing: without it the app answers from its Kotlin fallback
 
 
 class Report:
@@ -191,6 +193,20 @@ def main():
             rep.fail("Native ABIs", f"unexpected: {', '.join(sorted(abis - allowed_abis))}")
         else:
             rep.ok("Native ABIs", ", ".join(sorted(abis)))
+
+        found = sorted(n for n in names if n.startswith("lib/") and os.path.basename(n) == RUST_ENGINE)
+        if not found:
+            rep.fail("Rust engine", f"{RUST_ENGINE} is missing: build it with tools/ci.sh (cargo ndk). "
+                                    "Without it the app answers from its Kotlin fallback.")
+        elif any(f in b for b in broken for f in found):
+            rep.fail("Rust engine", f"{RUST_ENGINE} is damaged")
+        else:
+            without = sorted(abis - {n.split("/")[1] for n in found})
+            if without:
+                rep.warn("Rust engine", f"{RUST_ENGINE} is not built for {', '.join(without)}; "
+                                        "the Kotlin fallback answers there")
+            else:
+                rep.ok("Rust engine", ", ".join(found))
 
         for engine, lib in ENGINE_LIBS.items():
             found = sorted(n for n in names if n.startswith("lib/") and os.path.basename(n).startswith(lib))

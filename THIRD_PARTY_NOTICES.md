@@ -12,9 +12,11 @@ must stay available with every build. This repository is that source.
 | aria2 (the aria2c binary) | GPL-2.0-or-later with the OpenSSL exception | https://aria2.github.io |
 | AndroidX (core, appcompat, lifecycle, RecyclerView), Material Components, Kotlin coroutines | Apache License 2.0 | https://developer.android.com |
 | Material Symbols (the icons in `app/src/main/res/drawable/ic_*.xml`) | Apache License 2.0 | https://github.com/google/material-design-icons |
+| The Rust engine's libraries (serde, serde_json, jni, regex-lite; linked into `libytclip_engine.so`) | MIT OR Apache-2.0 | https://github.com/serde-rs/serde, https://github.com/serde-rs/json, https://github.com/jni-rs/jni-rs, https://github.com/rust-lang/regex |
+| mimalloc (the Rust engine's memory allocator) | MIT | https://github.com/microsoft/mimalloc |
 
 The exact license of the FFmpeg and aria2 binaries depends on how the library release was built. Check the
-release notes of the youtubedl-android version used (`0.18.1` for the library and aria2c, `0.17.2` for ffmpeg)
+release notes of the youtubedl-android version used (`0.18.1` for the library and aria2c, `0.17.4` for ffmpeg)
 before each public release.
 
 **Feature ideas.** Some features (the filename template, split by chapters, safe file names, extra yt-dlp

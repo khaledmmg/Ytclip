@@ -9,26 +9,26 @@
 
 package com.khaledmmg.ytclip
 
-fun fmt(s: Int): String {
-    val h = s / 3600
-    val m = s % 3600 / 60
-    val sec = s % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
-}
+import com.khaledmmg.ytclip.engine.Engine
+import java.text.DecimalFormatSymbols
 
-fun fmtSize(b: Long): String = when {
-    b >= (1L shl 30) -> "%.1f GB".format(b / 1073741824.0)
-    b >= (1L shl 20) -> "%.1f MB".format(b / 1048576.0)
-    else -> "%d KB".format(maxOf(1L, b / 1024))
-}
+/**
+ * The text helpers of the app. The rules live in the engine ([Engine]: Rust, with the Kotlin
+ * reference as fallback). What is left here is the naming and, for the numbers shown on screen,
+ * the digits of the device's locale.
+ */
 
-fun extractUrl(t: String): String = Regex("""https?://\S+""").find(t)?.value ?: ""
+/** "1:02" or "1:02:03". */
+fun fmt(s: Int): String = Engine.fmt(s).inLocale()
+
+/** "1.2 GB", "34.5 MB" or "512 KB". */
+fun fmtSize(b: Long): String = Engine.fmtSize(b).inLocale()
+
+/** The first http(s) link in a text, or "" when it has none. */
+fun extractUrl(t: String): String = Engine.extractUrl(t)
 
 /** The site a link belongs to ("youtube.com"), used to remember the last options per site. Empty when it cannot be told. */
-fun siteOf(link: String): String = runCatching {
-    val t = link.trim()
-    java.net.URI(if (t.contains("://")) t else "https://$t").host?.lowercase()?.removePrefix("www.")?.removePrefix("m.").orEmpty()
-}.getOrDefault("")
+fun siteOf(link: String): String = Engine.siteOf(link)
 
 /** The most useful line of an exception message, or [fallback] when it has none (pass a localized string). */
 fun msgOf(e: Throwable, fallback: String = ""): String {
@@ -37,66 +37,34 @@ fun msgOf(e: Throwable, fallback: String = ""): String {
 }
 
 /** "2.35MiB/s", "512KiB/s", "1.2MB/s" → bytes per second. */
-fun parseSpeed(s: String): Long {
-    val m = Regex("""([\d.]+)\s*([KMGT]?)i?B""", RegexOption.IGNORE_CASE).find(s) ?: return 0L
-    val v = m.groupValues[1].toDoubleOrNull() ?: return 0L
-    val mul = when (m.groupValues[2].uppercase()) { "K" -> 1024.0; "M" -> 1048576.0; "G" -> 1073741824.0; "T" -> 1099511627776.0; else -> 1.0 }
-    return (v * mul).toLong()
-}
+fun parseSpeed(s: String): Long = Engine.parseSpeed(s)
 
-fun fmtSpeed(b: Long): String = when {
-    b >= (1L shl 20) -> "%.1f MB/s".format(b / 1048576.0)
-    b >= (1L shl 10) -> "%.1f KB/s".format(b / 1024.0)
-    b > 0L -> "$b B/s"
-    else -> "0 B/s"
-}
-
+/** "2.3 MB/s", "512.0 KB/s", "12 B/s" or "0 B/s". */
+fun fmtSpeed(b: Long): String = Engine.fmtSpeed(b).let { if ('.' in it) it.inLocale() else it }
 
 /**
  * Splits a command-line string into tokens. Spaces separate tokens; single or double quotes keep
  * spaces inside one token and are removed. No shell is involved, so nothing is expanded or executed.
  */
-fun splitArgs(s: String): List<String> {
-    val out = mutableListOf<String>()
-    val cur = StringBuilder()
-    var quote: Char? = null
-    var inToken = false
-    for (c in s) {
-        when {
-            quote != null -> if (c == quote) quote = null else cur.append(c)
-            c == '"' || c == '\'' -> { quote = c; inToken = true }
-            c.isWhitespace() -> if (inToken) { out += cur.toString(); cur.clear(); inToken = false }
-            else -> { cur.append(c); inToken = true }
-        }
-    }
-    if (inToken) out += cur.toString()
-    return out
-}
+fun splitArgs(s: String): List<String> = Engine.splitArgs(s)
 
 /** Every http(s) link in a text, in the order they appear, without duplicates. */
-fun allUrls(t: String): List<String> = Regex("""https?://\S+""").findAll(t).map { it.value }.distinct().toList()
+fun allUrls(t: String): List<String> = Engine.allUrls(t)
 
 /**
  * A stable key for a video: the YouTube video id when the link has one, otherwise the link itself
  * (without its fragment and a trailing slash). Empty for a blank link.
  */
-fun videoKey(link: String): String {
-    val t = link.trim()
-    if (t.isEmpty()) return ""
-    val id = Regex("""(?:v=|youtu\.be/|shorts/|embed/|live/)([\w-]{11})""").find(t)?.groupValues?.get(1)
-    return id ?: t.substringBefore('#').trimEnd('/')
-}
+fun videoKey(link: String): String = Engine.videoKey(link)
 
 /**
  * A file name typed by the user. Path separators, characters that file systems refuse and the percent
  * sign (yt-dlp reads it as the start of a template) become spaces. At most 120 characters.
  */
-fun cleanFileName(s: String): String = s.map { c ->
-    if (c.isISOControl() || c in "/\\:*?\"<>|%") ' ' else c
-}.joinToString("").replace(Regex("\\s+"), " ").trim().take(120).trim()
+fun cleanFileName(s: String): String = Engine.cleanFileName(s)
 
 /** One CSV field: the value is wrapped in quotes and inner quotes are doubled. */
-fun csvCell(s: String): String = "\"" + s.replace("\"", "\"\"") + "\""
+fun csvCell(s: String): String = Engine.csvCell(s)
 
 /** Background used for dark mode: midnight, with the blue accent (the YtTheme_2_1 style). */
 const val DEFAULT_BG = 2
@@ -104,3 +72,24 @@ const val DEFAULT_BG = 2
 const val DEFAULT_ACCENT = 1
 /** Background mode by default: 4 = follow the system (dark when the phone is dark, light otherwise). */
 const val DEFAULT_MODE = 4
+
+/**
+ * A number written by the engine (digits and a decimal point) in the digits and decimal separator
+ * of the device's locale, the way `String.format` without a locale wrote it before the engine. A
+ * minus sign stays as it is: no duration, size, speed or bitrate the app shows is ever negative.
+ */
+internal fun String.inLocale(): String {
+    val symbols = DecimalFormatSymbols.getInstance()
+    val zero = symbols.zeroDigit
+    val point = symbols.decimalSeparator
+    if (zero == '0' && point == '.') return this
+    return buildString(length) {
+        for (c in this@inLocale) {
+            when (c) {
+                in '0'..'9' -> append(zero + (c - '0'))
+                '.' -> append(point)
+                else -> append(c)
+            }
+        }
+    }
+}
