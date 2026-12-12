@@ -21,7 +21,8 @@ through JNI.
 cargo build --release --manifest-path rust/ytclip-engine/Cargo.toml
 
 # for the phone: packaged into the APK as lib/arm64-v8a/libytclip_engine.so
-cargo ndk -t arm64-v8a -o app/src/main/jniLibs build --release --manifest-path rust/ytclip-engine/Cargo.toml
+# (cargo-ndk reads the manifest from the directory it is started in)
+(cd rust/ytclip-engine && cargo ndk -t arm64-v8a -o ../../app/src/main/jniLibs build --release)
 ```
 
 ## Changing a function

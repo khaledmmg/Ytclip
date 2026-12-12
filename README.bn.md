@@ -139,11 +139,11 @@ app/src/main/java/com/khaledmmg/ytclip/
   KeepAliveService.kt  ফোরগ্রাউন্ড সার্ভিস
   Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
 app/src/test/          বিশুদ্ধ সহায়কগুলোর ইউনিট টেস্ট (./gradlew testDebugUnitTest দিয়ে চলে)
-app/src/engine/         ইঞ্জিন: JNI-এর মাধ্যমে Rust, ফলব্যাক হিসেবে Kotlin রেফারেন্সসহ
+app/src/engine/        ইঞ্জিন: JNI-এর মাধ্যমে Rust, ফলব্যাক হিসেবে Kotlin রেফারেন্সসহ
 tools/verify_apk.py    tools/ci.sh যে APK পরীক্ষাগুলো চালায়
-tools/ci.sh             CI যে একটি কমান্ড চালায়: চেক, Rust ইঞ্জিন, ডিবাগ বা রিলিজ APK
+tools/ci.sh           CI যে একটি কমান্ড চালায়: চেক, Rust ইঞ্জিন, ডিবাগ বা রিলিজ APK
 tools/gen_strings.py   tools/strings/*.tsv থেকে values/strings.xml এবং values-<ভাষা>/strings.xml (দশটি ভাষা) লেখে
-rust/ytclip-engine/     রেফারেন্সের Rust পোর্ট এবং তার JNI ব্রিজ
+rust/ytclip-engine/    রেফারেন্সের Rust পোর্ট এবং তার JNI ব্রিজ
 ```
 
 ### গোপনীয়তা

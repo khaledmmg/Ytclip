@@ -141,11 +141,11 @@ app/src/main/java/com/khaledmmg/ytclip/
   KeepAliveService.kt  前台服务
   Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
 app/src/test/          纯辅助函数的单元测试（通过 ./gradlew testDebugUnitTest 运行）
-app/src/engine/         引擎：通过 JNI 调用 Rust，并以 Kotlin 参考实现作为回退
+app/src/engine/        引擎：通过 JNI 调用 Rust，并以 Kotlin 参考实现作为回退
 tools/verify_apk.py    由 tools/ci.sh 运行的 APK 检查
-tools/ci.sh             CI 运行的唯一命令：各项检查、Rust 引擎、调试版或发布版 APK
+tools/ci.sh           CI 运行的唯一命令：各项检查、Rust 引擎、调试版或发布版 APK
 tools/gen_strings.py   从 tools/strings/*.tsv 写入 values/strings.xml 和 values-<语言>/strings.xml（十种语言）
-rust/ytclip-engine/     参考实现的 Rust 移植及其 JNI 桥接
+rust/ytclip-engine/    参考实现的 Rust 移植及其 JNI 桥接
 ```
 
 ### 隐私

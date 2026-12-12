@@ -143,11 +143,11 @@ app/src/main/java/com/khaledmmg/ytclip/
   KeepAliveService.kt  сервис переднего плана
   Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
 app/src/test/          модульные тесты чистых вспомогательных функций (запускаются ./gradlew testDebugUnitTest)
-app/src/engine/         движок: Rust через JNI, с эталоном на Kotlin в качестве запасного варианта
+app/src/engine/        движок: Rust через JNI, с эталоном на Kotlin в качестве запасного варианта
 tools/verify_apk.py    проверки APK, которые запускает tools/ci.sh
-tools/ci.sh             единственная команда, которую запускает CI: проверки, движок на Rust, отладочный или релизный APK
+tools/ci.sh           единственная команда, которую запускает CI: проверки, движок на Rust, отладочный или релизный APK
 tools/gen_strings.py   пишет values/strings.xml и values-<язык>/strings.xml (десять языков) из tools/strings/*.tsv
-rust/ytclip-engine/     порт эталона на Rust и его мост JNI
+rust/ytclip-engine/    порт эталона на Rust и его мост JNI
 ```
 
 ### Конфиденциальность

@@ -18,6 +18,9 @@ mimalloc = { version = "0.1", features = ["local_dynamic_tls"] }
 
 [profile.release]
 lto = true
+# The library is packaged as it is when the Android build finds no NDK to strip it with, so it is
+# stripped here. The JNI entry points are dynamic symbols and stay.
+strip = "symbols"
 
 [lints.clippy]
 all = { level = "warn", priority = -1 }

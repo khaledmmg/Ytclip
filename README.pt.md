@@ -143,11 +143,11 @@ app/src/main/java/com/khaledmmg/ytclip/
   KeepAliveService.kt  serviço em primeiro plano
   Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
 app/src/test/          testes de unidade dos utilitários puros (executados com ./gradlew testDebugUnitTest)
-app/src/engine/         o motor: Rust via JNI, com a referência em Kotlin como alternativa
+app/src/engine/        o motor: Rust via JNI, com a referência em Kotlin como alternativa
 tools/verify_apk.py    verificações do APK executadas por tools/ci.sh
-tools/ci.sh             o único comando que a CI executa: verificações, motor em Rust, APK de depuração ou de versão
+tools/ci.sh           o único comando que a CI executa: verificações, motor em Rust, APK de depuração ou de versão
 tools/gen_strings.py   grava values/strings.xml e values-<idioma>/strings.xml (dez idiomas) a partir de tools/strings/*.tsv
-rust/ytclip-engine/     a porta em Rust da referência e sua ponte JNI
+rust/ytclip-engine/    a porta em Rust da referência e sua ponte JNI
 ```
 
 ### Privacidade

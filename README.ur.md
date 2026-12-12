@@ -141,11 +141,11 @@ app/src/main/java/com/khaledmmg/ytclip/
   KeepAliveService.kt  فار گراؤنڈ سروس
   Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
 app/src/test/          خالص معاونین کے یونٹ ٹیسٹ (./gradlew testDebugUnitTest سے چلتے ہیں)
-app/src/engine/         انجن: JNI کے ذریعے Rust، متبادل کے طور پر Kotlin حوالے کے ساتھ
+app/src/engine/        انجن: JNI کے ذریعے Rust، متبادل کے طور پر Kotlin حوالے کے ساتھ
 tools/verify_apk.py    tools/ci.sh کی چلائی جانے والی APK جانچیں
-tools/ci.sh             CI کا چلایا جانے والا واحد کمانڈ: جانچیں، Rust انجن، ڈیبگ یا ریلیز APK
+tools/ci.sh           CI کا چلایا جانے والا واحد کمانڈ: جانچیں، Rust انجن، ڈیبگ یا ریلیز APK
 tools/gen_strings.py   tools/strings/*.tsv سے values/strings.xml اور values-<زبان>/strings.xml (دس زبانیں) لکھتا ہے
-rust/ytclip-engine/     حوالے کا Rust پورٹ اور اس کا JNI پل
+rust/ytclip-engine/    حوالے کا Rust پورٹ اور اس کا JNI پل
 ```
 
 <div dir="rtl">

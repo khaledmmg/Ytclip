@@ -158,11 +158,11 @@ app/src/main/java/com/khaledmmg/ytclip/
   KeepAliveService.kt  foreground service
   Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
 app/src/test/          unit tests for the pure helpers (run with ./gradlew testDebugUnitTest)
-app/src/engine/         the engine: Rust through JNI, with the Kotlin reference as fallback
+app/src/engine/        the engine: Rust through JNI, with the Kotlin reference as fallback
 tools/verify_apk.py    APK checks run by tools/ci.sh
-tools/ci.sh             the one command CI runs: checks, Rust engine, debug or release APK
+tools/ci.sh           the one command CI runs: checks, Rust engine, debug or release APK
 tools/gen_strings.py   writes values/strings.xml and values-<language>/strings.xml (ten languages) from tools/strings/*.tsv
-rust/ytclip-engine/     the Rust port of the reference and its JNI bridge
+rust/ytclip-engine/    the Rust port of the reference and its JNI bridge
 ```
 
 ### Privacy

@@ -139,11 +139,11 @@ app/src/main/java/com/khaledmmg/ytclip/
   KeepAliveService.kt  الخدمة الأمامية
   Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
 app/src/test/          اختبارات وحدة للأدوات المساعدة (تُشغَّل بـ ./gradlew testDebugUnitTest)
-app/src/engine/         المحرك: Rust عبر JNI، مع مرجع Kotlin بديلًا
+app/src/engine/        المحرك: Rust عبر JNI، مع مرجع Kotlin بديلًا
 tools/verify_apk.py    فحوص ملف APK التي يشغّلها tools/ci.sh
-tools/ci.sh             الأمر الوحيد الذي يشغّله CI: الفحوص ومحرك Rust وملف تصحيح أو إصدار
+tools/ci.sh           الأمر الوحيد الذي يشغّله CI: الفحوص ومحرك Rust وملف تصحيح أو إصدار
 tools/gen_strings.py   يكتب values/strings.xml وvalues-<language>/strings.xml (عشر لغات) من tools/strings/*.tsv
-rust/ytclip-engine/     نقل Rust للمرجع وجسر JNI الخاص به
+rust/ytclip-engine/    نقل Rust للمرجع وجسر JNI الخاص به
 ```
 
 ### الخصوصية

@@ -11,6 +11,12 @@ updates:
       # (library and aria2c are on 0.18.1). Remove this entry when ffmpeg is published for a newer line.
       - dependency-name: "io.github.junkfood02.youtubedl-android:ffmpeg"
         versions: [">=0.18.0"]
+  - package-ecosystem: cargo
+    directory: /rust/ytclip-engine
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    labels: [dependencies]
   - package-ecosystem: github-actions
     directory: /
     schedule:
