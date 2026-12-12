@@ -81,7 +81,7 @@ Requirements: JDK 17 and the Android SDK (compile SDK 36 with build-tools). Grad
 your own it is signed with the public development key in `keystore/ytclip-dev.p12`: anyone who can read the
 repository can build an APK that Android would accept as an update to YtClip. For a real release, create your own
 key (`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`),
-keep it private, and set these environment variables before `assembleRelease` or add the matching repository secrets
+keep it private, and set these environment variables before `tools/ci.sh --release` or add the matching repository secrets
 to the **CI** workflow:
 
 | Environment variable | GitHub secret | Meaning |

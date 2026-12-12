@@ -71,7 +71,7 @@ tools/ci.sh --release           # the same, and a signed release APK in build/di
 
 要求：JDK 17 和 Android SDK（compile SDK 36 及 build-tools）。Gradle 9.9.3 由 wrapper 提供（Android Gradle Plugin 9.5.3、Kotlin 2.5.0），其下载会通过官方 SHA-256 校验和进行验证。 `tools/ci.sh` 还需要 Rust（带 `aarch64-linux-android` 目标）、cargo-ndk 和 NDK：它会为测试和 APK 构建 Rust 引擎。
 
-*签名。* Android 拒绝安装未签名的安装包，因此发布版 APK 始终会被签名。在没有你自己密钥的情况下，它会使用 `keystore/ytclip-dev.p12` 中的公开开发密钥签名：任何能读取该仓库的人都能构建出一个 Android 会接受为 YtClip 更新的 APK。正式发布时，请创建你自己的密钥（`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`），妥善保密，并在 `assembleRelease` 之前设置以下环境变量，或将相应的仓库密钥添加到 **CI** 工作流：
+*签名。* Android 拒绝安装未签名的安装包，因此发布版 APK 始终会被签名。在没有你自己密钥的情况下，它会使用 `keystore/ytclip-dev.p12` 中的公开开发密钥签名：任何能读取该仓库的人都能构建出一个 Android 会接受为 YtClip 更新的 APK。正式发布时，请创建你自己的密钥（`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`），妥善保密，并在 `tools/ci.sh --release` 之前设置以下环境变量，或将相应的仓库密钥添加到 **CI** 工作流：
 
 | 环境变量 | GitHub 密钥 | 含义 |
 |---|---|---|

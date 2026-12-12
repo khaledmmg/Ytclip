@@ -69,7 +69,7 @@ tools/ci.sh --release           # the same, and a signed release APK in build/di
 
 المتطلبات: JDK 17 وAndroid SDK (compile SDK 36 مع build-tools). يأتي Gradle 9.9.3 من الـ wrapper (مع Android Gradle Plugin 9.5.3 وKotlin 2.5.0)، ويُتحقق من تنزيله ببصمة SHA-256 الرسمية. يحتاج `tools/ci.sh` أيضًا إلى Rust (مع هدف `aarch64-linux-android`) وcargo-ndk وNDK: فهو يبني محرك Rust للاختبارات ولملف APK.
 
-*التوقيع.* يرفض Android تثبيت أي حزمة غير موقَّعة، لذلك يُوقَّع ملف الإصدار دائمًا. وبدون مفتاحك الخاص يُوقَّع بمفتاح التطوير العام في `keystore/ytclip-dev.p12`: أي شخص يستطيع قراءة المستودع يستطيع بناء ملف يقبله Android كتحديث لـ YtClip. للإصدار الحقيقي أنشئ مفتاحك الخاص (`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`)، واحتفظ به سرًّا، واضبط متغيرات البيئة التالية قبل `assembleRelease` أو أضف الأسرار المقابلة إلى سير العمل **CI**:
+*التوقيع.* يرفض Android تثبيت أي حزمة غير موقَّعة، لذلك يُوقَّع ملف الإصدار دائمًا. وبدون مفتاحك الخاص يُوقَّع بمفتاح التطوير العام في `keystore/ytclip-dev.p12`: أي شخص يستطيع قراءة المستودع يستطيع بناء ملف يقبله Android كتحديث لـ YtClip. للإصدار الحقيقي أنشئ مفتاحك الخاص (`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`)، واحتفظ به سرًّا، واضبط متغيرات البيئة التالية قبل `tools/ci.sh --release` أو أضف الأسرار المقابلة إلى سير العمل **CI**:
 
 | متغير البيئة | سر GitHub | المعنى |
 |---|---|---|

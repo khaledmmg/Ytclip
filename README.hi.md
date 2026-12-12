@@ -69,7 +69,7 @@ tools/ci.sh --release           # the same, and a signed release APK in build/di
 
 आवश्यकताएँ: JDK 17 और Android SDK (build-tools के साथ compile SDK 36)। Gradle 9.9.3 wrapper से आता है (Android Gradle Plugin 9.5.3, Kotlin 2.5.0), और उसका डाउनलोड आधिकारिक SHA-256 चेकसम से जाँचा जाता है। `tools/ci.sh` को Rust (`aarch64-linux-android` टार्गेट के साथ), cargo-ndk और एक NDK भी चाहिए: यह टेस्ट के लिए और APK के लिए Rust इंजन बनाता है।
 
-*हस्ताक्षर।* Android बिना हस्ताक्षर वाला पैकेज इंस्टॉल नहीं करता, इसलिए रिलीज़ APK पर हमेशा हस्ताक्षर होते हैं। आपकी अपनी कुंजी के बिना यह `keystore/ytclip-dev.p12` की सार्वजनिक डेवलपमेंट कुंजी से हस्ताक्षरित होता है: जो कोई भी यह रिपॉज़िटरी पढ़ सकता है वह ऐसा APK बना सकता है जिसे Android YtClip के अपडेट के रूप में स्वीकार करेगा। असली रिलीज़ के लिए अपनी कुंजी बनाएँ (`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`), उसे गुप्त रखें, और `assembleRelease` से पहले ये पर्यावरण चर सेट करें या संबंधित रिपॉज़िटरी सीक्रेट **CI** वर्कफ़्लो में जोड़ें:
+*हस्ताक्षर।* Android बिना हस्ताक्षर वाला पैकेज इंस्टॉल नहीं करता, इसलिए रिलीज़ APK पर हमेशा हस्ताक्षर होते हैं। आपकी अपनी कुंजी के बिना यह `keystore/ytclip-dev.p12` की सार्वजनिक डेवलपमेंट कुंजी से हस्ताक्षरित होता है: जो कोई भी यह रिपॉज़िटरी पढ़ सकता है वह ऐसा APK बना सकता है जिसे Android YtClip के अपडेट के रूप में स्वीकार करेगा। असली रिलीज़ के लिए अपनी कुंजी बनाएँ (`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`), उसे गुप्त रखें, और `tools/ci.sh --release` से पहले ये पर्यावरण चर सेट करें या संबंधित रिपॉज़िटरी सीक्रेट **CI** वर्कफ़्लो में जोड़ें:
 
 | पर्यावरण चर | GitHub सीक्रेट | अर्थ |
 |---|---|---|
