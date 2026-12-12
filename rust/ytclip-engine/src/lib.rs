@@ -311,10 +311,13 @@ fn string_arg(env: &mut jni::Env, s: &jni::objects::JString) -> Option<String> {
         return None;
     }
     let raw = env.get_raw();
+    // SAFETY: `raw` is this thread's JNIEnv, so it points at the function table the JVM filled;
+    // jni-sys 0.4 keeps the JNI 1.1 functions of that table under `v1_1` and the 1.2 ones under
+    // `v1_2`.
+    let table: *const jni::sys::JNINativeInterface_ = unsafe { *raw };
     let mut stack = [0u16; 128];
-    // SAFETY: `raw` is this thread's JNIEnv and `s` a live, non-null String reference; the JVM
-    // fills every entry of the function table.
-    let len = unsafe { ((**raw).GetStringLength?)(raw, s.as_raw()) };
+    // SAFETY: as above, and `s` is a live, non-null String reference.
+    let len = unsafe { ((*table).v1_1.GetStringLength)(raw, s.as_raw()) };
     if len < 0 || env.exception_check() {
         return None;
     }
@@ -327,7 +330,7 @@ fn string_arg(env: &mut jni::Env, s: &jni::objects::JString) -> Option<String> {
         &mut heap
     };
     // SAFETY: as above; `units` holds exactly `len` UTF-16 code units.
-    unsafe { ((**raw).GetStringRegion?)(raw, s.as_raw(), 0, len, units.as_mut_ptr()) };
+    unsafe { ((*table).v1_2.GetStringRegion)(raw, s.as_raw(), 0, len, units.as_mut_ptr()) };
     if env.exception_check() {
         return None;
     }
@@ -355,12 +358,11 @@ fn java_string<'local>(env: &mut jni::Env<'local>, text: &str) -> jni::objects::
         return jni::objects::JString::default();
     };
     let raw = env.get_raw();
-    // SAFETY: `raw` is this thread's JNIEnv, valid for the call.
-    let Some(new_string) = (unsafe { (**raw).NewString }) else {
-        return jni::objects::JString::default();
-    };
+    // SAFETY: `raw` is this thread's JNIEnv, valid for the call, and points at the function table
+    // the JVM filled; jni-sys 0.4 keeps the JNI 1.1 functions of that table under `v1_1`.
+    let table: *const jni::sys::JNINativeInterface_ = unsafe { *raw };
     // SAFETY: `units` holds `len` UTF-16 code units, read during the call only.
-    let string = unsafe { new_string(raw, units.as_ptr(), len) };
+    let string = unsafe { ((*table).v1_1.NewString)(raw, units.as_ptr(), len) };
     if string.is_null() {
         jni::objects::JString::default()
     } else {
@@ -744,9 +746,9 @@ pub extern "system" fn Java_rustanything_YtclipEngineNative_w_1aria2cLine<'local
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_rustanything_YtclipEngineNative_w_1blockedFlags<'local>(mut env: jni::EnvUnowned<'local>, _class: jni::objects::JClass<'local>, args: jni::objects::JByteArray<'local>, slot: jni::objects::JObjectArray<'local, jni::objects::JString<'local>>) -> jni::objects::JByteArray<'local> {
     entry(&mut env, |env| {
-        let Ok(input) = env.convert_byte_array(&args) else {
+        if env.convert_byte_array(&args).is_err() {
             return jni::objects::JByteArray::default();
-        };
+        }
         let result = run(|| {
             let w = &mut wire::Writer::default();
             let out = &port::blocked_flags()?;
