@@ -69,6 +69,7 @@ jobs:
 
       # Only the Rust engine is compiled with the NDK; the other native libraries come prebuilt.
       - name: Set up the Android NDK
+        id: ndk
         uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779 # v1.6.0
         with:
           ndk-version: r27d
@@ -77,6 +78,8 @@ jobs:
         run: cargo install cargo-ndk --version 4.1.2 --locked
 
       - name: Run the checks
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
         run: bash tools/ci.sh
 
       - name: Keep the build report
@@ -128,6 +131,7 @@ jobs:
           targets: aarch64-linux-android
 
       - name: Set up the Android NDK
+        id: ndk
         uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779 # v1.6.0
         with:
           ndk-version: r27d
@@ -137,6 +141,7 @@ jobs:
 
       - name: Build the release APK and publish it
         env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
           GH_TOKEN: ${{ github.token }}
           YTCLIP_KEYSTORE_BASE64: ${{ secrets.YTCLIP_KEYSTORE_BASE64 }}
           YTCLIP_KEYSTORE_PASSWORD: ${{ secrets.YTCLIP_KEYSTORE_PASSWORD }}

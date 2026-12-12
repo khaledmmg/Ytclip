@@ -98,8 +98,10 @@ for abi in ${abis//,/ }; do
         *) echo "tools/ci.sh: unknown ABI '$abi' (arm64-v8a, armeabi-v7a or x86_64)" >&2; exit 2 ;;
     esac
 done
-cargo ndk ${ndk_targets[@]+"${ndk_targets[@]}"} -o app/src/main/jniLibs build --release \
-    --manifest-path rust/ytclip-engine/Cargo.toml 2>&1 | tee "$logs/cargo-android.log"
+# cargo-ndk reads the manifest from the directory it is started in, so it runs inside the crate.
+root=$PWD
+(cd rust/ytclip-engine && cargo ndk ${ndk_targets[@]+"${ndk_targets[@]}"} \
+    -o "$root/app/src/main/jniLibs" build --release) 2>&1 | tee "$logs/cargo-android.log"
 
 step "Unit tests (the Kotlin reference and the Rust engine)"
 ./gradlew testDebugUnitTest "${gradle_args[@]}" 2>&1 | tee "$logs/tests.log"
