@@ -54,24 +54,22 @@ YtClip के लिए **Android 10 (API 29) या नया** और **arm64-
 **क्लाउड में बिल्ड करें (Android Studio के बिना)**
 
 1. GitHub पर इस रिपॉज़िटरी को फ़ोर्क करें (या इसे अपनी रिपॉज़िटरी में भेजें)।
-2. **Actions → Build APK → Run workflow** खोलें। यह वर्कफ़्लो यूनिट टेस्ट और Android lint चलाता है, छोटा किया गया रिलीज़ APK बनाता है, उसकी जाँच करता है और उसका SHA-256 चेकसम लिखता है।
+2. **Actions → CI → Run workflow** खोलें। यह वर्कफ़्लो यूनिट टेस्ट और Android lint चलाता है, छोटा किया गया रिलीज़ APK बनाता है, उसकी जाँच करता है और उसका SHA-256 चेकसम लिखता है।
 3. *publish* चालू होने पर, `v<संस्करण>` टैग वाली GitHub **Release** बनती है जिसमें हस्ताक्षरित APK, चेकसम और सत्यापन रिपोर्ट होती है। *publish* बंद होने पर, उस रन के **Artifacts** से APK डाउनलोड करें (`ytclip-release-apk`)।
-4. **Verify Android build** वर्कफ़्लो हर push और pull request पर चलता है और डीबग APK (`ytclip-debug-apk`) 7 दिन तक रखता है।
+4. **CI** वर्कफ़्लो हर push और pull request पर चलता है और डीबग APK (`ytclip-debug-apk`) 7 दिन तक रखता है।
 
 **अपने कंप्यूटर पर बिल्ड करें**
 
 ```bash
 git clone <repository-url>
 cd YtClip
-./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
-./gradlew assembleRelease        # shrunk with R8 and signed
-./gradlew testDebugUnitTest lintDebug
-python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts
+tools/ci.sh                     # every check CI runs, and a debug APK with the Rust engine
+tools/ci.sh --release           # the same, and a signed release APK in build/dist/
 ```
 
-आवश्यकताएँ: JDK 17 और Android SDK (build-tools के साथ compile SDK 36)। Gradle 9.9.3 wrapper से आता है (Android Gradle Plugin 9.5.3, Kotlin 2.5.0), और उसका डाउनलोड आधिकारिक SHA-256 चेकसम से जाँचा जाता है।
+आवश्यकताएँ: JDK 17 और Android SDK (build-tools के साथ compile SDK 36)। Gradle 9.9.3 wrapper से आता है (Android Gradle Plugin 9.5.3, Kotlin 2.5.0), और उसका डाउनलोड आधिकारिक SHA-256 चेकसम से जाँचा जाता है। `tools/ci.sh` को Rust (`aarch64-linux-android` टार्गेट के साथ), cargo-ndk और एक NDK भी चाहिए: यह टेस्ट के लिए और APK के लिए Rust इंजन बनाता है।
 
-*हस्ताक्षर।* Android बिना हस्ताक्षर वाला पैकेज इंस्टॉल नहीं करता, इसलिए रिलीज़ APK पर हमेशा हस्ताक्षर होते हैं। आपकी अपनी कुंजी के बिना यह `keystore/ytclip-dev.p12` की सार्वजनिक डेवलपमेंट कुंजी से हस्ताक्षरित होता है: जो कोई भी यह रिपॉज़िटरी पढ़ सकता है वह ऐसा APK बना सकता है जिसे Android YtClip के अपडेट के रूप में स्वीकार करेगा। असली रिलीज़ के लिए अपनी कुंजी बनाएँ (`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`), उसे गुप्त रखें, और `assembleRelease` से पहले ये पर्यावरण चर सेट करें या संबंधित रिपॉज़िटरी सीक्रेट **Build APK** वर्कफ़्लो में जोड़ें:
+*हस्ताक्षर।* Android बिना हस्ताक्षर वाला पैकेज इंस्टॉल नहीं करता, इसलिए रिलीज़ APK पर हमेशा हस्ताक्षर होते हैं। आपकी अपनी कुंजी के बिना यह `keystore/ytclip-dev.p12` की सार्वजनिक डेवलपमेंट कुंजी से हस्ताक्षरित होता है: जो कोई भी यह रिपॉज़िटरी पढ़ सकता है वह ऐसा APK बना सकता है जिसे Android YtClip के अपडेट के रूप में स्वीकार करेगा। असली रिलीज़ के लिए अपनी कुंजी बनाएँ (`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`), उसे गुप्त रखें, और `tools/ci.sh --release` से पहले ये पर्यावरण चर सेट करें या संबंधित रिपॉज़िटरी सीक्रेट **CI** वर्कफ़्लो में जोड़ें:
 
 | पर्यावरण चर | GitHub सीक्रेट | अर्थ |
 |---|---|---|
@@ -85,18 +83,17 @@ python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-f
 *एमुलेटर / x86_64।* APK में केवल `arm64-v8a` नेटिव लाइब्रेरी हैं। x86_64 एमुलेटर के लिए दोनों ABI बनाएँ:
 
 ```bash
-./gradlew assembleDebug -Pytclip.abis=arm64-v8a,x86_64
-python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts --allow-abi x86_64
+YTCLIP_ABIS=arm64-v8a,x86_64 tools/ci.sh
 ```
 
 ### वर्कफ़्लो
 
 | वर्कफ़्लो | कब | क्या करता है |
 |---|---|---|
-| **Verify Android build** (`.github/workflows/verify.yml`) | `main` पर push और pull request, या मैन्युअल | यूनिट टेस्ट, Android lint, डीबग APK, APK सत्यापन; केवल-पढ़ने की अनुमतियाँ |
-| **Build APK** (`.github/workflows/build.yml`) | मैन्युअल | टेस्ट, lint, हस्ताक्षरित या बिना हस्ताक्षर वाला रिलीज़ APK, सत्यापन, चेकसम, वैकल्पिक GitHub रिलीज़ `v<versionName>` |
+| **CI** (`.github/workflows/ci.yml`), job `verify` | `main` पर push और pull request, या मैन्युअल | यूनिट टेस्ट, Android lint, डीबग APK, APK सत्यापन; केवल-पढ़ने की अनुमतियाँ |
+| **CI** (`.github/workflows/ci.yml`), job `release` | मैन्युअल | टेस्ट, lint, हस्ताक्षरित या बिना हस्ताक्षर वाला रिलीज़ APK, सत्यापन, चेकसम, वैकल्पिक GitHub रिलीज़ `v<versionName>` |
 
-सभी तृतीय-पक्ष एक्शन किसी निश्चित कमिट पर पिन किए गए हैं और Dependabot उन्हें Gradle निर्भरताओं के साथ हर हफ़्ते अपडेट करता है।
+सभी तृतीय-पक्ष एक्शन किसी निश्चित कमिट पर पिन किए गए हैं और Dependabot उन्हें Gradle निर्भरताओं के साथ हर हफ़्ते अपडेट करता है। दोनों जॉब `tools/ci.sh` चलाते हैं, जो Rust इंजन भी बनाता है और उसके उत्तरों की तुलना Kotlin संदर्भ से करता है।
 
 ### ऐप का उपयोग
 1. **ब्राउज़** → कोई वीडियो खोलें (या होम पर लिंक चिपकाएँ) → **डाउनलोड** टैप करें।
@@ -140,10 +137,13 @@ app/src/main/java/com/khaledmmg/ytclip/
   MediaStoreSave.kt    पूरी फ़ाइल को Movies/ या Music/ में लिखना
   Notifier.kt          प्रगति और "सहेजा गया" सूचनाएँ
   KeepAliveService.kt  फ़ोरग्राउंड सर्विस
-  Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, ProgressParse.kt, FastMeta.kt, SpeedGraphView.kt
+  Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
 app/src/test/          शुद्ध सहायकों के यूनिट टेस्ट (./gradlew testDebugUnitTest से चलते हैं)
-tools/verify_apk.py    दोनों वर्कफ़्लो द्वारा उपयोग की जाने वाली APK जाँचें
+app/src/engine/        इंजन: JNI के ज़रिए Rust, विकल्प के रूप में Kotlin संदर्भ के साथ
+tools/verify_apk.py    tools/ci.sh द्वारा चलाई जाने वाली APK जाँचें
+tools/ci.sh           CI द्वारा चलाया जाने वाला एकमात्र कमांड: जाँचें, Rust इंजन, डीबग या रिलीज़ APK
 tools/gen_strings.py   tools/strings/*.tsv से values/strings.xml और values-<भाषा>/strings.xml (दस भाषाएँ) लिखता है
+rust/ytclip-engine/    संदर्भ का Rust पोर्ट और उसका JNI ब्रिज
 ```
 
 ### गोपनीयता

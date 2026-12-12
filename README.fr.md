@@ -58,24 +58,22 @@ YtClip nécessite **Android 10 (API 29) ou plus récent** sur un appareil **arm6
 **Compiler dans le cloud (sans Android Studio)**
 
 1. Forkez ce dépôt sur GitHub (ou poussez-le vers votre propre dépôt).
-2. Ouvrez **Actions → Build APK → Run workflow**. Le workflow exécute les tests unitaires et Android lint, compile l'APK de version réduit, le vérifie et écrit sa somme de contrôle SHA-256.
+2. Ouvrez **Actions → CI → Run workflow**. Le workflow exécute les tests unitaires et Android lint, compile l'APK de version réduit, le vérifie et écrit sa somme de contrôle SHA-256.
 3. Avec *publish* activé, une **Release** GitHub étiquetée `v<version>` est créée avec l'APK signé, la somme de contrôle et le rapport de vérification. Avec *publish* désactivé, téléchargez l'APK depuis les **Artifacts** de l'exécution (`ytclip-release-apk`).
-4. Le workflow **Verify Android build** s'exécute à chaque push et pull request et conserve un APK de débogage (`ytclip-debug-apk`) pendant 7 jours.
+4. Le workflow **CI** s'exécute à chaque push et pull request et conserve un APK de débogage (`ytclip-debug-apk`) pendant 7 jours.
 
 **Compiler sur votre ordinateur**
 
 ```bash
 git clone <repository-url>
 cd YtClip
-./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
-./gradlew assembleRelease        # shrunk with R8 and signed
-./gradlew testDebugUnitTest lintDebug
-python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts
+tools/ci.sh                     # every check CI runs, and a debug APK with the Rust engine
+tools/ci.sh --release           # the same, and a signed release APK in build/dist/
 ```
 
-Prérequis : JDK 17 et le SDK Android (compile SDK 36 avec build-tools). Gradle 9.9.3 provient du wrapper (Android Gradle Plugin 9.5.3, Kotlin 2.5.0), et son téléchargement est vérifié avec la somme de contrôle SHA-256 officielle.
+Prérequis : JDK 17 et le SDK Android (compile SDK 36 avec build-tools). Gradle 9.9.3 provient du wrapper (Android Gradle Plugin 9.5.3, Kotlin 2.5.0), et son téléchargement est vérifié avec la somme de contrôle SHA-256 officielle. `tools/ci.sh` a aussi besoin de Rust (avec la cible `aarch64-linux-android`), de cargo-ndk et d'un NDK : il compile le moteur Rust pour les tests et pour l'APK.
 
-*Signature.* Android refuse d'installer un paquet non signé, donc l'APK de version est toujours signé. Sans clé de votre part, il est signé avec la clé de développement publique de `keystore/ytclip-dev.p12` : toute personne pouvant lire le dépôt peut compiler un APK qu'Android accepterait comme mise à jour de YtClip. Pour une vraie version, créez votre propre clé (`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`), gardez-la privée, et définissez ces variables d'environnement avant `assembleRelease` ou ajoutez les secrets correspondants du dépôt au workflow **Build APK** :
+*Signature.* Android refuse d'installer un paquet non signé, donc l'APK de version est toujours signé. Sans clé de votre part, il est signé avec la clé de développement publique de `keystore/ytclip-dev.p12` : toute personne pouvant lire le dépôt peut compiler un APK qu'Android accepterait comme mise à jour de YtClip. Pour une vraie version, créez votre propre clé (`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`), gardez-la privée, et définissez ces variables d'environnement avant `tools/ci.sh --release` ou ajoutez les secrets correspondants du dépôt au workflow **CI** :
 
 | Variable d'environnement | Secret GitHub | Signification |
 |---|---|---|
@@ -89,18 +87,17 @@ Un APK signé avec votre propre clé ne peut pas mettre à jour un APK signé av
 *Émulateur / x86_64.* L'APK ne contient que des bibliothèques natives `arm64-v8a`. Pour un émulateur x86_64, compilez les deux ABI :
 
 ```bash
-./gradlew assembleDebug -Pytclip.abis=arm64-v8a,x86_64
-python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts --allow-abi x86_64
+YTCLIP_ABIS=arm64-v8a,x86_64 tools/ci.sh
 ```
 
 ### Workflows
 
 | Workflow | Quand | Ce qu'il fait |
 |---|---|---|
-| **Verify Android build** (`.github/workflows/verify.yml`) | push et pull request sur `main`, ou manuel | tests unitaires, Android lint, APK de débogage, vérification de l'APK ; permissions en lecture seule |
-| **Build APK** (`.github/workflows/build.yml`) | manuel | tests, lint, APK de version signé/non signé, vérification, somme de contrôle, version GitHub facultative `v<versionName>` |
+| **CI** (`.github/workflows/ci.yml`), job `verify` | push et pull request sur `main`, ou manuel | tests unitaires, Android lint, APK de débogage, vérification de l'APK ; permissions en lecture seule |
+| **CI** (`.github/workflows/ci.yml`), job `release` | manuel | tests, lint, APK de version signé/non signé, vérification, somme de contrôle, version GitHub facultative `v<versionName>` |
 
-Toutes les actions tierces sont épinglées à un commit et mises à jour chaque semaine par Dependabot, avec les dépendances Gradle.
+Toutes les actions tierces sont épinglées à un commit et mises à jour chaque semaine par Dependabot, avec les dépendances Gradle. Les deux jobs exécutent `tools/ci.sh`, qui compile aussi le moteur Rust et compare ses réponses à la référence Kotlin.
 
 ### Utiliser l'application
 1. **Explorer** → ouvrez une vidéo (ou collez un lien sur l'accueil) → touchez **Télécharger**.
@@ -144,10 +141,13 @@ app/src/main/java/com/khaledmmg/ytclip/
   MediaStoreSave.kt    écriture du fichier terminé dans Movies/ ou Music/
   Notifier.kt          notifications de progression et « enregistré »
   KeepAliveService.kt  service au premier plan
-  Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, ProgressParse.kt, FastMeta.kt, SpeedGraphView.kt
+  Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
 app/src/test/          tests unitaires des utilitaires purs (exécutés avec ./gradlew testDebugUnitTest)
-tools/verify_apk.py    vérifications de l'APK utilisées par les deux workflows
+app/src/engine/        le moteur : Rust via JNI, avec la référence Kotlin en repli
+tools/verify_apk.py    vérifications de l'APK exécutées par tools/ci.sh
+tools/ci.sh           la seule commande exécutée par la CI : vérifications, moteur Rust, APK de débogage ou de version
 tools/gen_strings.py   écrit values/strings.xml et values-<langue>/strings.xml (dix langues) à partir de tools/strings/*.tsv
+rust/ytclip-engine/    le portage Rust de la référence et son pont JNI
 ```
 
 ### Confidentialité

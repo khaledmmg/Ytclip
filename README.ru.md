@@ -58,24 +58,22 @@ YtClip сочетает мощь **yt-dlp** с интерфейсом в дух�
 **Сборка в облаке (без Android Studio)**
 
 1. Сделайте форк этого репозитория на GitHub (или загрузите его в свой репозиторий).
-2. Откройте **Actions → Build APK → Run workflow**. Рабочий процесс запускает модульные тесты и Android lint, собирает уменьшенный релизный APK, проверяет его и записывает его контрольную сумму SHA-256.
+2. Откройте **Actions → CI → Run workflow**. Рабочий процесс запускает модульные тесты и Android lint, собирает уменьшенный релизный APK, проверяет его и записывает его контрольную сумму SHA-256.
 3. Если параметр *publish* включён, создаётся **Release** на GitHub с меткой `v<версия>`, содержащий подписанный APK, контрольную сумму и отчёт о проверке. Если *publish* выключен, скачайте APK из **Artifacts** запуска (`ytclip-release-apk`).
-4. Рабочий процесс **Verify Android build** запускается при каждом push и pull request и хранит отладочный APK (`ytclip-debug-apk`) 7 дней.
+4. Рабочий процесс **CI** запускается при каждом push и pull request и хранит отладочный APK (`ytclip-debug-apk`) 7 дней.
 
 **Сборка на своём компьютере**
 
 ```bash
 git clone <repository-url>
 cd YtClip
-./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
-./gradlew assembleRelease        # shrunk with R8 and signed
-./gradlew testDebugUnitTest lintDebug
-python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts
+tools/ci.sh                     # every check CI runs, and a debug APK with the Rust engine
+tools/ci.sh --release           # the same, and a signed release APK in build/dist/
 ```
 
-Требования: JDK 17 и Android SDK (compile SDK 36 с build-tools). Gradle 9.9.3 поставляется через wrapper (Android Gradle Plugin 9.5.3, Kotlin 2.5.0), а его загрузка проверяется по официальной контрольной сумме SHA-256.
+Требования: JDK 17 и Android SDK (compile SDK 36 с build-tools). Gradle 9.9.3 поставляется через wrapper (Android Gradle Plugin 9.5.3, Kotlin 2.5.0), а его загрузка проверяется по официальной контрольной сумме SHA-256. `tools/ci.sh` также нужен Rust (с целью `aarch64-linux-android`), cargo-ndk и NDK: он собирает движок на Rust для тестов и для APK.
 
-*Подпись.* Android отказывается устанавливать неподписанный пакет, поэтому релизный APK всегда подписан. Без вашего собственного ключа он подписывается публичным ключом разработки из `keystore/ytclip-dev.p12`: любой, кто может прочитать репозиторий, может собрать APK, который Android примет как обновление YtClip. Для настоящего релиза создайте свой ключ (`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`), храните его в тайне и задайте эти переменные окружения перед `assembleRelease` или добавьте соответствующие секреты репозитория в рабочий процесс **Build APK**:
+*Подпись.* Android отказывается устанавливать неподписанный пакет, поэтому релизный APK всегда подписан. Без вашего собственного ключа он подписывается публичным ключом разработки из `keystore/ytclip-dev.p12`: любой, кто может прочитать репозиторий, может собрать APK, который Android примет как обновление YtClip. Для настоящего релиза создайте свой ключ (`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`), храните его в тайне и задайте эти переменные окружения перед `tools/ci.sh --release` или добавьте соответствующие секреты репозитория в рабочий процесс **CI**:
 
 | Переменная окружения | Секрет GitHub | Значение |
 |---|---|---|
@@ -89,18 +87,17 @@ APK, подписанный вашим собственным ключом, не
 *Эмулятор / x86_64.* APK содержит только нативные библиотеки `arm64-v8a`. Для эмулятора x86_64 соберите обе ABI:
 
 ```bash
-./gradlew assembleDebug -Pytclip.abis=arm64-v8a,x86_64
-python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts --allow-abi x86_64
+YTCLIP_ABIS=arm64-v8a,x86_64 tools/ci.sh
 ```
 
 ### Рабочие процессы
 
 | Рабочий процесс | Когда | Что делает |
 |---|---|---|
-| **Verify Android build** (`.github/workflows/verify.yml`) | push и pull request в `main`, либо вручную | модульные тесты, Android lint, отладочный APK, проверка APK; права только на чтение |
-| **Build APK** (`.github/workflows/build.yml`) | вручную | тесты, lint, подписанный или неподписанный релизный APK, проверка, контрольная сумма, необязательный релиз GitHub `v<versionName>` |
+| **CI** (`.github/workflows/ci.yml`), job `verify` | push и pull request в `main`, либо вручную | модульные тесты, Android lint, отладочный APK, проверка APK; права только на чтение |
+| **CI** (`.github/workflows/ci.yml`), job `release` | вручную | тесты, lint, подписанный или неподписанный релизный APK, проверка, контрольная сумма, необязательный релиз GitHub `v<versionName>` |
 
-Все сторонние действия закреплены за конкретным коммитом и еженедельно обновляются Dependabot вместе с зависимостями Gradle.
+Все сторонние действия закреплены за конкретным коммитом и еженедельно обновляются Dependabot вместе с зависимостями Gradle. Оба задания запускают `tools/ci.sh`, который также собирает движок на Rust и сравнивает его ответы с эталоном на Kotlin.
 
 ### Как пользоваться приложением
 1. **Обзор** → откройте видео (или вставьте ссылку на главной) → нажмите **Скачать**.
@@ -144,10 +141,13 @@ app/src/main/java/com/khaledmmg/ytclip/
   MediaStoreSave.kt    запись готового файла в Movies/ или Music/
   Notifier.kt          уведомления о прогрессе и о сохранении
   KeepAliveService.kt  сервис переднего плана
-  Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, ProgressParse.kt, FastMeta.kt, SpeedGraphView.kt
+  Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
 app/src/test/          модульные тесты чистых вспомогательных функций (запускаются ./gradlew testDebugUnitTest)
-tools/verify_apk.py    проверки APK, используемые обоими рабочими процессами
+app/src/engine/        движок: Rust через JNI, с эталоном на Kotlin в качестве запасного варианта
+tools/verify_apk.py    проверки APK, которые запускает tools/ci.sh
+tools/ci.sh           единственная команда, которую запускает CI: проверки, движок на Rust, отладочный или релизный APK
 tools/gen_strings.py   пишет values/strings.xml и values-<язык>/strings.xml (десять языков) из tools/strings/*.tsv
+rust/ytclip-engine/    порт эталона на Rust и его мост JNI
 ```
 
 ### Конфиденциальность

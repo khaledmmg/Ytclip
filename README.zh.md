@@ -56,24 +56,22 @@ YtClip 需要 **Android 10（API 29）或更高版本**，设备架构为 **arm6
 **在云端构建（无需 Android Studio）**
 
 1. 在 GitHub 上 Fork 本仓库（或将其推送到你自己的仓库）。
-2. 打开 **Actions → Build APK → Run workflow**。该工作流会运行单元测试和 Android lint，构建精简后的发布版 APK，校验它并写入其 SHA-256 校验和。
+2. 打开 **Actions → CI → Run workflow**。该工作流会运行单元测试和 Android lint，构建精简后的发布版 APK，校验它并写入其 SHA-256 校验和。
 3. 启用 *publish* 时，会创建带 `v<版本>` 标签的 GitHub **Release**，其中包含已签名的 APK、校验和和校验报告。关闭 *publish* 时，可从该次运行的 **Artifacts** 中下载 APK（`ytclip-release-apk`）。
-4. **Verify Android build** 工作流会在每次 push 和 pull request 时运行，并保留调试版 APK（`ytclip-debug-apk`）7 天。
+4. **CI** 工作流会在每次 push 和 pull request 时运行，并保留调试版 APK（`ytclip-debug-apk`）7 天。
 
 **在自己的电脑上构建**
 
 ```bash
 git clone <repository-url>
 cd YtClip
-./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
-./gradlew assembleRelease        # shrunk with R8 and signed
-./gradlew testDebugUnitTest lintDebug
-python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts
+tools/ci.sh                     # every check CI runs, and a debug APK with the Rust engine
+tools/ci.sh --release           # the same, and a signed release APK in build/dist/
 ```
 
-要求：JDK 17 和 Android SDK（compile SDK 36 及 build-tools）。Gradle 9.9.3 由 wrapper 提供（Android Gradle Plugin 9.5.3、Kotlin 2.5.0），其下载会通过官方 SHA-256 校验和进行验证。
+要求：JDK 17 和 Android SDK（compile SDK 36 及 build-tools）。Gradle 9.9.3 由 wrapper 提供（Android Gradle Plugin 9.5.3、Kotlin 2.5.0），其下载会通过官方 SHA-256 校验和进行验证。 `tools/ci.sh` 还需要 Rust（带 `aarch64-linux-android` 目标）、cargo-ndk 和 NDK：它会为测试和 APK 构建 Rust 引擎。
 
-*签名。* Android 拒绝安装未签名的安装包，因此发布版 APK 始终会被签名。在没有你自己密钥的情况下，它会使用 `keystore/ytclip-dev.p12` 中的公开开发密钥签名：任何能读取该仓库的人都能构建出一个 Android 会接受为 YtClip 更新的 APK。正式发布时，请创建你自己的密钥（`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`），妥善保密，并在 `assembleRelease` 之前设置以下环境变量，或将相应的仓库密钥添加到 **Build APK** 工作流：
+*签名。* Android 拒绝安装未签名的安装包，因此发布版 APK 始终会被签名。在没有你自己密钥的情况下，它会使用 `keystore/ytclip-dev.p12` 中的公开开发密钥签名：任何能读取该仓库的人都能构建出一个 Android 会接受为 YtClip 更新的 APK。正式发布时，请创建你自己的密钥（`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`），妥善保密，并在 `tools/ci.sh --release` 之前设置以下环境变量，或将相应的仓库密钥添加到 **CI** 工作流：
 
 | 环境变量 | GitHub 密钥 | 含义 |
 |---|---|---|
@@ -87,18 +85,17 @@ python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-f
 *模拟器 / x86_64。* 该 APK 仅包含 `arm64-v8a` 原生库。若要在 x86_64 模拟器上使用，请同时构建两种 ABI：
 
 ```bash
-./gradlew assembleDebug -Pytclip.abis=arm64-v8a,x86_64
-python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts --allow-abi x86_64
+YTCLIP_ABIS=arm64-v8a,x86_64 tools/ci.sh
 ```
 
 ### 工作流
 
 | 工作流 | 触发时机 | 作用 |
 |---|---|---|
-| **Verify Android build**（`.github/workflows/verify.yml`） | 向 `main` 的 push 和 pull request，或手动触发 | 单元测试、Android lint、调试版 APK、APK 校验；只读权限 |
-| **Build APK**（`.github/workflows/build.yml`） | 手动触发 | 测试、lint、已签名或未签名的发布版 APK、校验、校验和、可选的 GitHub 发布 `v<versionName>` |
+| **CI**（`.github/workflows/ci.yml`）, job `verify` | 向 `main` 的 push 和 pull request，或手动触发 | 单元测试、Android lint、调试版 APK、APK 校验；只读权限 |
+| **CI**（`.github/workflows/ci.yml`）, job `release` | 手动触发 | 测试、lint、已签名或未签名的发布版 APK、校验、校验和、可选的 GitHub 发布 `v<versionName>` |
 
-所有第三方 Action 都固定到具体提交，并由 Dependabot 每周更新，Gradle 依赖也是如此。
+所有第三方 Action 都固定到具体提交，并由 Dependabot 每周更新，Gradle 依赖也是如此。 两个作业都运行 `tools/ci.sh`，它还会构建 Rust 引擎，并将其结果与 Kotlin 参考实现进行比较。
 
 ### 使用应用
 1. **浏览** → 打开一个视频（或在主页粘贴链接）→ 点击 **下载**。
@@ -142,10 +139,13 @@ app/src/main/java/com/khaledmmg/ytclip/
   MediaStoreSave.kt    将完成的文件写入 Movies/ 或 Music/
   Notifier.kt          进度与“已保存”通知
   KeepAliveService.kt  前台服务
-  Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, ProgressParse.kt, FastMeta.kt, SpeedGraphView.kt
+  Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
 app/src/test/          纯辅助函数的单元测试（通过 ./gradlew testDebugUnitTest 运行）
-tools/verify_apk.py    两个工作流使用的 APK 检查
+app/src/engine/        引擎：通过 JNI 调用 Rust，并以 Kotlin 参考实现作为回退
+tools/verify_apk.py    由 tools/ci.sh 运行的 APK 检查
+tools/ci.sh           CI 运行的唯一命令：各项检查、Rust 引擎、调试版或发布版 APK
 tools/gen_strings.py   从 tools/strings/*.tsv 写入 values/strings.xml 和 values-<语言>/strings.xml（十种语言）
+rust/ytclip-engine/    参考实现的 Rust 移植及其 JNI 桥接
 ```
 
 ### 隐私

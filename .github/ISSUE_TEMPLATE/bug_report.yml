@@ -1,0 +1,50 @@
+name: Bug report
+description: Something in the app does not work as it should
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please fill in what you know; a guess is better than nothing.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did the app do, and what did you expect instead?
+      placeholder: I tapped Download on a 4K video and the app closed.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: Shown at the bottom of the Settings tab.
+      placeholder: "11.1"
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android version and device
+      placeholder: Android 14, Pixel 8
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The last lines of the app log, if you have them (Settings, then share the log).
+      render: shell
+    validations:
+      required: false

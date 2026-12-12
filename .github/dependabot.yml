@@ -7,10 +7,16 @@ updates:
     open-pull-requests-limit: 5
     labels: [dependencies]
     ignore:
-      # The 0.18.x line of youtubedl-android publishes no ffmpeg artifact: the app stays on 0.17.2 for ffmpeg
+      # The 0.18.x line of youtubedl-android publishes no ffmpeg artifact: the app stays on 0.17.4 for ffmpeg
       # (library and aria2c are on 0.18.1). Remove this entry when ffmpeg is published for a newer line.
       - dependency-name: "io.github.junkfood02.youtubedl-android:ffmpeg"
         versions: [">=0.18.0"]
+  - package-ecosystem: cargo
+    directory: /rust/ytclip-engine
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    labels: [dependencies]
   - package-ecosystem: github-actions
     directory: /
     schedule:

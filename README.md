@@ -58,12 +58,12 @@ YtClip needs **Android 10 (API 29) or newer** on an **arm64-v8a** device.
 **Build in the cloud (no Android Studio)**
 
 1. Fork this repository on GitHub (or push it to your own repository).
-2. Open **Actions → Build APK → Run workflow**. The workflow runs the unit tests and Android lint, builds the shrunk
+2. Open **Actions → CI → Run workflow**. The workflow runs the unit tests and Android lint, builds the shrunk
    release APK, verifies it and writes its SHA-256 checksum.
 3. With *publish* left on, a GitHub **Release** tagged `v<version>` is created with the signed APK, the checksum and
    the verification report. With *publish* off, download the APK from the workflow run's **Artifacts**
    (`ytclip-release-apk`).
-4. The **Verify Android build** workflow runs on every push and pull request and keeps a debug APK
+4. The **CI** workflow runs on every push and pull request and keeps a debug APK
    (`ytclip-debug-apk`) for 7 days.
 
 **Build on your computer**
@@ -71,20 +71,18 @@ YtClip needs **Android 10 (API 29) or newer** on an **arm64-v8a** device.
 ```bash
 git clone <repository-url>
 cd YtClip
-./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
-./gradlew assembleRelease        # shrunk with R8 and signed
-./gradlew testDebugUnitTest lintDebug
-python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts
+tools/ci.sh                     # every check CI runs, and a debug APK with the Rust engine
+tools/ci.sh --release           # the same, and a signed release APK in build/dist/
 ```
 
-Requirements: JDK 17 and the Android SDK (compile SDK 36 with build-tools). Gradle 9.9.3 comes from the wrapper (Android Gradle Plugin 9.5.3, Kotlin 2.5.0), and its download is checked against the official SHA-256 checksum.
+Requirements: JDK 17 and the Android SDK (compile SDK 36 with build-tools). Gradle 9.9.3 comes from the wrapper (Android Gradle Plugin 9.5.3, Kotlin 2.5.0), and its download is checked against the official SHA-256 checksum. `tools/ci.sh` also needs Rust (with the `aarch64-linux-android` target), cargo-ndk and an NDK: it builds the Rust engine for the tests and for the APK.
 
 *Signing.* Android refuses to install an unsigned package, so the release APK is always signed. Without a key of
 your own it is signed with the public development key in `keystore/ytclip-dev.p12`: anyone who can read the
 repository can build an APK that Android would accept as an update to YtClip. For a real release, create your own
 key (`keytool -genkeypair -v -keystore ytclip-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ytclip`),
-keep it private, and set these environment variables before `assembleRelease` or add the matching repository secrets
-to the **Build APK** workflow:
+keep it private, and set these environment variables before `tools/ci.sh --release` or add the matching repository secrets
+to the **CI** workflow:
 
 | Environment variable | GitHub secret | Meaning |
 |---|---|---|
@@ -99,18 +97,17 @@ switching.
 *Emulator / x86_64.* The APK contains `arm64-v8a` native libraries only. For an x86_64 emulator build both ABIs:
 
 ```bash
-./gradlew assembleDebug -Pytclip.abis=arm64-v8a,x86_64
-python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts --allow-abi x86_64
+YTCLIP_ABIS=arm64-v8a,x86_64 tools/ci.sh
 ```
 
 ### Workflows
 
 | Workflow | When | What it does |
 |---|---|---|
-| **Verify Android build** (`.github/workflows/verify.yml`) | push and pull request on `main`, or manual | unit tests, Android lint, debug APK, APK verification; read-only permissions |
-| **Build APK** (`.github/workflows/build.yml`) | manual | tests, lint, signed/unsigned release APK, verification, checksum, optional GitHub release `v<versionName>` |
+| **CI** (`.github/workflows/ci.yml`), job `verify` | push and pull request on `main`, or manual | unit tests, Android lint, debug APK, APK verification; read-only permissions |
+| **CI** (`.github/workflows/ci.yml`), job `release` | manual | tests, lint, signed/unsigned release APK, verification, checksum, optional GitHub release `v<versionName>` |
 
-All third-party actions are pinned to a commit and updated weekly by Dependabot, together with the Gradle dependencies.
+All third-party actions are pinned to a commit and updated weekly by Dependabot, together with the Gradle dependencies. Both jobs run `tools/ci.sh`, which also builds the Rust engine and compares its answers with the Kotlin reference.
 
 ### Using the app
 1. **Browse** → open a video (or paste a link on Home) → tap **Download**.
@@ -159,10 +156,13 @@ app/src/main/java/com/khaledmmg/ytclip/
   MediaStoreSave.kt    writing the finished file into Movies/ or Music/
   Notifier.kt          progress and "saved" notifications
   KeepAliveService.kt  foreground service
-  Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, ProgressParse.kt, FastMeta.kt, SpeedGraphView.kt
+  Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
 app/src/test/          unit tests for the pure helpers (run with ./gradlew testDebugUnitTest)
-tools/verify_apk.py    APK checks used by both workflows
+app/src/engine/        the engine: Rust through JNI, with the Kotlin reference as fallback
+tools/verify_apk.py    APK checks run by tools/ci.sh
+tools/ci.sh           the one command CI runs: checks, Rust engine, debug or release APK
 tools/gen_strings.py   writes values/strings.xml and values-<language>/strings.xml (ten languages) from tools/strings/*.tsv
+rust/ytclip-engine/    the Rust port of the reference and its JNI bridge
 ```
 
 ### Privacy

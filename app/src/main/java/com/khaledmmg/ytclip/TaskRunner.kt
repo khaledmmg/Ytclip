@@ -15,6 +15,7 @@ import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.system.Os
 import com.yausername.youtubedl_android.YoutubeDL
+import com.khaledmmg.ytclip.engine.Engine
 import com.yausername.youtubedl_android.YoutubeDLRequest
 import org.json.JSONObject
 import java.io.File
@@ -323,20 +324,17 @@ internal fun DL.runTask(t: DL.Task): DL.Saved {
         }
         t.phase = step.first
         t.post = step.second
-        val tm = ProgressParse.timeRe.find(line)
-        val ar = ProgressParse.ariaRe.find(line)
+        val secs = Engine.ffmpegTime(line)
+        val ar = Engine.aria2cLine(line)
         val frac: Float? = when {
-            o.trim && tm != null && clipLen > 0 -> {
-                val (hh, mm, ss) = tm.destructured
-                (hh.toInt() * 3600 + mm.toInt() * 60 + ss.toInt()) * 100f / clipLen
-            }
-            ar != null -> ar.groupValues[1].toFloat()
+            o.trim && secs >= 0 && clipLen > 0 -> secs * 100f / clipLen
+            ar.isNotEmpty() -> ar[0].toFloat()
             pct >= 0f -> pct
             else -> null
         }
         if (frac != null) t.pct = frac.coerceIn(0f, 100f)
-        t.eta = if (ar != null) ProgressParse.etaSecs(ar.groupValues[3]) else eta
-        val sp = if (ar != null) ar.groupValues[2] + "/s" else ProgressParse.speedRe.find(line)?.groupValues?.get(1)
+        t.eta = if (ar.isNotEmpty()) Engine.etaSecs(ar[2]) else eta
+        val sp = if (ar.isNotEmpty()) ar[1] + "/s" else Engine.ytDlpSpeed(line).takeIf { it.isNotEmpty() }
         if (sp != null) { t.speed = sp; t.bps = parseSpeed(sp); t.parsedAt = System.currentTimeMillis() }
         postChange()
         DL.notifyProgress(t)

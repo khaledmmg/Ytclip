@@ -9,6 +9,7 @@
 
 package com.khaledmmg.ytclip
 
+import com.khaledmmg.ytclip.engine.Engine
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -54,8 +55,7 @@ object FastMeta {
     private val cache = ConcurrentHashMap<String, Pair<Long, Meta>>()
     private val pool = Executors.newFixedThreadPool(4) { r -> Thread(r, "ytclip-meta").apply { isDaemon = true } }
 
-    fun videoId(link: String): String? =
-        Regex("""(?:v=|youtu\.be/|shorts/|embed/)([\w-]{11})""").find(link)?.groupValues?.get(1)
+    fun videoId(link: String): String? = Engine.metaVideoId(link).takeIf { it.isNotEmpty() }
 
     /**
      * Cached for 20 minutes. Returns null when no client gave usable formats.
@@ -111,24 +111,22 @@ object FastMeta {
 
     /** True when the answers so far list several video heights and at least one audio-only stream. */
     private fun rich(results: List<JSONObject>): Boolean {
-        val heights = HashSet<Int>()
-        var audio = false
+        val mime = ArrayList<String>()
+        val width = ArrayList<Int>()
+        val height = ArrayList<Int>()
         for (r in results) {
             val sd = r.optJSONObject("streamingData") ?: continue
             for (key in listOf("adaptiveFormats", "formats")) {
                 val fs = sd.optJSONArray(key) ?: continue
                 for (i in 0 until fs.length()) {
                     val f = fs.optJSONObject(i) ?: continue
-                    val type = f.optString("mimeType").substringBefore(';')
-                    if (type.startsWith("video/")) {
-                        val w = f.optInt("width", 0)
-                        val h = f.optInt("height", 0)
-                        heights += if (w > 0 && h > 0) minOf(w, h) else h
-                    } else if (type.startsWith("audio/")) audio = true
+                    mime += f.optString("mimeType")
+                    width += f.optInt("width", 0)
+                    height += f.optInt("height", 0)
                 }
             }
         }
-        return audio && heights.size >= 3
+        return Engine.metaRich(mime, width, height)
     }
 
     private fun merge(id: String, results: List<JSONObject>): Meta? {
@@ -154,22 +152,21 @@ object FastMeta {
 
     /** Converts one YouTube format into the shape the quality list already understands (yt-dlp-like keys). */
     private fun convert(f: JSONObject): JSONObject? {
-        val mime = f.optString("mimeType")
-        val type = mime.substringBefore(';').trim()
-        val isVideo = type.startsWith("video/")
-        val isAudio = type.startsWith("audio/")
-        if (!isVideo && !isAudio) return null
-        val codecs = mime.substringAfter("codecs=\"", "").substringBefore('"').split(",").map { it.trim() }
+        val row = Engine.metaConvert(
+            f.optString("mimeType"), f.optString("itag"), f.optInt("width", 0), f.optInt("height", 0),
+            f.optInt("fps", 0), f.optString("contentLength")
+        )
+        if (row.isEmpty()) return null
         return JSONObject()
-            .put("width", f.optInt("width", 0))
-            .put("height", f.optInt("height", 0))
-            .put("fps", f.optInt("fps", 0))
-            .put("filesize", f.optString("contentLength").toLongOrNull() ?: 0L)
+            .put("width", row[0].toInt())
+            .put("height", row[1].toInt())
+            .put("fps", row[2].toInt())
+            .put("filesize", row[3].toLong())
             .put("tbr", f.optInt("bitrate", 0) / 1000.0)
-            .put("vcodec", if (isVideo) codecs.firstOrNull().orEmpty().ifEmpty { "avc1" } else "none")
-            .put("acodec", if (isAudio) codecs.firstOrNull().orEmpty().ifEmpty { "mp4a" } else if (codecs.size > 1) codecs[1] else "none")
-            .put("ext", if (type == "audio/mp4") "m4a" else type.substringAfter('/'))
-            .put("protocol", "https")
-            .put("itag", f.optString("itag"))
+            .put("vcodec", row[4])
+            .put("acodec", row[5])
+            .put("ext", row[6])
+            .put("protocol", row[7])
+            .put("itag", row[8])
     }
 }

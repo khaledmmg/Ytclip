@@ -1,0 +1,844 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../../app/src/engine",
+  "unit": "kotlin/com/khaledmmg/ytclip/engine/ref/",
+  "language": "kotlin",
+  "kind": "ffi",
+  "crate_name": "ytclip-engine",
+  "exports": [
+    {
+      "name": "fmt",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 31,
+      "params": [
+        {
+          "name": "s",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.fmt(Int s)"
+    },
+    {
+      "name": "fmtSize",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 39,
+      "params": [
+        {
+          "name": "b",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.fmtSize(Long b)"
+    },
+    {
+      "name": "fmtSpeed",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 46,
+      "params": [
+        {
+          "name": "b",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.fmtSpeed(Long b)"
+    },
+    {
+      "name": "parseSpeed",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 54,
+      "params": [
+        {
+          "name": "s",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "long",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.parseSpeed(String s)"
+    },
+    {
+      "name": "extractUrl",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 62,
+      "params": [
+        {
+          "name": "t",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.extractUrl(String t)"
+    },
+    {
+      "name": "allUrls",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 65,
+      "params": [
+        {
+          "name": "t",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "List<String>",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.allUrls(String t)"
+    },
+    {
+      "name": "siteOf",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 68,
+      "params": [
+        {
+          "name": "link",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.siteOf(String link)"
+    },
+    {
+      "name": "splitArgs",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 77,
+      "params": [
+        {
+          "name": "s",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "List<String>",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.splitArgs(String s)"
+    },
+    {
+      "name": "videoKey",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 98,
+      "params": [
+        {
+          "name": "link",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.videoKey(String link)"
+    },
+    {
+      "name": "cleanFileName",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 109,
+      "params": [
+        {
+          "name": "s",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.cleanFileName(String s)"
+    },
+    {
+      "name": "csvCell",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 119,
+      "params": [
+        {
+          "name": "s",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.csvCell(String s)"
+    },
+    {
+      "name": "ffmpegTime",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 124,
+      "params": [
+        {
+          "name": "line",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "long",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.ffmpegTime(String line)"
+    },
+    {
+      "name": "ytDlpSpeed",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 131,
+      "params": [
+        {
+          "name": "line",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.ytDlpSpeed(String line)"
+    },
+    {
+      "name": "aria2cLine",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 137,
+      "params": [
+        {
+          "name": "line",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "List<String>",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.aria2cLine(String line)"
+    },
+    {
+      "name": "etaSecs",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 144,
+      "params": [
+        {
+          "name": "s",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "long",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.etaSecs(String? s)"
+    },
+    {
+      "name": "blockedFlags",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 173,
+      "params": [],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "List<String>",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.blockedFlags()"
+    },
+    {
+      "name": "extraArgsProblem",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 180,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "List<String>",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.extraArgsProblem(String text)"
+    },
+    {
+      "name": "extraOptions",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 201,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "List<String>",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.extraOptions(String text)"
+    },
+    {
+      "name": "nameTemplate",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 222,
+      "params": [
+        {
+          "name": "kind",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.nameTemplate(Int kind)"
+    },
+    {
+      "name": "qStream",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 246,
+      "params": [
+        {
+          "name": "ext",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "vcodec",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "acodec",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "filesize",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        },
+        {
+          "name": "approx",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "long"
+        },
+        {
+          "name": "tbr",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false,
+          "native_type": "double"
+        },
+        {
+          "name": "duration",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "note",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "List<String>",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.qStream(String ext, String vcodec, String acodec, Long filesize, Long approx, Double tbr, Int duration, String note)"
+    },
+    {
+      "name": "qHeights",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 259,
+      "params": [
+        {
+          "name": "res",
+          "ts_type": "int[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<Integer>"
+        }
+      ],
+      "returns": "int[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "List<Integer>",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.qHeights(List<Int> res)"
+    },
+    {
+      "name": "qPick",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 266,
+      "params": [
+        {
+          "name": "res",
+          "ts_type": "int[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<Integer>"
+        },
+        {
+          "name": "fps",
+          "ts_type": "int[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<Integer>"
+        },
+        {
+          "name": "vcodec",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<String>"
+        },
+        {
+          "name": "size",
+          "ts_type": "int[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<Long>"
+        },
+        {
+          "name": "h",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.qPick(List<Int> res, List<Int> fps, List<String> vcodec, List<Long> size, Int h)"
+    },
+    {
+      "name": "qAudioSize",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 278,
+      "params": [
+        {
+          "name": "ext",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<String>"
+        },
+        {
+          "name": "size",
+          "ts_type": "int[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<Long>"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "long",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.qAudioSize(List<String> ext, List<Long> size)"
+    },
+    {
+      "name": "qOrderVideos",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 285,
+      "params": [
+        {
+          "name": "res",
+          "ts_type": "int[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<Integer>"
+        },
+        {
+          "name": "fps",
+          "ts_type": "int[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<Integer>"
+        },
+        {
+          "name": "tbr",
+          "ts_type": "int[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<Integer>"
+        }
+      ],
+      "returns": "int[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "List<Integer>",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.qOrderVideos(List<Int> res, List<Int> fps, List<Int> tbr)"
+    },
+    {
+      "name": "qOrderAudios",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 291,
+      "params": [
+        {
+          "name": "tbr",
+          "ts_type": "int[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<Integer>"
+        },
+        {
+          "name": "size",
+          "ts_type": "int[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<Long>"
+        }
+      ],
+      "returns": "int[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "List<Integer>",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.qOrderAudios(List<Int> tbr, List<Long> size)"
+    },
+    {
+      "name": "qCodecName",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 297,
+      "params": [
+        {
+          "name": "c",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.qCodecName(String c)"
+    },
+    {
+      "name": "qBitrate",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 309,
+      "params": [
+        {
+          "name": "kbps",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.qBitrate(Int kbps)"
+    },
+    {
+      "name": "qResolution",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 313,
+      "params": [
+        {
+          "name": "res",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "fps",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.qResolution(Int res, Int fps)"
+    },
+    {
+      "name": "qAudioFormat",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 319,
+      "params": [
+        {
+          "name": "ext",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "acodec",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.qAudioFormat(String ext, String acodec)"
+    },
+    {
+      "name": "metaVideoId",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 329,
+      "params": [
+        {
+          "name": "link",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "String",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.metaVideoId(String link)"
+    },
+    {
+      "name": "metaRich",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 336,
+      "params": [
+        {
+          "name": "mime",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<String>"
+        },
+        {
+          "name": "width",
+          "ts_type": "int[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<Integer>"
+        },
+        {
+          "name": "height",
+          "ts_type": "int[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<Integer>"
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "boolean",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.metaRich(List<String> mime, List<Int> width, List<Int> height)"
+    },
+    {
+      "name": "metaConvert",
+      "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
+      "line": 355,
+      "params": [
+        {
+          "name": "mime",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "itag",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        },
+        {
+          "name": "width",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "height",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "fps",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "contentLength",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "String"
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "List<String>",
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.metaConvert(String mime, String itag, Int width, Int height, Int fps, String contentLength)"
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}
