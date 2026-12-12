@@ -728,7 +728,6 @@ pub extern "system" fn Java_rustanything_YtclipEngineNative_w_1blockedFlags<'loc
         return std::ptr::null_mut();
     };
     let result = run(|| {
-        let r = &mut wire::Reader::new(&input);
         let w = &mut wire::Writer::default();
         let out = &port::blocked_flags()?;
         w.tag(1); w.count(out.len()); for x0 in out.iter() { w.string(x0); }

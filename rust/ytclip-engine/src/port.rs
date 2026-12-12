@@ -183,23 +183,23 @@ fn decimal_or_null(text: &str) -> Option<f64> {
 // `IGNORE_CASE` folds a pattern letter to every character that maps to its upper or lower case.
 
 static SPEED_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new("([0-9.]+)[ \t\n\u{0B}\f\r]*([KMGTkmgt\u{212A}]?)[iI\u{0130}\u{0131}]?[bB]")
+    Regex::new("([0-9.]+)[ \t\n\u{0B}\x0C\r]*([KMGTkmgt\u{212A}]?)[iI\u{0130}\u{0131}]?[bB]")
         .expect("valid pattern")
 });
 static URL_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new("https?://[^ \t\n\u{0B}\f\r]+").expect("valid pattern"));
+    LazyLock::new(|| Regex::new("https?://[^ \t\n\u{0B}\x0C\r]+").expect("valid pattern"));
 static VIDEO_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new("(?:v=|youtu\\.be/|shorts/|embed/|live/)([A-Za-z0-9_-]{11})").expect("valid pattern")
 });
 static TIME_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new("time=([0-9]+):([0-9]+):([0-9]+)").expect("valid pattern"));
 static YTDLP_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new("at[ \t\n\u{0B}\f\r]+([0-9.]+[ \t\n\u{0B}\f\r]?[A-Za-z0-9_]+/s)")
+    Regex::new("at[ \t\n\u{0B}\x0C\r]+([0-9.]+[ \t\n\u{0B}\x0C\r]?[A-Za-z0-9_]+/s)")
         .expect("valid pattern")
 });
 static ARIA_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        "\\[#[A-Za-z0-9_]+[ \t\n\u{0B}\f\r]+[0-9.]+[A-Za-z0-9_]+/[0-9.]+[A-Za-z0-9_]+\\(([0-9]+)%\\)[ \t\n\u{0B}\f\r]+CN:[0-9]+[ \t\n\u{0B}\f\r]+DL:([0-9.]+[A-Za-z0-9_]+)(?:[ \t\n\u{0B}\f\r]+ETA:([^ \t\n\u{0B}\f\r]+?))?\\]",
+        "\\[#[A-Za-z0-9_]+[ \t\n\u{0B}\x0C\r]+[0-9.]+[A-Za-z0-9_]+/[0-9.]+[A-Za-z0-9_]+\\(([0-9]+)%\\)[ \t\n\u{0B}\x0C\r]+CN:[0-9]+[ \t\n\u{0B}\x0C\r]+DL:([0-9.]+[A-Za-z0-9_]+)(?:[ \t\n\u{0B}\x0C\r]+ETA:([^ \t\n\u{0B}\x0C\r]+?))?\\]",
     )
     .expect("valid pattern")
 });
