@@ -505,6 +505,10 @@
     <string name="youtube_engine">Moteur YouTube</string>
     <string name="yt_dlp_update_channel">Canal de mise à jour de yt-dlp</string>
     <string name="zero_speed">0 Ko/s</string>
+    <string-array name="changelog_12_0">
+        <item>12.0</item>
+        <item>• Version de maintenance : le moteur Rust intégré a été reconstruit avec la bibliothèque jni 0.22 plus récente. Rien ne change à l\'écran.</item>
+    </string-array>
     <string-array name="changelog_11_1">
         <item>11.1</item>
         <item>• Toutes les qualités apparaissent désormais en quelques secondes : la liste est lue avec les mêmes lecteurs YouTube que ceux utilisés par défaut par yt-dlp.</item>

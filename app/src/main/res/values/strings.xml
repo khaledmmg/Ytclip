@@ -506,6 +506,10 @@
     <string name="youtube_engine">YouTube engine</string>
     <string name="yt_dlp_update_channel">yt-dlp update channel</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_12_0">
+        <item>12.0</item>
+        <item>• Maintenance release: the built-in Rust engine was rebuilt on the newer jni 0.22 library. Nothing changes on screen.</item>
+    </string-array>
     <string-array name="changelog_11_1">
         <item>11.1</item>
         <item>• Every quality now appears within a few seconds: the list is read with the same YouTube players yt-dlp uses by default.</item>
