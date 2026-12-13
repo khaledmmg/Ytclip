@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+#
+# Installs the APK of a GitHub release on the Android emulator or device that adb is connected to, starts
+# the app and checks that it keeps running.
+#
+#   tools/install_test.sh [tag]      the release to install; the latest release when no tag is given
+#
+# What it needs: adb (platform-tools) and gh (GH_TOKEN, for the download). CI starts the emulator with
+# reactivecircus/android-emulator-runner, see .github/workflows/install-test.yml.
+#
+# Why: the checks in tools/verify_apk.py read the APK, this one lets the package installer of a real
+# Android install it. A release that the installer refuses ("The package appears to be invalid") or that
+# dies at start-up (the crash of 12.0) must not reach a user.
+
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+tag=${1:-}
+if [ -z "$tag" ]; then
+    tag=$(gh release view --json tagName --jq .tagName)
+fi
+dir=build/install-test/$tag
+rm -rf "$dir"
+mkdir -p "$dir"
+
+# The log of the device is kept whatever happens.
+on_exit() {
+    local status=$?
+    adb logcat -d -t 5000 > "$dir/logcat.txt" 2>/dev/null || true
+    if [ "$status" -ne 0 ]; then
+        echo "tools/install_test.sh: failed" >&2
+        grep -i -E "FATAL EXCEPTION|AndroidRuntime|INSTALL_FAILED|INSTALL_PARSE_FAILED|PackageManager|PackageInstaller|ytclip" \
+            "$dir/logcat.txt" | tail -n 60 >&2 || true
+    fi
+    exit "$status"
+}
+trap on_exit EXIT
+
+echo "== The file as published"
+gh release download "$tag" --pattern '*.apk' --pattern 'sha256sums.txt' --dir "$dir"
+apk=$(ls "$dir"/*.apk | head -n 1)
+ls -l "$apk"
+if [ -f "$dir/sha256sums.txt" ]; then
+    (cd "$dir" && sha256sum -c sha256sums.txt)
+fi
+
+echo "== The device"
+prop() { adb shell getprop "$1" | tr -d '\r'; }
+echo "model: $(prop ro.product.model), Android $(prop ro.build.version.release) (API $(prop ro.build.version.sdk)), $(prop ro.product.cpu.abi), page size $(adb shell getconf PAGESIZE | tr -d '\r')"
+
+echo "== Install $tag"
+# adb prints the reason when the installer refuses the package, e.g. INSTALL_FAILED_INVALID_APK
+if ! adb install "$apk"; then
+    echo "tools/install_test.sh: the package installer refused the APK" >&2
+    exit 1
+fi
+adb shell dumpsys package com.khaledmmg.ytclip | grep -E "versionName|versionCode|firstInstallTime" | head -n 5
+
+echo "== Start the app"
+adb logcat -c
+adb shell am start -W -n com.khaledmmg.ytclip/.MainActivity | tr -d '\r'
+# The first start unpacks Python, yt-dlp and ffmpeg, so it takes a while: look several times that the
+# process is still there. A crash at start-up (as in 12.0) takes it away within seconds.
+for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    sleep 5
+    pid=$(adb shell pidof com.khaledmmg.ytclip | tr -d '\r' || true)
+    if [ -z "$pid" ]; then
+        echo "tools/install_test.sh: the app is not running $((attempt * 5)) seconds after the start" >&2
+        exit 1
+    fi
+done
+echo "tools/install_test.sh: $tag is installed and running (pid $pid) one minute after the start"
