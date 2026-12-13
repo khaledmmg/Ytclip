@@ -175,11 +175,34 @@ if [ "$release" = true ]; then
             echo "tools/ci.sh: release v$version already exists. Bump versionName in app/build.gradle.kts first." >&2
             exit 1
         fi
+        # The notes say what a user needs when an install fails: the size and the SHA-256 of the file, and
+        # what to do when the phone calls the package invalid. A download that was damaged on the way keeps
+        # its size, so the size alone proves nothing.
+        sha=$(cut -d' ' -f1 "$dist/sha256sums.txt")
+        size=$(wc -c < "$dist/ytclip-$version.apk" | tr -d ' ')
         notes="YtClip v$version
 
-Install the attached APK on an arm64-v8a device running Android 10 or newer.
-Verify the download with \`sha256sum -c sha256sums.txt\`.
-See THIRD_PARTY_NOTICES.md for the licences of the bundled components."
+Install the attached APK (\`ytclip-$version.apk\`) on an arm64-v8a device running Android 10 or newer.
+See THIRD_PARTY_NOTICES.md for the licences of the bundled components.
+
+## Check the download
+
+The file is $size bytes and its SHA-256 is
+
+\`$sha\`
+
+The same value is in \`sha256sums.txt\` (\`sha256sum -c sha256sums.txt\` on a computer). A phone shows the right size even for a file whose contents were damaged on the way, so compare the checksum when an install fails.
+
+## \"The package appears to be invalid\" although the size is right
+
+The file was most likely damaged on its way to the phone.
+
+1. Delete it.
+2. Switch off a VPN or a download accelerator.
+3. Download it again with another browser, or on mobile data instead of Wi-Fi.
+4. Compare the checksum before installing.
+
+If it still fails, remove the installed older YtClip and try once more."
         if [ "$prerelease" = true ]; then
             gh release create "v$version" "$dist/ytclip-$version.apk" "$dist/sha256sums.txt" "$dist/apk-report.md" \
                 --title "YtClip v$version" --notes "$notes" --prerelease
