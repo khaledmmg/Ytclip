@@ -36,6 +36,16 @@ on_exit() {
 }
 trap on_exit EXIT
 
+# The result also goes to the summary of the run, where it is seen without opening the log.
+say() {
+    echo "$*"
+    if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+        echo "$*" >> "$GITHUB_STEP_SUMMARY"
+    fi
+}
+
+say "## Install test of $tag"
+
 echo "== The file as published"
 gh release download "$tag" --pattern '*.apk' --pattern 'sha256sums.txt' --dir "$dir"
 apk=$(ls "$dir"/*.apk | head -n 1)
@@ -46,15 +56,16 @@ fi
 
 echo "== The device"
 prop() { adb shell getprop "$1" | tr -d '\r'; }
-echo "model: $(prop ro.product.model), Android $(prop ro.build.version.release) (API $(prop ro.build.version.sdk)), $(prop ro.product.cpu.abi), page size $(adb shell getconf PAGESIZE | tr -d '\r')"
+say "Device: $(prop ro.product.model), Android $(prop ro.build.version.release) (API $(prop ro.build.version.sdk)), $(prop ro.product.cpu.abi), page size $(adb shell getconf PAGESIZE | tr -d '\r')"
 
 echo "== Install $tag"
 # adb prints the reason when the installer refuses the package, e.g. INSTALL_FAILED_INVALID_APK
 if ! adb install "$apk"; then
+    say "**The package installer refused the APK.**"
     echo "tools/install_test.sh: the package installer refused the APK" >&2
     exit 1
 fi
-adb shell dumpsys package com.khaledmmg.ytclip | grep -E "versionName|versionCode|firstInstallTime" | head -n 5
+say "Installed: $(adb shell dumpsys package com.khaledmmg.ytclip | grep -E "versionName|versionCode" | tr -d '\r' | tr '\n' ' ')"
 
 echo "== Start the app"
 adb logcat -c
@@ -65,8 +76,9 @@ for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
     sleep 5
     pid=$(adb shell pidof com.khaledmmg.ytclip | tr -d '\r' || true)
     if [ -z "$pid" ]; then
+        say "**The app is not running $((attempt * 5)) seconds after the start.**"
         echo "tools/install_test.sh: the app is not running $((attempt * 5)) seconds after the start" >&2
         exit 1
     fi
 done
-echo "tools/install_test.sh: $tag is installed and running (pid $pid) one minute after the start"
+say "**$tag is installed and the app is running one minute after the start.**"
