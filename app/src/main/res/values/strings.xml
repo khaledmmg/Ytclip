@@ -122,6 +122,12 @@
     <string name="empty_queue">No active downloads.\nBrowse a site or paste a link to start.</string>
     <string name="end">End</string>
     <string name="end_of_video">End of video</string>
+    <string name="engine_check_pending">Checking…</string>
+    <string name="engine_differs">Active — %1$s of %2$s test answers differ from the Kotlin code</string>
+    <string name="engine_fallbacks">Calls answered by Kotlin since the app started: %1$s</string>
+    <string name="engine_kotlin_only">Not loaded — the app answers from its Kotlin code</string>
+    <string name="engine_matches">Active — %1$s of %2$s test answers match the Kotlin code</string>
+    <string name="engine_self_test_about">At every start the app asks the built-in Rust engine and its Kotlin twin the same questions and compares the answers. The Kotlin code answers whenever the Rust engine is not loaded or cannot answer.</string>
     <string name="engine_updated">Engine updated: %1$s</string>
     <string name="engine_version">Version %1$s  ·  tap to update now</string>
     <string name="err_attempt">Attempt %1$s: %2$s</string>
@@ -357,7 +363,9 @@
     <string name="retried_n">Retrying %1$s downloads</string>
     <string name="retry_failed">Retry failed</string>
     <string name="routes_downloads_through_a">Routes downloads through a proxy server. Leave empty to connect directly.</string>
+    <string name="run_again">Run again</string>
     <string name="run_next">Run next</string>
+    <string name="rust_engine">Rust engine</string>
     <string name="safe_file_names">Safe file names</string>
     <string name="save">Save</string>
     <string name="save_automatic_subtitles">Save automatic subtitles</string>
@@ -506,6 +514,10 @@
     <string name="youtube_engine">YouTube engine</string>
     <string name="yt_dlp_update_channel">yt-dlp update channel</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_12_1">
+        <item>12.1</item>
+        <item>• Fixes the start-up crash of the release build; Settings now shows the result of the Rust engine\'s self-test.</item>
+    </string-array>
     <string-array name="changelog_12_0">
         <item>12.0</item>
         <item>• Maintenance release: the built-in Rust engine was rebuilt on the newer jni 0.22 library. Nothing changes on screen.</item>

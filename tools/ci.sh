@@ -2,7 +2,7 @@
 #
 # Everything CI runs, in one command, cheapest failure first.
 #
-#   tools/ci.sh                 the checks and a debug APK
+#   tools/ci.sh                 the checks, a debug APK and the shrunk release APK
 #   tools/ci.sh --release       the checks and a signed, shrunk release APK (build/dist/)
 #   tools/ci.sh --release --publish [--prerelease]
 #                               ... and a GitHub release v<versionName> (needs gh)
@@ -132,6 +132,17 @@ if ! gradle "$logs/lint.log" lintDebug "${gradle_args[@]}"; then
     exit 1
 fi
 
+if [ "$release" != true ]; then
+    step "Debug APK"
+    gradle "$logs/assemble-debug.log" assembleDebug "${gradle_args[@]}"
+    step "Verify the debug APK"
+    # a failed check has to fail the run, not only show up in the report
+    python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk --gradle-file app/build.gradle.kts --require-tools \
+        2> "$logs/verify-debug.log" | tee "$logs/apk-report-debug.md"
+fi
+
+# The release APK is the one that is published, and the only one R8 shrinks: a class it removes or renames
+# breaks the app although the debug build works. So it is built and checked in every run.
 if [ "$release" = true ]; then
     if [ -n "${YTCLIP_KEYSTORE_BASE64:-}" ]; then
         YTCLIP_KEYSTORE_FILE=$(mktemp)
@@ -142,21 +153,14 @@ if [ "$release" = true ]; then
     elif [ -z "${YTCLIP_KEYSTORE_FILE:-}" ]; then
         note warning "No signing key configured: the APK is signed with the public development key from the repository (keystore/ytclip-dev.p12). Add the YTCLIP_KEYSTORE_BASE64 secret to sign with your own key."
     fi
-    step "Release APK"
-    gradle "$logs/assemble.log" assembleRelease "${gradle_args[@]}"
-    apk=app/build/outputs/apk/release/app-release.apk
-    verify_args=(--require-signature)
-else
-    step "Debug APK"
-    gradle "$logs/assemble.log" assembleDebug "${gradle_args[@]}"
-    apk=app/build/outputs/apk/debug/app-debug.apk
-    verify_args=()
 fi
+step "Release APK (shrunk with R8)"
+gradle "$logs/assemble.log" assembleRelease "${gradle_args[@]}"
+apk=app/build/outputs/apk/release/app-release.apk
 
-step "Verify the APK"
-# a failed check has to fail the run, not only show up in the report
-python3 tools/verify_apk.py "$apk" --gradle-file app/build.gradle.kts --require-tools \
-    ${verify_args[@]+"${verify_args[@]}"} 2> "$logs/verify.log" | tee "$logs/apk-report.md"
+step "Verify the release APK"
+python3 tools/verify_apk.py "$apk" --gradle-file app/build.gradle.kts --require-tools --require-signature \
+    2> "$logs/verify.log" | tee "$logs/apk-report.md"
 
 if [ "$release" = true ]; then
     version=$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n 1)

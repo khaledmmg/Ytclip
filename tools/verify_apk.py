@@ -5,7 +5,9 @@ Checks an Android APK before it is published. Standard library only.
   python3 tools/verify_apk.py app-debug.apk --gradle-file app/build.gradle.kts --require-tools
 
 Always runs: file present, SHA-256, archive CRC, required entries, native ABI list, engine libraries
-(the Rust engine, libytclip_engine.so, is mandatory; ffmpeg and aria2c are warnings).
+(the Rust engine, libytclip_engine.so, is mandatory; ffmpeg and aria2c are warnings), the classes the
+shrinker has to leave alone (the zip classes the downloader creates by reflection, the engine bridge)
+and the 16 KB page alignment of the native libraries.
 Needs Android build-tools (aapt2 or aapt, apksigner): package id, version code and name, SDK levels,
 permissions, launcher activity, and the signature. Use --require-tools in CI so those checks cannot be skipped.
 An unsigned APK (a release build without a signing key) is reported as a warning; pass --require-signature
@@ -23,9 +25,11 @@ Exit code 0 = every mandatory check passed. 1 = at least one failed.
 import argparse
 import glob
 import hashlib
+import io
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import zipfile
@@ -42,6 +46,35 @@ ALLOWED_PERMISSIONS = {                           # AndroidManifest.xml
 }
 ENGINE_LIBS = {"ffmpeg": "libffmpeg", "aria2c": "libaria2c"}   # warn if missing (names may differ by release)
 RUST_ENGINE = "libytclip_engine.so"   # fail if missing: without it the app answers from its Kotlin fallback
+
+# ---- what the shrinker (R8) has to leave alone ----------------------------------------------------
+
+# commons-compress creates these by reflection (ExtraFieldUtils.register -> Class.newInstance()) the first
+# time the download engine unzips its Python files. R8 removes constructors nothing calls, the registry
+# then fails with "is not a concrete class", and the app dies at start-up with an ExceptionInInitializerError.
+REFLECTIVE_CLASSES = ["org.apache.commons.compress.archivers.zip." + name for name in (
+    "AsiExtraField", "X5455_ExtendedTimestamp", "X7875_NewUnix", "JarMarker", "UnicodePathExtraField",
+    "UnicodeCommentExtraField", "Zip64ExtendedInformationExtraField", "X000A_NTFS", "X0014_X509Certificates",
+    "X0015_CertificateIdForFile", "X0016_CertificateIdForCentralDirectory", "X0017_StrongEncryptionHeader",
+    "X0019_EncryptionRecipientCertificateList",
+)]
+
+# The bridge to the Rust engine: the engine finds the private `call` by reflection, the native methods are
+# looked up by name.
+ENGINE_BRIDGE = "rustanything.YtclipEngineNative"
+ENGINE_BRIDGE_NATIVES = 32          # `call` and one method per typed function (17 + 14)
+ENGINE_CALL = ("call", "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;")
+
+# The download engine and the unzipper it calls.
+LIBRARY_METHODS = {
+    "com.yausername.youtubedl_android.YoutubeDL": [
+        ("init", "(Landroid/content/Context;)V"),
+        ("getInstance", "()Lcom/yausername/youtubedl_android/YoutubeDL;"),
+    ],
+    "com.yausername.youtubedl_common.utils.ZipUtils": [("unzip", "(Ljava/io/File;Ljava/io/File;)V")],
+}
+
+ACC_PUBLIC, ACC_NATIVE, ACC_ABSTRACT, ACC_INTERFACE = 0x1, 0x100, 0x400, 0x200
 
 
 class Report:
@@ -149,6 +182,184 @@ def check_entries(z):
     return broken
 
 
+def _uleb128(data, pos):
+    """The unsigned LEB128 number at [pos] and the position after it."""
+    result, shift = 0, 0
+    while True:
+        byte = data[pos]
+        pos += 1
+        result |= (byte & 0x7F) << shift
+        if byte < 0x80:
+            return result, pos
+        shift += 7
+
+
+class Dex:
+    """The part of a dex file that says which methods a class has: the header, the string, type, proto
+    and method tables, and the class_data of the class that is looked for."""
+
+    def __init__(self, data):
+        if data[:4] != b"dex\n" or len(data) < 112:
+            raise ValueError("not a dex file")
+        header = struct.unpack_from("<20I", data, 32)     # file_size ... data_off
+        if header[1] != 112 or header[2] != 0x12345678:
+            raise ValueError("unexpected dex header")
+        self.data = data
+        self.strings = {}
+        self.string_off = header[7]
+        self.type_off = header[9]
+        self.proto_off = header[11]
+        self.method_off = header[15]
+        self.class_count, self.class_off = header[16], header[17]
+
+    def string(self, index):
+        if index not in self.strings:
+            start = struct.unpack_from("<I", self.data, self.string_off + 4 * index)[0]
+            _, pos = _uleb128(self.data, start)            # the length in UTF-16 units, then the bytes
+            end = self.data.index(b"\0", pos)
+            self.strings[index] = self.data[pos:end].decode("utf-8", "replace")
+        return self.strings[index]
+
+    def type(self, index):
+        return self.string(struct.unpack_from("<I", self.data, self.type_off + 4 * index)[0])
+
+    def signature(self, proto):
+        _, return_type, parameters = struct.unpack_from("<3I", self.data, self.proto_off + 12 * proto)
+        params = ""
+        if parameters:
+            count = struct.unpack_from("<I", self.data, parameters)[0]
+            params = "".join(self.type(t) for t in struct.unpack_from("<%dH" % count, self.data, parameters + 4))
+        return "(" + params + ")" + self.type(return_type)
+
+    def find(self, class_name):
+        """(access flags, {(name, signature): access flags}) of a class, or None when this dex has no such class."""
+        wanted = "L" + class_name.replace(".", "/") + ";"
+        for i in range(self.class_count):
+            fields = struct.unpack_from("<8I", self.data, self.class_off + 32 * i)
+            if self.type(fields[0]) != wanted:
+                continue
+            methods = {}
+            pos = fields[6]                               # class_data_off
+            if pos:
+                sizes = []
+                for _ in range(4):                        # static fields, instance fields, direct and virtual methods
+                    size, pos = _uleb128(self.data, pos)
+                    sizes.append(size)
+                for _ in range(sizes[0] + sizes[1]):      # a field: index difference, access flags
+                    _, pos = _uleb128(self.data, pos)
+                    _, pos = _uleb128(self.data, pos)
+                for count in (sizes[2], sizes[3]):        # a method: index difference, access flags, code
+                    index = 0
+                    for _ in range(count):
+                        diff, pos = _uleb128(self.data, pos)
+                        flags, pos = _uleb128(self.data, pos)
+                        _, pos = _uleb128(self.data, pos)
+                        index += diff
+                        _, proto, name = struct.unpack_from("<HHI", self.data, self.method_off + 8 * index)
+                        methods[(self.string(name), self.signature(proto))] = flags
+            return fields[1], methods
+        return None
+
+
+def check_shrinker(z, rep):
+    """The classes that only work when the shrinker left them alone (see REFLECTIVE_CLASSES)."""
+    names = sorted(n for n in z.namelist() if re.fullmatch(r"classes\d*\.dex", n))
+    if not names:
+        return                                          # "Required entries" has already failed
+    try:
+        dexes = [Dex(z.read(name)) for name in names]
+    except (ValueError, IndexError, struct.error) as e:
+        rep.fail("Shrinker", f"unreadable dex file: {e}")
+        return
+
+    def find(class_name):
+        for dex in dexes:
+            found = dex.find(class_name)
+            if found:
+                return found
+        return None
+
+    problems = []
+    for class_name in REFLECTIVE_CLASSES:
+        short = class_name.rsplit(".", 1)[1]
+        found = find(class_name)
+        if not found:
+            problems.append(f"{short} is missing")
+        elif found[0] & (ACC_ABSTRACT | ACC_INTERFACE):
+            problems.append(f"{short} is not a concrete class")
+        elif not found[1].get(("<init>", "()V"), 0) & ACC_PUBLIC:
+            problems.append(f"{short} has no public no-argument constructor")
+    for class_name, methods in LIBRARY_METHODS.items():
+        short = class_name.rsplit(".", 1)[1]
+        found = find(class_name)
+        if not found:
+            problems.append(f"{short} is missing")
+            continue
+        for method in methods:
+            if method not in found[1]:
+                problems.append(f"{short}.{method[0]}{method[1]} is missing")
+    found = find(ENGINE_BRIDGE)
+    if not found:
+        problems.append("the engine bridge is missing")
+    else:
+        natives = sum(1 for flags in found[1].values() if flags & ACC_NATIVE)
+        if ENGINE_CALL not in found[1]:
+            problems.append("the engine bridge has no call(String, String)")
+        if natives != ENGINE_BRIDGE_NATIVES:
+            problems.append(f"the engine bridge has {natives} native methods, expected {ENGINE_BRIDGE_NATIVES}")
+    if problems:
+        more = f"; and {len(problems) - 5} more" if len(problems) > 5 else ""
+        rep.fail("Shrinker", "; ".join(problems[:5]) + more)
+    else:
+        rep.ok("Shrinker", f"{len(REFLECTIVE_CLASSES)} classes the downloader creates by reflection are concrete with a "
+                           f"public no-argument constructor; the engine bridge has its {ENGINE_BRIDGE_NATIVES} native methods")
+
+
+def elf_aligned_for_16k(data):
+    """True when every loadable segment of a 64-bit little-endian ELF file is aligned for 16 KB pages
+    (p_align is at least 16384 and the file offset and the address agree modulo 16384), False when one
+    is not, None when [data] is not such a file."""
+    if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1 or len(data) < 64:
+        return None
+    offset = struct.unpack_from("<Q", data, 0x20)[0]        # e_phoff
+    entry_size, count = struct.unpack_from("<HH", data, 0x36)   # e_phentsize, e_phnum
+    for i in range(count):
+        p_type, _, p_offset, p_vaddr, _, _, _, p_align = struct.unpack_from("<IIQQQQQQ", data, offset + i * entry_size)
+        if p_type == 1 and (p_align < 16384 or (p_offset - p_vaddr) % 16384):   # PT_LOAD
+            return False
+    return True
+
+
+def check_page_size(z, rep):
+    """Android 15 and newer may run arm64 code on 16 KB pages: a library linked for 4 KB pages cannot be
+    loaded there. The Python files of the downloader are ELF files inside a zip, so they are read too."""
+    libraries, unaligned = 0, []
+    for name in sorted(n for n in z.namelist() if n.startswith("lib/") and n.endswith(".so")):
+        data = z.read(name)
+        files = [data]
+        if data[:4] != b"\x7fELF" and zipfile.is_zipfile(io.BytesIO(data)):
+            with zipfile.ZipFile(io.BytesIO(data)) as inner:
+                files = [inner.read(n) for n in inner.namelist() if n.endswith(".so")]
+        for content in files:
+            aligned = elf_aligned_for_16k(content)
+            if aligned is None:
+                continue
+            libraries += 1
+            if not aligned:
+                unaligned.append(os.path.basename(name))
+                break
+    if not libraries:
+        rep.warn("16 KB pages", "no ELF library found")
+    elif unaligned:
+        detail = f"{len(unaligned)} of {libraries} libraries are linked for 4 KB pages only: " + ", ".join(unaligned[:5])
+        if RUST_ENGINE in unaligned:                     # built here: tools/ci.sh links it for 16 KB pages
+            rep.fail("16 KB pages", detail)
+        else:
+            rep.warn("16 KB pages", detail)
+    else:
+        rep.ok("16 KB pages", f"all {libraries} native libraries are aligned for 16 KB pages")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("apk")
@@ -216,6 +427,9 @@ def main():
                 rep.ok(f"Engine: {engine}", os.path.basename(found[0]))
             else:
                 rep.warn(f"Engine: {engine}", f"no {lib}*.so found; check the library release")
+
+        check_shrinker(z, rep)
+        check_page_size(z, rep)
 
     expected = read_gradle(args.gradle_file) if args.gradle_file and os.path.isfile(args.gradle_file) else {}
     aapt = find_tool("aapt2", "aapt")

@@ -65,7 +65,7 @@ YtClip 需要 **Android 10（API 29）或更高版本**，设备架构为 **arm6
 ```bash
 git clone <repository-url>
 cd YtClip
-tools/ci.sh                     # every check CI runs, and a debug APK with the Rust engine
+tools/ci.sh                     # every check CI runs, a debug APK and the shrunk release APK
 tools/ci.sh --release           # the same, and a signed release APK in build/dist/
 ```
 
@@ -92,7 +92,7 @@ YTCLIP_ABIS=arm64-v8a,x86_64 tools/ci.sh
 
 | 工作流 | 触发时机 | 作用 |
 |---|---|---|
-| **CI**（`.github/workflows/ci.yml`）, job `verify` | 向 `main` 的 push 和 pull request，或手动触发 | 单元测试、Android lint、调试版 APK、APK 校验；只读权限 |
+| **CI**（`.github/workflows/ci.yml`）, job `verify` | 向 `main` 的 push 和 pull request，或手动触发 | 单元测试、Android lint、调试版 APK、压缩后的正式版 APK、APK 校验；只读权限 |
 | **CI**（`.github/workflows/ci.yml`）, job `release` | 手动触发 | 测试、lint、已签名或未签名的发布版 APK、校验、校验和、可选的 GitHub 发布 `v<versionName>` |
 
 所有第三方 Action 都固定到具体提交，并由 Dependabot 每周更新，Gradle 依赖也是如此。 两个作业都运行 `tools/ci.sh`，它还会构建 Rust 引擎，并将其结果与 Kotlin 参考实现进行比较。
@@ -170,6 +170,7 @@ YtClip 与 YouTube 或任何其他可下载内容的网站均无关联，也未�
 YtClip 是依据 [GNU 通用公共许可证 v3.0](LICENSE) 发布的自由软件。所含组件的许可列于 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ### 更新日志（近期）
+- **12.1** —— 修复正式版启动时崩溃的问题（代码压缩器删除了下载器解包文件所需的代码）；设置中现在会显示 Rust 引擎自检的结果。
 - **12.0** —— 维护版本：内置的 Rust 引擎已基于更新的 jni 0.22 库重新构建；界面没有任何变化。
 - **11.1** —— 所有画质在几秒内显示（快速列表现在使用与 yt-dlp 默认相同的 YouTube 播放器客户端，并且取消了第二次较慢的读取）；队列和媒体库中的缩略图；新的应用图标；界面已翻译成十种最常用的语言（英语、中文、印地语、西班牙语、阿拉伯语、法语、孟加拉语、葡萄牙语、俄语和乌尔都语）。
 - **11.0** —— 内置播放器（速度、全屏、分享）；媒体库筛选、多选和文件详情；队列工具（设为下一个运行、重试 / 清除失败项、剩余大小和预计用时）；自定义文件名、重复提醒和一键音频；自定义网站、无痕浏览和页面链接抓取；分享或导入多个链接；设置搜索、应用语言、统计和 CSV 历史导出；新的“粘贴并下载音频”快捷方式；更新的工具链（Gradle 9.9.3、Android Gradle Plugin 9.5.3、Kotlin 2.4.21、appcompat 1.8.0）并修复了发布签名。

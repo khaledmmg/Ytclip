@@ -67,7 +67,7 @@ O YtClip precisa do **Android 10 (API 29) ou mais recente** em um dispositivo **
 ```bash
 git clone <repository-url>
 cd YtClip
-tools/ci.sh                     # every check CI runs, and a debug APK with the Rust engine
+tools/ci.sh                     # every check CI runs, a debug APK and the shrunk release APK
 tools/ci.sh --release           # the same, and a signed release APK in build/dist/
 ```
 
@@ -94,7 +94,7 @@ YTCLIP_ABIS=arm64-v8a,x86_64 tools/ci.sh
 
 | Fluxo de trabalho | Quando | O que faz |
 |---|---|---|
-| **CI** (`.github/workflows/ci.yml`), job `verify` | push e pull request em `main`, ou manual | testes de unidade, Android lint, APK de depuração, verificação do APK; permissões somente leitura |
+| **CI** (`.github/workflows/ci.yml`), job `verify` | push e pull request em `main`, ou manual | testes de unidade, Android lint, APK de depuração, APK de lançamento reduzido, verificação do APK; permissões somente leitura |
 | **CI** (`.github/workflows/ci.yml`), job `release` | manual | testes, lint, APK de versão assinado ou não assinado, verificação, soma de verificação, versão do GitHub opcional `v<versionName>` |
 
 Todas as ações de terceiros são fixadas em um commit e atualizadas semanalmente pelo Dependabot, junto com as dependências do Gradle. Os dois trabalhos executam `tools/ci.sh`, que também compila o motor em Rust e compara suas respostas com a referência em Kotlin.
@@ -172,6 +172,7 @@ O YtClip não é afiliado, endossado nem patrocinado pelo YouTube ou por qualque
 O YtClip é software livre sob a [Licença Pública Geral GNU v3.0](LICENSE). As licenças dos componentes incluídos estão listadas em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ### Registro de alterações (recentes)
+- **12.1** — corrige o travamento ao iniciar o aplicativo na versão de lançamento (o redutor havia removido um código de que o downloader precisa para descompactar seus arquivos); agora as configurações mostram o resultado do autoteste do motor Rust.
 - **12.0** — versão de manutenção: o motor Rust integrado foi reconstruído com a biblioteca jni 0.22 mais recente; nada muda na tela.
 - **11.1** — todas as qualidades aparecem em poucos segundos (a lista rápida agora usa os mesmos clientes de reprodutor do YouTube que o padrão do yt-dlp, e a segunda leitura, mais lenta, foi eliminada); miniaturas na fila e na biblioteca; novo ícone do aplicativo; a interface é traduzida para os dez idiomas mais falados (inglês, chinês, híndi, espanhol, árabe, francês, bengali, português, russo e urdu).
 - **11.0** — reprodutor integrado (velocidade, tela cheia, compartilhamento); filtros da biblioteca, seleção múltipla e detalhes do arquivo; ferramentas da fila (executar em seguida, tentar novamente / limpar as com falha, tamanho restante e tempo estimado); nome de arquivo personalizado, aviso de duplicidade e áudio com um toque; sites personalizados, navegação anônima e capturador de links da página; compartilhar ou importar vários links; busca nas configurações, idioma do aplicativo, estatísticas e exportação do histórico em CSV; novo atalho "Colar e baixar áudio"; cadeia de ferramentas atualizada (Gradle 9.9.3, Android Gradle Plugin 9.5.3, Kotlin 2.4.21, appcompat 1.8.0) e assinatura de versão corrigida.

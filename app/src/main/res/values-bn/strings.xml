@@ -121,6 +121,12 @@
     <string name="empty_queue">কোনো সক্রিয় ডাউনলোড নেই।\nশুরু করতে কোনো সাইট ব্রাউজ করুন বা একটি লিঙ্ক পেস্ট করুন।</string>
     <string name="end">শেষ</string>
     <string name="end_of_video">ভিডিওর শেষ</string>
+    <string name="engine_check_pending">পরীক্ষা চলছে…</string>
+    <string name="engine_differs">সক্রিয় — %2$sটি পরীক্ষার উত্তরের মধ্যে %1$sটি Kotlin কোডের থেকে আলাদা</string>
+    <string name="engine_fallbacks">অ্যাপ শুরু হওয়ার পর Kotlin যে কলগুলোর উত্তর দিয়েছে: %1$s</string>
+    <string name="engine_kotlin_only">লোড হয়নি — অ্যাপটি তার Kotlin কোড থেকে উত্তর দেয়</string>
+    <string name="engine_matches">সক্রিয় — %2$sটি পরীক্ষার উত্তরের মধ্যে %1$sটি Kotlin কোডের সাথে মেলে</string>
+    <string name="engine_self_test_about">প্রতিবার শুরুতে অ্যাপটি অন্তর্নির্মিত Rust ইঞ্জিন এবং তার Kotlin যমজকে একই প্রশ্ন করে এবং উত্তরগুলি তুলনা করে। Rust ইঞ্জিন লোড না থাকলে বা উত্তর দিতে না পারলে Kotlin কোড উত্তর দেয়।</string>
     <string name="engine_updated">ইঞ্জিন আপডেট হয়েছে: %1$s</string>
     <string name="engine_version">সংস্করণ %1$s  ·  এখনই আপডেট করতে ট্যাপ করুন</string>
     <string name="err_attempt">চেষ্টা %1$s: %2$s</string>
@@ -356,7 +362,9 @@
     <string name="retried_n">%1$sটি ডাউনলোড পুনরায় চেষ্টা করা হচ্ছে</string>
     <string name="retry_failed">ব্যর্থগুলো পুনরায় চেষ্টা করুন</string>
     <string name="routes_downloads_through_a">ডাউনলোড একটি প্রক্সি সার্ভারের মধ্য দিয়ে পাঠায়। সরাসরি সংযোগের জন্য খালি রাখুন।</string>
+    <string name="run_again">আবার চালান</string>
     <string name="run_next">পরেরটি চালান</string>
+    <string name="rust_engine">Rust ইঞ্জিন</string>
     <string name="safe_file_names">নিরাপদ ফাইলের নাম</string>
     <string name="save">সংরক্ষণ</string>
     <string name="save_automatic_subtitles">স্বয়ংক্রিয় সাবটাইটেল সংরক্ষণ করুন</string>
@@ -505,6 +513,10 @@
     <string name="youtube_engine">YouTube ইঞ্জিন</string>
     <string name="yt_dlp_update_channel">yt-dlp আপডেট চ্যানেল</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_12_1">
+        <item>12.1</item>
+        <item>• রিলিজ বিল্ডে অ্যাপ চালু হওয়ার সময় ক্র্যাশ হওয়া ঠিক করা হয়েছে; সেটিংসে এখন Rust ইঞ্জিনের স্ব-পরীক্ষার ফল দেখা যায়।</item>
+    </string-array>
     <string-array name="changelog_12_0">
         <item>12.0</item>
         <item>• রক্ষণাবেক্ষণ রিলিজ: অন্তর্নির্মিত Rust ইঞ্জিনটি নতুন jni 0.22 লাইব্রেরি দিয়ে আবার তৈরি করা হয়েছে। স্ক্রিনে কিছুই বদলায় না।</item>
