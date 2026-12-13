@@ -505,6 +505,10 @@
     <string name="youtube_engine">YouTube 引擎</string>
     <string name="yt_dlp_update_channel">yt-dlp 更新通道</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_12_0">
+        <item>12.0</item>
+        <item>• 维护版本：内置的 Rust 引擎已基于更新的 jni 0.22 库重新构建。界面没有任何变化。</item>
+    </string-array>
     <string-array name="changelog_11_1">
         <item>11.1</item>
         <item>• 现在所有画质都会在几秒内显示：列表使用 yt-dlp 默认使用的同一种 YouTube 播放器读取。</item>

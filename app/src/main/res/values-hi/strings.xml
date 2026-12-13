@@ -505,6 +505,10 @@
     <string name="youtube_engine">YouTube इंजन</string>
     <string name="yt_dlp_update_channel">yt-dlp अपडेट चैनल</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_12_0">
+        <item>12.0</item>
+        <item>• रखरखाव रिलीज़: अंतर्निर्मित Rust इंजन को नए jni 0.22 लाइब्रेरी पर फिर से बनाया गया। स्क्रीन पर कुछ नहीं बदलता।</item>
+    </string-array>
     <string-array name="changelog_11_1">
         <item>11.1</item>
         <item>• अब हर गुणवत्ता कुछ ही सेकंड में दिखती है: सूची उन्हीं YouTube प्लेयर से पढ़ी जाती है जिन्हें yt-dlp डिफ़ॉल्ट रूप से उपयोग करता है।</item>

@@ -505,6 +505,10 @@
     <string name="youtube_engine">YouTube ইঞ্জিন</string>
     <string name="yt_dlp_update_channel">yt-dlp আপডেট চ্যানেল</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_12_0">
+        <item>12.0</item>
+        <item>• রক্ষণাবেক্ষণ রিলিজ: অন্তর্নির্মিত Rust ইঞ্জিনটি নতুন jni 0.22 লাইব্রেরি দিয়ে আবার তৈরি করা হয়েছে। স্ক্রিনে কিছুই বদলায় না।</item>
+    </string-array>
     <string-array name="changelog_11_1">
         <item>11.1</item>
         <item>• এখন প্রতিটি মান কয়েক সেকেন্ডের মধ্যে দেখা যায়: তালিকাটি সেই একই YouTube প্লেয়ার দিয়ে পড়া হয় যা yt-dlp ডিফল্টভাবে ব্যবহার করে।</item>
