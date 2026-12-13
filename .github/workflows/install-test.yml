@@ -21,12 +21,16 @@ permissions:
 
 jobs:
   install:
-    # Apple Silicon: the emulator runs the arm64-v8a system image, so the published APK is installed as it is.
-    runs-on: macos-15
+    # The Linux runners have KVM, so the x86_64 emulator starts in a minute or two. Its Google APIs image
+    # also runs arm64-v8a code, so the published APK is installed as it is.
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Let the emulator use KVM
+        run: sudo chmod 666 /dev/kvm
 
       - name: Install the release on an Android 16 emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
@@ -34,9 +38,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         with:
           api-level: 36
-          target: default
-          arch: arm64-v8a
+          target: google_apis
+          arch: x86_64
           profile: pixel_6
+          emulator-boot-timeout: 900
           disable-animations: true
           script: bash tools/install_test.sh "${{ inputs.tag }}"
 
