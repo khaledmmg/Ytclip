@@ -25,6 +25,7 @@ import androidx.core.os.LocaleListCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.khaledmmg.ytclip.engine.EngineSelfTest
 import com.google.android.material.materialswitch.MaterialSwitch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -174,6 +175,7 @@ internal fun MainActivity.setupSettings() {
         loadSettings.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
     })
     addGroup(getString(R.string.about))
+    addRow(getString(R.string.rust_engine), { engineSelfTestLabel() }, { engineSelfTestDialog() })
     addRow(getString(R.string.what_s_new), { getString(R.string.app_version, appVersion()) }, { changelogDialog() })
     group = null
     // the search box hides every row whose title does not contain the typed text
@@ -237,10 +239,44 @@ internal fun MainActivity.appVersion(): String = runCatching { packageManager.ge
 
 /** Short list of what changed, shown from Settings > About. */
 internal fun MainActivity.changelogDialog() {
-    val text = (resources.getStringArray(R.array.changelog_12_0) + resources.getStringArray(R.array.changelog_11_1) +
-        resources.getStringArray(R.array.changelog_11_0)).joinToString("\n")
+    val text = (resources.getStringArray(R.array.changelog_12_1) + resources.getStringArray(R.array.changelog_12_0) +
+        resources.getStringArray(R.array.changelog_11_1) + resources.getStringArray(R.array.changelog_11_0)).joinToString("\n")
     MaterialAlertDialogBuilder(this).setTitle(getString(R.string.what_s_new)).setMessage(text)
         .setPositiveButton(getString(R.string.close), null).show()
+}
+
+/** Settings > About > Rust engine: what the last self-test of the engine found on this device. */
+internal fun MainActivity.engineSelfTestLabel(): String {
+    val r = EngineSelfTest.result ?: return getString(R.string.engine_check_pending)
+    return when {
+        !r.native -> getString(R.string.engine_kotlin_only)
+        r.mismatches == 0 -> getString(R.string.engine_matches, r.cases.toString(), r.cases.toString())
+        else -> getString(R.string.engine_differs, r.mismatches.toString(), r.cases.toString())
+    }
+}
+
+/** The same with the first differing answers, and a button that runs the self-test again. */
+internal fun MainActivity.engineSelfTestDialog() {
+    fun show() {
+        val r = EngineSelfTest.result
+        val text = buildString {
+            append(getString(R.string.engine_self_test_about))
+            append("\n\n")
+            append(if (r == null) getString(R.string.engine_check_pending) else engineSelfTestLabel())
+            r?.details?.forEach { append("\n\n").append(it) }
+            append("\n\n").append(getString(R.string.engine_fallbacks, EngineSelfTest.fallbacks.toString()))
+        }
+        MaterialAlertDialogBuilder(this).setTitle(getString(R.string.rust_engine)).setMessage(text)
+            .setPositiveButton(getString(R.string.run_again)) { _, _ ->
+                lifecycleScope.launch {
+                    withContext(Dispatchers.IO) { runCatching { EngineSelfTest.run() } }
+                    refreshSettings()
+                    show()
+                }
+            }
+            .setNegativeButton(getString(R.string.close), null).show()
+    }
+    show()
 }
 
 internal fun MainActivity.hhmm(minutes: Int) = "%02d:%02d".format(minutes / 60, minutes % 60)

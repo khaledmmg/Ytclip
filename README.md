@@ -71,7 +71,7 @@ YtClip needs **Android 10 (API 29) or newer** on an **arm64-v8a** device.
 ```bash
 git clone <repository-url>
 cd YtClip
-tools/ci.sh                     # every check CI runs, and a debug APK with the Rust engine
+tools/ci.sh                     # every check CI runs, a debug APK and the shrunk release APK
 tools/ci.sh --release           # the same, and a signed release APK in build/dist/
 ```
 
@@ -104,7 +104,7 @@ YTCLIP_ABIS=arm64-v8a,x86_64 tools/ci.sh
 
 | Workflow | When | What it does |
 |---|---|---|
-| **CI** (`.github/workflows/ci.yml`), job `verify` | push and pull request on `main`, or manual | unit tests, Android lint, debug APK, APK verification; read-only permissions |
+| **CI** (`.github/workflows/ci.yml`), job `verify` | push and pull request on `main`, or manual | unit tests, Android lint, debug APK, shrunk release APK, APK verification; read-only permissions |
 | **CI** (`.github/workflows/ci.yml`), job `release` | manual | tests, lint, signed/unsigned release APK, verification, checksum, optional GitHub release `v<versionName>` |
 
 All third-party actions are pinned to a commit and updated weekly by Dependabot, together with the Gradle dependencies. Both jobs run `tools/ci.sh`, which also builds the Rust engine and compares its answers with the Kotlin reference.
@@ -194,6 +194,7 @@ YtClip is free software under the [GNU General Public License v3.0](LICENSE). Th
 are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ### Changelog (recent)
+- **12.1** — fixes the start-up crash of the release build (the shrinker removed code the downloader needs to unpack its files); Settings now shows the result of the Rust engine's self-test.
 - **12.0** — maintenance release: the built-in Rust engine was rebuilt on the newer jni 0.22 library; nothing changes on screen.
 - **11.1** — every quality appears within a few seconds (the quick list now uses the same YouTube player clients as yt-dlp's defaults, and the second, slower read is gone); thumbnails in the queue and in the library; new app icon; the interface is translated into the ten most spoken languages (English, Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Russian, Urdu).
 - **11.0** — built-in player (speed, fullscreen, share); library filters, multi-select and file details; queue tools (run next, retry / clear failed, remaining size and ETA); custom file name, duplicate warning and one-tap audio; custom sites, incognito browsing and page link grabber; share or import several links; settings search, app language, statistics and CSV history export; new "Paste & download audio" shortcut; updated toolchain (Gradle 9.9.3, Android Gradle Plugin 9.5.3, Kotlin 2.4.21, appcompat 1.8.0) and fixed release signing.

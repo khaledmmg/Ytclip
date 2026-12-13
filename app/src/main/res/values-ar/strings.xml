@@ -121,6 +121,12 @@
     <string name="empty_queue">لا توجد تنزيلات نشطة.\nتصفّح موقعًا أو الصق رابطًا للبدء.</string>
     <string name="end">النهاية</string>
     <string name="end_of_video">نهاية الفيديو</string>
+    <string name="engine_check_pending">جارٍ الفحص…</string>
+    <string name="engine_differs">نشط — %1$s من %2$s إجابة اختبار تختلف عن كود Kotlin</string>
+    <string name="engine_fallbacks">المكالمات التي أجاب عنها Kotlin منذ بدء تشغيل التطبيق: %1$s</string>
+    <string name="engine_kotlin_only">غير محمَّل — يجيب التطبيق من كود Kotlin</string>
+    <string name="engine_matches">نشط — %1$s من %2$s إجابة اختبار تطابق كود Kotlin</string>
+    <string name="engine_self_test_about">عند كل تشغيل يطرح التطبيق الأسئلة نفسها على محرك Rust المدمج وعلى نظيره المكتوب بـ Kotlin ثم يقارن الإجابات. يجيب كود Kotlin عندما لا يكون محرك Rust محمَّلًا أو لا يستطيع الإجابة.</string>
     <string name="engine_updated">تم تحديث المحرك: %1$s</string>
     <string name="engine_version">الإصدار %1$s  ·  اضغط للتحديث الآن</string>
     <string name="err_attempt">المحاولة %1$s: %2$s</string>
@@ -356,7 +362,9 @@
     <string name="retried_n">إعادة محاولة %1$s تنزيلات</string>
     <string name="retry_failed">إعادة المحاولة</string>
     <string name="routes_downloads_through_a">يمرّر التنزيلات عبر خادم وكيل. اتركه فارغًا للاتصال المباشر.</string>
+    <string name="run_again">تشغيل مرة أخرى</string>
     <string name="run_next">تشغيل التالي</string>
+    <string name="rust_engine">محرك Rust</string>
     <string name="safe_file_names">أسماء ملفات آمنة</string>
     <string name="save">حفظ</string>
     <string name="save_automatic_subtitles">حفظ الترجمات التلقائية</string>
@@ -505,6 +513,10 @@
     <string name="youtube_engine">محرك YouTube</string>
     <string name="yt_dlp_update_channel">قناة تحديث yt-dlp</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_12_1">
+        <item>12.1</item>
+        <item>• إصلاح تعطّل التطبيق عند بدء التشغيل في نسخة الإصدار؛ وتُظهر الإعدادات الآن نتيجة الفحص الذاتي لمحرك Rust.</item>
+    </string-array>
     <string-array name="changelog_12_0">
         <item>12.0</item>
         <item>• إصدار صيانة: أُعيد بناء محرك Rust المدمج على مكتبة jni 0.22 الأحدث. لا يتغيّر شيء على الشاشة.</item>

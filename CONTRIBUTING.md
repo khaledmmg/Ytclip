@@ -5,7 +5,7 @@
 Everything CI runs is one command, started from the root of the repository:
 
 ```sh
-tools/ci.sh              # the checks and a debug APK
+tools/ci.sh              # the checks, a debug APK and the shrunk release APK
 tools/ci.sh --release    # the same, and a signed release APK in build/dist/
 ```
 

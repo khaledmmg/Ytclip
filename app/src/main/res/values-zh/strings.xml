@@ -121,6 +121,12 @@
     <string name="empty_queue">没有正在进行的下载。\n浏览网站或粘贴链接即可开始。</string>
     <string name="end">结束</string>
     <string name="end_of_video">视频结尾</string>
+    <string name="engine_check_pending">正在检查…</string>
+    <string name="engine_differs">已启用 — %2$s 个测试答案中有 %1$s 个与 Kotlin 代码不一致</string>
+    <string name="engine_fallbacks">应用启动以来由 Kotlin 回答的调用：%1$s</string>
+    <string name="engine_kotlin_only">未加载 — 应用由 Kotlin 代码回答</string>
+    <string name="engine_matches">已启用 — %2$s 个测试答案中有 %1$s 个与 Kotlin 代码一致</string>
+    <string name="engine_self_test_about">每次启动时，应用都会向内置的 Rust 引擎和它的 Kotlin 对应实现提出相同的问题并比较答案。当 Rust 引擎未加载或无法回答时，由 Kotlin 代码回答。</string>
     <string name="engine_updated">引擎已更新：%1$s</string>
     <string name="engine_version">版本 %1$s  ·  点击立即更新</string>
     <string name="err_attempt">第 %1$s 次尝试：%2$s</string>
@@ -356,7 +362,9 @@
     <string name="retried_n">正在重试 %1$s 个下载</string>
     <string name="retry_failed">重试失败项</string>
     <string name="routes_downloads_through_a">通过代理服务器路由下载。留空则直接连接。</string>
+    <string name="run_again">再次运行</string>
     <string name="run_next">接下来运行</string>
+    <string name="rust_engine">Rust 引擎</string>
     <string name="safe_file_names">安全的文件名</string>
     <string name="save">保存</string>
     <string name="save_automatic_subtitles">保存自动字幕</string>
@@ -505,6 +513,10 @@
     <string name="youtube_engine">YouTube 引擎</string>
     <string name="yt_dlp_update_channel">yt-dlp 更新通道</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_12_1">
+        <item>12.1</item>
+        <item>• 修复正式版启动时崩溃的问题；设置中现在会显示 Rust 引擎自检的结果。</item>
+    </string-array>
     <string-array name="changelog_12_0">
         <item>12.0</item>
         <item>• 维护版本：内置的 Rust 引擎已基于更新的 jni 0.22 库重新构建。界面没有任何变化。</item>

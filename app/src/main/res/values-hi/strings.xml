@@ -121,6 +121,12 @@
     <string name="empty_queue">कोई सक्रिय डाउनलोड नहीं।\nशुरू करने के लिए कोई साइट ब्राउज़ करें या लिंक पेस्ट करें।</string>
     <string name="end">अंत</string>
     <string name="end_of_video">वीडियो का अंत</string>
+    <string name="engine_check_pending">जाँच हो रही है…</string>
+    <string name="engine_differs">सक्रिय — %2$s परीक्षण उत्तरों में से %1$s Kotlin कोड से अलग हैं</string>
+    <string name="engine_fallbacks">ऐप शुरू होने के बाद Kotlin द्वारा दिए गए उत्तर: %1$s</string>
+    <string name="engine_kotlin_only">लोड नहीं है — ऐप अपने Kotlin कोड से जवाब देता है</string>
+    <string name="engine_matches">सक्रिय — %2$s परीक्षण उत्तरों में से %1$s Kotlin कोड से मेल खाते हैं</string>
+    <string name="engine_self_test_about">हर शुरुआत पर ऐप अंतर्निर्मित Rust इंजन और उसके Kotlin जुड़वाँ से वही सवाल पूछता है और उत्तरों की तुलना करता है। जब Rust इंजन लोड न हो या उत्तर न दे सके, तब Kotlin कोड उत्तर देता है।</string>
     <string name="engine_updated">इंजन अपडेट हुआ: %1$s</string>
     <string name="engine_version">संस्करण %1$s  ·  अभी अपडेट करने के लिए टैप करें</string>
     <string name="err_attempt">प्रयास %1$s: %2$s</string>
@@ -356,7 +362,9 @@
     <string name="retried_n">%1$s डाउनलोड पुनः आज़माए जा रहे हैं</string>
     <string name="retry_failed">विफल पुनः आज़माएँ</string>
     <string name="routes_downloads_through_a">डाउनलोड को प्रॉक्सी सर्वर से होकर भेजता है। सीधे कनेक्ट करने के लिए खाली छोड़ दें।</string>
+    <string name="run_again">फिर से चलाएँ</string>
     <string name="run_next">अगला चलाएँ</string>
+    <string name="rust_engine">Rust इंजन</string>
     <string name="safe_file_names">सुरक्षित फ़ाइल नाम</string>
     <string name="save">सहेजें</string>
     <string name="save_automatic_subtitles">स्वतः उपशीर्षक सहेजें</string>
@@ -505,6 +513,10 @@
     <string name="youtube_engine">YouTube इंजन</string>
     <string name="yt_dlp_update_channel">yt-dlp अपडेट चैनल</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_12_1">
+        <item>12.1</item>
+        <item>• रिलीज़ बिल्ड में ऐप शुरू होते समय क्रैश होने की समस्या ठीक की गई; सेटिंग्स में अब Rust इंजन के स्व-परीक्षण का परिणाम दिखता है।</item>
+    </string-array>
     <string-array name="changelog_12_0">
         <item>12.0</item>
         <item>• रखरखाव रिलीज़: अंतर्निर्मित Rust इंजन को नए jni 0.22 लाइब्रेरी पर फिर से बनाया गया। स्क्रीन पर कुछ नहीं बदलता।</item>

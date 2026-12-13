@@ -25,6 +25,7 @@ import android.os.Looper
 import android.webkit.CookieManager
 import android.webkit.WebStorage
 import androidx.core.content.ContextCompat
+import com.khaledmmg.ytclip.engine.EngineSelfTest
 import com.yausername.aria2c.Aria2c
 import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
@@ -37,6 +38,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Collections
+import java.util.concurrent.CancellationException
 
 /**
  * The download engine. It lives for the whole process, so rotating the phone, changing the theme
@@ -155,6 +157,9 @@ object DL {
             var err: String? = null
             try {
                 withContext(Dispatchers.IO) {
+                    // The Rust engine checks itself against its Kotlin reference (Settings > About shows the
+                    // result). That must never keep the downloader from starting.
+                    runCatching { EngineSelfTest.run() }
                     YoutubeDL.getInstance().init(app)
                     ffmpegOk = runCatching { FFmpeg.getInstance().init(app); true }.getOrDefault(false)
                     turboOk = runCatching { Aria2c.getInstance().init(app) }.isSuccess
@@ -170,8 +175,12 @@ object DL {
                 change()
                 pump()
                 bgTasks()
-            } catch (e: Exception) {
-                err = msgOf(e, app.getString(R.string.err_unknown))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                // An Error must not take the app down with it: a class that failed to initialise, a library
+                // that is not there. The start-up is reported as failed and the app stays usable.
+                err = msgOf(e, msgOf(e.cause ?: e, app.getString(R.string.err_unknown)))
             }
             starting = false
             val cbs = waiting.toList()
