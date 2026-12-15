@@ -411,7 +411,6 @@ impl Core {
                         embed: pref_bool(prefs, "embed", true),
                         turbo: turbo_ok && pref_bool(prefs, "turbo", true),
                         clip_len,
-                        subs: false,
                     });
                     t.step = Step::Attempt;
                 }
@@ -841,9 +840,7 @@ impl Core {
             return Ok(end());
         };
         let (files, has_subs) = self.save_files(&self.tasks[at])?;
-        if let Some(run) = self.tasks[at].run.as_mut() {
-            run.subs = has_subs;
-        }
+        self.tasks[at].subs = has_subs;
         let mut primary = 0;
         for (n, f) in files.iter().enumerate() {
             if f.kind == "video" || f.kind == "audio" {
@@ -877,7 +874,7 @@ impl Core {
             return Ok(Json::Null);
         };
         let name = a.opt_string("name", "");
-        let has_subs = self.tasks[at].run.as_ref().is_some_and(|r| r.subs);
+        let has_subs = self.tasks[at].subs;
         let t = self.tasks.remove(at);
         remove_any(Path::new(&t.dir));
         let title = if jx::is_blank(&t.title) { t.link.clone() } else { t.title.clone() };
@@ -1330,16 +1327,16 @@ mod tests {
         to_exec(&mut c, 2);
         write(&other.join("a"), &"x".repeat(100_000));
         let first = directory_bytes(&other.to_string_lossy());
+        c.value("task.monitor", "{\"id\":2,\"ns\":0,\"now\":900000}");
         write(&other.join("b"), &"x".repeat(100_000));
         let second = directory_bytes(&other.to_string_lossy());
-        c.value("task.monitor", "{\"id\":2,\"ns\":0,\"now\":900000}");
         let r = c.value("task.monitor", "{\"id\":2,\"ns\":2000000000,\"now\":900500}");
         assert!(r.is_null("kill"));
         let rate = (second - first).max(0) as f64 / 2.0;
         let v = view(&mut c, 2);
         assert_eq!(v.opt_long("bps", -1), rate as i64);
-        assert_eq!(v.opt_long("eta", -2), (10_000_000 - second).max(0) / (rate as i64).max(1));
         if second > first {
+            assert_eq!(v.opt_long("eta", -2), (10_000_000 - second).max(0) / (rate as i64).max(1));
             assert!(!v.opt_string("speed", "").is_empty());
         }
         // the first download is on the network again

@@ -177,9 +177,10 @@ fn cases() -> Vec<Case> {
         case(
             "task.line",
             r#"{"id":1,"pct":-1,"eta":-1,"line":"[#a1b2c3 4.5MiB/10MiB(45%) CN:4 DL:1.2MiB ETA:4s]"}"#,
-            &["pct"],
-            "45.0",
+            &[],
+            "null",
         ),
+        case("queue.view", "{}", &["0", "pct"], "45.0"),
         case("queue.summary", "{}", &["totalSpeed"], "1258291"),
         // the first attempt fails: the second one follows
         case(
@@ -207,7 +208,7 @@ mod tests {
     #[test]
     fn every_answer_is_the_one_expected() {
         let report = run();
-        assert_eq!(report.opt_int("cases", 0), 40);
+        assert_eq!(report.opt_int("cases", 0), 41);
         assert_eq!(
             report.opt_arr("details").map(|d| d.items().to_vec()).unwrap_or_default(),
             Vec::<Json>::new()

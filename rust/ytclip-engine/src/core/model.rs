@@ -228,8 +228,6 @@ pub(crate) struct Run {
     pub(crate) embed: bool,
     pub(crate) turbo: bool,
     pub(crate) clip_len: i64,
-    /// The files of this run, as they were listed for the library, hold subtitles.
-    pub(crate) subs: bool,
 }
 
 /// The speed monitor of a running download: the file sizes it sampled.
@@ -269,6 +267,8 @@ pub(crate) struct Task {
     /// The file with the details of the video, once it is there.
     pub(crate) info: Option<String>,
     pub(crate) info_data: Option<InfoData>,
+    /// The files of this download, as they were listed for the library, hold a subtitle file.
+    pub(crate) subs: bool,
     pub(crate) st: St,
     pub(crate) busy: bool,
     pub(crate) gone: bool,
@@ -314,6 +314,7 @@ impl Task {
             need_info: false,
             info: None,
             info_data: None,
+            subs: false,
             st: St::Queued,
             busy: false,
             gone: false,

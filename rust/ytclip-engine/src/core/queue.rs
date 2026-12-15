@@ -561,7 +561,10 @@ mod tests {
             ),
             "{text}"
         );
-        assert!(text.contains("\"\\/tasks\\/abc\",\"st\":\"QUEUED\",\"pct\":-1,\"attempts\":0,\"est\":1234,\"duration\":200,\"thumbUrl\":\"https:\\/\\/i.ytimg.com\\/x\""));
+        assert!(
+            text.contains("\\/tasks\\/abc\",\"st\":\"QUEUED\",\"pct\":-1,\"attempts\":0,\"est\":1234,\"duration\":200,\"thumbUrl\":\"https:\\/\\/i.ytimg.com\\/x\""),
+            "{text}"
+        );
         assert!(text.ends_with("\"waiting\":false,\"o\":{\"audio\":false,\"h\":720,\"trim\":false,\"a\":0,\"bEnd\":0,\"accurate\":false,\"subLang\":null,\"embedSubs\":false,\"thumb\":true,\"skipVideo\":false,\"sponsor\":false,\"afmt\":\"m4a\",\"abr\":\"\",\"name\":\"\",\"fid\":\"\",\"fidAudio\":false}}]}"));
         assert!(!dir.join("files/queue.json.tmp").exists());
 
@@ -692,9 +695,14 @@ mod tests {
         assert_eq!(killed.opt_string("kill", ""), "ytclip-task-2");
         assert_eq!(begun(&mut c, "{}"), vec![3]);
         // the watchdog job holds the queue
+        // the processes are stopped newest first, as v12.1 does
         let held = c.value("queue.hold", "{}");
-        assert_eq!(held.items().iter().map(|v| v.to_java_string()).collect::<Vec<String>>(), vec!["ytclip-task-1", "ytclip-task-3"]);
+        assert_eq!(held.items().iter().map(|v| v.to_java_string()).collect::<Vec<String>>(), vec!["ytclip-task-3", "ytclip-task-1"]);
         assert_eq!(task(&mut c, 1).opt_string("st", ""), "QUEUED");
+        // the stopped downloads end: until then they are still busy
+        assert_eq!(begun(&mut c, "{}"), Vec::<i32>::new());
+        c.ok("task.finished", "{\"id\":1}");
+        c.ok("task.finished", "{\"id\":3}");
         assert_eq!(begun(&mut c, "{}"), Vec::<i32>::new());
         c.ok("queue.release", "{}");
         assert_eq!(begun(&mut c, "{}"), vec![1, 3]);

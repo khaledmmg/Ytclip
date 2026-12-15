@@ -561,7 +561,7 @@ mod tests {
         // a download that switched to another client keeps it whatever Settings says
         c.0.tasks[0].client_idx = 1;
         let r = c.value("task.request", "{\"id\":1}");
-        assert!(opts(&r).contains(&pair("--extractor-args", "youtube:player_client=tv")));
+        assert!(opts(&r).contains(&pair("--extractor-args", "youtube:player_client=tv;data_sync_id=abc;x=1")));
         // no client at all when the setting is 0 and the download is on the default route
         c.0.tasks[0].client_idx = 0;
         c.ok("pref", "{\"k\":\"pclient\",\"v\":0}");
