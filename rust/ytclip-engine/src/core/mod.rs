@@ -32,6 +32,32 @@ pub(crate) fn fx(do_: &str, pairs: Vec<(&str, Json)>) -> Json {
     jx::obj(all)
 }
 
+/// The kind of a setting, as the backup file and the effects name it.
+fn kind_of(value: &Json) -> &'static str {
+    match value {
+        Json::Bool(_) => "b",
+        Json::Int(_) => "i",
+        Json::Long(_) => "l",
+        Json::Double(_) => "f",
+        Json::Arr(_) => "ss",
+        _ => "s",
+    }
+}
+
+/// A setting value as the Kotlin side keeps it: `l` is a long, `f` a float, `i` an int; anything
+/// else is the value as JSON read it.
+fn typed(value: &Json, kind: &str) -> Json {
+    match (kind, value) {
+        ("l", Json::Int(v)) => Json::Long(i64::from(*v)),
+        ("l", Json::Double(v)) => Json::Long(*v as i64),
+        ("f", Json::Int(v)) => Json::Double(f64::from(*v)),
+        ("f", Json::Long(v)) => Json::Double(*v as f64),
+        ("i", Json::Long(v)) => Json::Int(*v as i32),
+        ("i", Json::Double(v)) => Json::Int(*v as i32),
+        _ => value.clone(),
+    }
+}
+
 /// Sets a name in an object: the place of an existing name is kept, a new name goes to the end.
 pub(crate) fn put_pair(pairs: &mut Vec<(String, Json)>, name: &str, value: Json) {
     if let Some(slot) = pairs.iter_mut().find(|(k, _)| k == name) {
@@ -159,12 +185,27 @@ impl Core {
             _ => Vec::new(),
         }
     }
-    /// Stores a setting and has the Kotlin side write it.
+    /// The settings as the Kotlin side holds them: the value of every key and, in `types`, the kind
+    /// of the values JSON cannot tell apart (`l` for a long, `f` for a float, `i` for an int).
+    pub(crate) fn set_prefs(&mut self, prefs: &Json, types: Option<&Json>) {
+        let mut pairs: Vec<(String, Json)> = Vec::new();
+        for (key, value) in prefs.pairs() {
+            let kind = types.and_then(|t| t.get(key)).map(Json::to_java_string).unwrap_or_default();
+            pairs.push((key.clone(), typed(value, &kind)));
+        }
+        self.prefs = Json::Obj(pairs);
+    }
+
+    /// Stores a setting and has the Kotlin side write it. The effect names the kind of the value,
+    /// so that a long is not written as an int and a float not as a text.
     pub(crate) fn put_pref(&mut self, key: &str, value: Json) {
         if let Json::Obj(pairs) = &mut self.prefs {
             put_pair(pairs, key, value.clone());
         }
-        self.fx.push(fx("pref", vec![("k", jx::s(key)), ("v", value)]));
+        self.fx.push(fx(
+            "pref",
+            vec![("k", jx::s(key)), ("t", jx::s(kind_of(&value))), ("v", value)],
+        ));
     }
     pub(crate) fn remove_pref(&mut self, key: &str) {
         if let Json::Obj(pairs) = &mut self.prefs {
@@ -201,6 +242,10 @@ impl Core {
             "history.add" => self.history_add_cmd(a),
             "history.clear" => self.history_clear_cmd(),
             "history.csv" => self.history_csv_cmd(a),
+            "log.add" => {
+                self.log_line(&a.opt_string("line", ""));
+                Ok(Json::Null)
+            }
             "log.read" => self.log_read_cmd(a),
             "log.clear" => self.log_clear_cmd(),
             "done.has" => self.done_has_cmd(a),
@@ -230,7 +275,7 @@ impl Core {
             tasks_root: jx::normalize_path(&a.opt_string("tasksRoot", "")),
         };
         if let Some(prefs) = a.opt_obj("prefs") {
-            self.prefs = prefs.clone();
+            self.set_prefs(prefs, a.opt_obj("pt"));
         }
         if let Some(strings) = a.opt_obj("strings") {
             self.strings = strings
@@ -251,7 +296,7 @@ impl Core {
                 pairs.retain(|(k, _)| k != &key);
             }
         } else if let (Json::Obj(pairs), Some(value)) = (&mut self.prefs, a.get("v")) {
-            put_pair(pairs, &key, value.clone());
+            put_pair(pairs, &key, typed(value, &a.opt_string("t", "")));
         }
         Ok(Json::Null)
     }
@@ -288,6 +333,11 @@ pub fn call_json(cmd: &str, args: &str) -> String {
         let core = guard.get_or_insert_with(Core::new);
         core.now = a.opt_long("now", 0);
         core.off = a.opt_int("off", 0);
+        // Every command may carry the settings as they are now, so the mirror never lags behind a
+        // change made on the Kotlin side.
+        if let Some(prefs) = a.opt_obj("prefs") {
+            core.set_prefs(prefs, a.opt_obj("pt"));
+        }
         core.fx.clear();
         let value = core.dispatch(cmd, &a);
         let effects = Json::Arr(std::mem::take(&mut core.fx));
@@ -317,6 +367,9 @@ pub(crate) mod testing {
             let a = jx::parse_object(args).unwrap_or_else(|e| panic!("{cmd}: {args}: {e}"));
             self.0.now = a.opt_long("now", 0);
             self.0.off = a.opt_int("off", 0);
+            if let Some(prefs) = a.opt_obj("prefs") {
+                self.0.set_prefs(prefs, a.opt_obj("pt"));
+            }
             self.0.fx.clear();
             let value = self.0.dispatch(cmd, &a);
             let effects = Json::Arr(std::mem::take(&mut self.0.fx));
@@ -367,6 +420,26 @@ mod tests {
         assert_eq!(c.0.pref_bool("a", false), true);
         assert_eq!(c.0.pref_int("n", 0), 3);
         assert_eq!(c.0.pref_str("n", "none"), "none");
+    }
+
+    #[test]
+    fn keeps_the_kind_of_a_setting() {
+        let mut c = testing::TestCore::new();
+        c.ok(
+            "init",
+            "{\"prefs\":{\"n\":5,\"f\":2,\"i\":7},\"pt\":{\"n\":\"l\",\"f\":\"f\",\"i\":\"i\"}}",
+        );
+        assert_eq!(c.0.prefs.get("n"), Some(&Json::Long(5)));
+        assert_eq!(c.0.prefs.get("f"), Some(&Json::Double(2.0)));
+        assert_eq!(c.0.prefs.get("i"), Some(&Json::Int(7)));
+        // a command may carry the settings again, as they are now
+        c.ok("history.add", "{\"t\":\"T\",\"l\":\"l\",\"f\":\"f\",\"a\":false,\"m\":1,\"prefs\":{\"folder\":\"New\"}}");
+        assert_eq!(c.value("folder.name", "{}"), jx::s("New"));
+        let fx = c.effects("done.add", "{\"link\":\"https://youtu.be/abcdefghijk\"}");
+        assert_eq!(fx.len(), 1);
+        assert_eq!(fx[0].opt_string("do", ""), "pref");
+        assert_eq!(fx[0].opt_string("k", ""), "done_ids");
+        assert_eq!(fx[0].opt_string("t", ""), "s");
     }
 
     #[test]

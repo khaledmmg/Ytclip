@@ -131,6 +131,8 @@
     <string name="engine_version">ورژن %1$s  ·  ابھی اپ ڈیٹ کرنے کے لیے ٹیپ کریں</string>
     <string name="err_attempt">کوشش %1$s: %2$s</string>
     <string name="err_cannot_trim">تراشا نہیں جا سکتا کیونکہ میڈیا کا دورانیہ معلوم نہیں یا اختتامی وقت غلط ہے</string>
+    <string name="err_core_failed">Rust کور نے جواب نہیں دیا: %1$s</string>
+    <string name="err_core_missing">Rust کور دستیاب نہیں ہے</string>
     <string name="err_create_file">فائل نہیں بنائی جا سکی</string>
     <string name="err_no_details">ویڈیو کی کوئی تفصیل نہیں ملی</string>
     <string name="err_no_media_for_clip">کلپ کے لیے کوئی میڈیا فائل نہیں بنی</string>

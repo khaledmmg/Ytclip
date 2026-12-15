@@ -131,6 +131,8 @@
     <string name="engine_version">Versão %1$s  ·  toque para atualizar agora</string>
     <string name="err_attempt">Tentativa %1$s: %2$s</string>
     <string name="err_cannot_trim">Não é possível cortar porque a duração da mídia é desconhecida ou o horário final é inválido</string>
+    <string name="err_core_failed">O núcleo Rust não respondeu: %1$s</string>
+    <string name="err_core_missing">O núcleo Rust não está disponível</string>
     <string name="err_create_file">Não foi possível criar o arquivo</string>
     <string name="err_no_details">Nenhum detalhe do vídeo foi retornado</string>
     <string name="err_no_media_for_clip">Nenhum arquivo de mídia foi produzido para o clipe</string>

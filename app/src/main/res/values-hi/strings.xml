@@ -131,6 +131,8 @@
     <string name="engine_version">संस्करण %1$s  ·  अभी अपडेट करने के लिए टैप करें</string>
     <string name="err_attempt">प्रयास %1$s: %2$s</string>
     <string name="err_cannot_trim">काटा नहीं जा सकता क्योंकि मीडिया की अवधि अज्ञात है या अंतिम समय अमान्य है</string>
+    <string name="err_core_failed">Rust कोर ने जवाब नहीं दिया: %1$s</string>
+    <string name="err_core_missing">Rust कोर उपलब्ध नहीं है</string>
     <string name="err_create_file">फ़ाइल नहीं बनाई जा सकी</string>
     <string name="err_no_details">वीडियो का कोई विवरण नहीं मिला</string>
     <string name="err_no_media_for_clip">क्लिप के लिए कोई मीडिया फ़ाइल नहीं बनी</string>

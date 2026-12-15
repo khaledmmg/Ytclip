@@ -131,6 +131,8 @@
     <string name="engine_version">Версия %1$s  ·  нажмите, чтобы обновить сейчас</string>
     <string name="err_attempt">Попытка %1$s: %2$s</string>
     <string name="err_cannot_trim">Нельзя вырезать: длительность медиа неизвестна или время окончания недействительно</string>
+    <string name="err_core_failed">Ядро Rust не ответило: %1$s</string>
+    <string name="err_core_missing">Ядро Rust недоступно</string>
     <string name="err_create_file">Не удалось создать файл</string>
     <string name="err_no_details">Сведения о видео не получены</string>
     <string name="err_no_media_for_clip">Для фрагмента не создан медиафайл</string>

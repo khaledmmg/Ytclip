@@ -131,6 +131,8 @@
     <string name="engine_version">الإصدار %1$s  ·  اضغط للتحديث الآن</string>
     <string name="err_attempt">المحاولة %1$s: %2$s</string>
     <string name="err_cannot_trim">يتعذّر القص لأن مدة الملف غير معروفة أو وقت النهاية غير صالح</string>
+    <string name="err_core_failed">لم تُجب نواة Rust: %1$s</string>
+    <string name="err_core_missing">نواة Rust غير متوفرة</string>
     <string name="err_create_file">تعذّر إنشاء الملف</string>
     <string name="err_no_details">لم تُرجَع أي تفاصيل للفيديو</string>
     <string name="err_no_media_for_clip">لم يُنتَج ملف وسائط للمقطع</string>

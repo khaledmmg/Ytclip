@@ -131,6 +131,8 @@
     <string name="engine_version">সংস্করণ %1$s  ·  এখনই আপডেট করতে ট্যাপ করুন</string>
     <string name="err_attempt">চেষ্টা %1$s: %2$s</string>
     <string name="err_cannot_trim">কাটা যাবে না কারণ মিডিয়ার সময়কাল অজানা বা শেষের সময় অবৈধ</string>
+    <string name="err_core_failed">Rust কোর উত্তর দেয়নি: %1$s</string>
+    <string name="err_core_missing">Rust কোর উপলব্ধ নেই</string>
     <string name="err_create_file">ফাইল তৈরি করা যায়নি</string>
     <string name="err_no_details">ভিডিওর কোনো বিবরণ পাওয়া যায়নি</string>
     <string name="err_no_media_for_clip">ক্লিপের জন্য কোনো মিডিয়া ফাইল তৈরি হয়নি</string>
