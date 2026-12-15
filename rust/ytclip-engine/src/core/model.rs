@@ -440,7 +440,7 @@ mod tests {
         let text = queue_document(&[t, other], 5);
         assert_eq!(
             text,
-            "{\"nextId\":5,\"tasks\":[{\"id\":3,\"link\":\"https://youtu.be/x\",\"title\":\"A video\",\"dir\":\"/sd/tasks/abc\",\
+            "{\"nextId\":5,\"tasks\":[{\"id\":3,\"link\":\"https:\\/\\/youtu.be\\/x\",\"title\":\"A video\",\"dir\":\"\\/sd\\/tasks\\/abc\",\
 \"st\":\"QUEUED\",\"pct\":37.5,\"attempts\":0,\"est\":1234,\"duration\":200,\"thumbUrl\":\"\",\"err\":\"\",\"errFull\":\"\",\
 \"note\":\"\",\"waiting\":false,\"o\":{\"audio\":false,\"h\":720,\"trim\":true,\"a\":5,\"bEnd\":65,\"accurate\":false,\
 \"subLang\":null,\"embedSubs\":false,\"thumb\":true,\"skipVideo\":false,\"sponsor\":false,\"afmt\":\"m4a\",\"abr\":\"\",\

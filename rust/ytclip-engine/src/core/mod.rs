@@ -358,7 +358,7 @@ mod tests {
     #[test]
     fn keeps_the_settings_in_step() {
         let mut c = testing::TestCore::new();
-        c.ok("init", "{\"prefs\":{\"a\":true,\"n\":3,\"t\":\"x\"}}");
+        c.ok("init", "{\"prefs\":{\"a\":true,\"n\":3,\"folder\":\"x\"}}");
         assert_eq!(c.value("folder.name", "{}"), jx::s("x"));
         c.ok("pref", "{\"k\":\"folder\",\"v\":\"My Folder\"}");
         assert_eq!(c.value("folder.name", "{}"), jx::s("My Folder"));

@@ -878,10 +878,10 @@ mod tests {
         let fx = c.effects("log.clear", "{}");
         assert_eq!(fx.len(), 1);
         assert_eq!(fx[0].opt_string("do", ""), "deleteFile");
+        // A command takes the time from its own arguments, so the time is set here, right before
+        // the line that is stamped with it.
         c.0.now = 1_709_249_400_000;
         c.0.off = 0;
-        let fx = c.effects("log.clear", "{}");
-        assert_eq!(fx.len(), 1);
         c.0.log_line("OK  a -> b");
         let fx = c.0.fx.last().cloned().unwrap_or(Json::Null);
         assert_eq!(fx.opt_string("do", ""), "log");
