@@ -200,7 +200,7 @@ impl Core {
             "history.all" => self.history_all_cmd(),
             "history.add" => self.history_add_cmd(a),
             "history.clear" => self.history_clear_cmd(),
-            "history.csv" => self.history_csv_cmd(),
+            "history.csv" => self.history_csv_cmd(a),
             "log.read" => self.log_read_cmd(a),
             "log.clear" => self.log_clear_cmd(),
             "done.has" => self.done_has_cmd(a),
