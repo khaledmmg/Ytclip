@@ -772,7 +772,7 @@ impl<'a> Tokener<'a> {
         let start = self.pos;
         while self.pos < self.s.len() {
             let c = self.s[self.pos];
-            if c == b'\r' || c == b'\n' || b"{}[]/\\:,=;# \t\f".contains(&c) {
+            if c == b'\r' || c == b'\n' || b"{}[]/\\:,=;# \t\x0c".contains(&c) {
                 break;
             }
             self.pos += 1;
