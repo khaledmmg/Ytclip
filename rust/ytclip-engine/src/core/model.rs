@@ -182,8 +182,10 @@ pub(crate) enum Step {
     Wait,
     /// Waiting for the details of the video.
     Info,
+    /// The run is set up: the details are read and what an attempt needs is known.
+    Start,
     /// An attempt is about to be built.
-    Prepare,
+    Attempt,
     /// yt-dlp runs.
     Exec,
     /// The last-resort trim runs.
@@ -192,6 +194,24 @@ pub(crate) enum Step {
     Save,
     /// Nothing more to do.
     End,
+}
+
+impl Step {
+    /// The name the Kotlin side switches on.
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Step::Idle => "idle",
+            Step::Wifi => "wifi",
+            Step::Wait => "wait",
+            Step::Info => "info",
+            Step::Start => "start",
+            Step::Attempt => "attempt",
+            Step::Exec => "exec",
+            Step::Trim => "trim",
+            Step::Save => "save",
+            Step::End => "end",
+        }
+    }
 }
 
 /// What one run of a task remembers between its attempts.
@@ -208,6 +228,8 @@ pub(crate) struct Run {
     pub(crate) embed: bool,
     pub(crate) turbo: bool,
     pub(crate) clip_len: i64,
+    /// The files of the download include a subtitle file.
+    pub(crate) has_subs: bool,
 }
 
 /// The speed monitor of a running download: the file sizes it sampled.
