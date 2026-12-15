@@ -90,6 +90,8 @@ def failed_tests(lines):
         if TEST_BLOCK.match(s):
             block = [s]
             j = i + 1
+            while j < len(lines) and not lines[j].strip():      # the empty line under the header
+                j += 1
             while j < len(lines) and lines[j].strip() and len(block) < TEST_MAX_LINES:
                 block.append(lines[j].rstrip())
                 j += 1

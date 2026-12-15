@@ -665,8 +665,10 @@ mod tests {
         c.ok("presets.saveSite", &format!("{{\"site\":\"youtube.com\",{}}}", &again[1..]));
         assert_eq!(c.value("presets.site", "{\"site\":\"youtube.com\"}").opt_string("q", ""), "v480");
         assert_eq!(c.value("presets.site", "{\"site\":\"\"}"), Json::Null);
+        // The setting is the text of a JSON array of preset texts.
         let stored = c.0.pref_str("presets", "");
-        assert!(stored.starts_with("[{\"name\":\"BEST\",\"q\":\"v480\",\"precise\":false,\"subs\":false,\"lang\":\"en\",\"embed\":false,\"only\":false,\"sponsor\":false}]"), "{stored}");
+        let expected = jx::arr(vec![jx::s(again)]).to_compact().unwrap_or_default();
+        assert_eq!(stored, expected);
     }
 
     #[test]
@@ -783,7 +785,7 @@ mod tests {
         assert_eq!(fx.len(), 1);
         assert_eq!(fx[0].opt_string("do", ""), "pref");
         assert_eq!(fx[0].opt_string("k", ""), "x");
-        assert_eq!(fx[0].opt_obj("v").map(|v| v.to_java_string()), Some("y".to_string()));
+        assert_eq!(fx[0].opt_string("v", ""), "y");
     }
 
     #[test]
