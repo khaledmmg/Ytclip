@@ -16,7 +16,7 @@ use regex_lite::Regex;
 // ---- Java's character classes -----------------------------------------------------------------
 
 /// `Char.isWhitespace()` of Kotlin: `Character.isWhitespace` or `Character.isSpaceChar`.
-fn is_kt_ws(c: char) -> bool {
+pub(crate) fn is_kt_ws(c: char) -> bool {
     matches!(
         c,
         '\u{0009}'..='\u{000D}'
@@ -32,7 +32,7 @@ fn is_kt_ws(c: char) -> bool {
 }
 
 /// `String.trim()`.
-fn trim_kt(s: &str) -> &str {
+pub(crate) fn trim_kt(s: &str) -> &str {
     s.trim_matches(is_kt_ws)
 }
 
@@ -123,7 +123,7 @@ const DIGIT_BLOCKS: [u16; 37] = [
     43264, 43472, 43504, 43600, 44016, 65296,
 ];
 
-fn java_digit(c: char) -> Option<u8> {
+pub(crate) fn java_digit(c: char) -> Option<u8> {
     let c = c as u32;
     if c > 0xFFFF {
         return None;
@@ -137,7 +137,7 @@ fn java_digit(c: char) -> Option<u8> {
 
 /// `String.toLongOrNull()` of Kotlin 2.5: an optional sign and digits of any script, nothing
 /// else; null when a character is not a digit or the value does not fit a `Long`.
-fn long_or_null(text: &str) -> Option<i64> {
+pub(crate) fn long_or_null(text: &str) -> Option<i64> {
     let first = text.chars().next()?;
     let (negative, digits) = if first < '0' {
         if text.chars().count() == 1 {
@@ -1371,7 +1371,7 @@ impl UriParser<'_> {
 }
 
 /// `new java.net.URI(s).host`: `None` when it throws or the authority is a registry name.
-fn uri_host(s: &str) -> Option<Vec<u16>> {
+pub(crate) fn uri_host(s: &str) -> Option<Vec<u16>> {
     let units: Vec<u16> = s.encode_utf16().collect();
     let mut parser = UriParser {
         u: &units,

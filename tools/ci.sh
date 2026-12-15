@@ -17,7 +17,8 @@
 #   YTCLIP_KEYSTORE_PASSWORD, YTCLIP_KEY_ALIAS, YTCLIP_KEY_PASSWORD   the key's secrets
 #
 # The Rust engine is built twice: for this machine, so that EngineParityTest compares its answers with the
-# Kotlin reference, and for the phone (app/src/main/jniLibs), so that the APK carries it.
+# Kotlin reference and the crate's own tests can run, and for the phone (app/src/main/jniLibs), so that the
+# APK carries it.
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -96,6 +97,9 @@ if [ ! -f "$host_lib" ]; then
     echo "tools/ci.sh: the Rust engine for this machine was not built, so EngineParityTest would be skipped" >&2
     exit 1
 fi
+
+step "Rust unit tests (the engine and the app logic in core/)"
+cargo test --release --manifest-path rust/ytclip-engine/Cargo.toml 2>&1 | tee "$logs/cargo-test.log"
 
 step "Rust engine for the phone ($abis)"
 if ! cargo ndk --version >/dev/null 2>&1; then

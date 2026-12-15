@@ -6,6 +6,9 @@ use serde_json::{Value, json};
 
 pub mod port;
 
+/// The logic of the app itself (the queue, the downloads, the settings data); see `core/mod.rs`.
+pub mod core;
+
 /// mimalloc: faster than the system allocator per call, and batches on all cores do not
 /// serialize on it.
 #[cfg(feature = "global-allocator")]
