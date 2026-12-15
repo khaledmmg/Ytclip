@@ -1,0 +1,472 @@
+//! The quality list of the download sheet: which rows a video gets and how large each download
+//! is. The rows are data; the sheet gives them their titles in the user's language.
+
+use crate::core::jsonx::{self as jx, Json};
+use crate::core::{put_pair, Core};
+use crate::port;
+
+/// One stream a video offers, as read from yt-dlp's format list (or from the player API's list).
+struct Stream {
+    id: String,
+    w: i32,
+    h: i32,
+    fps: i32,
+    vcodec: String,
+    acodec: String,
+    ext: String,
+    size: i64,
+    tbr: i32,
+    protocol: String,
+    premium: bool,
+}
+
+impl Stream {
+    fn has_video(&self) -> bool {
+        !self.vcodec.is_empty()
+    }
+    fn has_audio(&self) -> bool {
+        !self.acodec.is_empty()
+    }
+    /// Smallest side: a portrait video is judged by its width.
+    fn res(&self) -> i32 {
+        if self.w > 0 && self.h > 0 {
+            self.w.min(self.h)
+        } else {
+            self.h
+        }
+    }
+    fn hls(&self) -> bool {
+        self.protocol.contains("m3u8")
+    }
+}
+
+/// Reads the format list. Entries that cannot be downloaded (storyboards, entries without an id,
+/// entries that are neither video nor audio) are left out. Sizes that the source does not know
+/// are estimated from the bitrate and the length.
+fn streams(formats: Option<&Json>, duration: i32) -> Result<Vec<Stream>, String> {
+    let Some(list) = formats.filter(|f| f.is_arr()) else {
+        return Ok(Vec::new());
+    };
+    let mut out: Vec<Stream> = Vec::new();
+    for o in list.items() {
+        if !o.is_obj() {
+            continue;
+        }
+        let mut id = o.opt_string("format_id", "");
+        if id.is_empty() {
+            id = o.opt_string("itag", "");
+        }
+        if id.is_empty() {
+            continue;
+        }
+        let ext = o.opt_string("ext", "");
+        let tbr = o.opt_double("tbr", 0.0);
+        let row = port::q_stream(
+            ext.clone(),
+            o.opt_string("vcodec", ""),
+            o.opt_string("acodec", ""),
+            o.opt_long("filesize", 0),
+            o.opt_long("filesize_approx", 0),
+            tbr,
+            i64::from(duration),
+            o.opt_string("format_note", ""),
+        )?;
+        if row.is_empty() {
+            continue;
+        }
+        out.push(Stream {
+            id,
+            w: o.opt_int("width", 0),
+            h: o.opt_int("height", 0),
+            fps: o.opt_int("fps", 0),
+            vcodec: row[0].clone(),
+            acodec: row[1].clone(),
+            ext,
+            size: row[2].parse::<i64>().unwrap_or(0),
+            tbr: tbr as i32,
+            protocol: o.opt_string("protocol", ""),
+            premium: row[3] == "true",
+        });
+    }
+    Ok(out)
+}
+
+/// The highest bitrate a standard height may be shown with, in Mbit/s (a sanity cap).
+fn cap_mbps(h: i64) -> i64 {
+    match h {
+        144 => 1,
+        240 => 2,
+        360 => 3,
+        480 => 5,
+        720 => 10,
+        1080 => 20,
+        1440 => 40,
+        _ => 80,
+    }
+}
+
+/// One piece of a title or of the details under it; `loc` marks the numbers that are written
+/// with the digits of the device's locale.
+fn part(text: String, loc: bool) -> Json {
+    jx::obj(vec![("x", jx::s(text)), ("loc", jx::b(loc))])
+}
+
+/// A bitrate as a piece of a title: only one with a decimal point is written in the locale.
+fn bitrate_part(kbps: i64) -> Result<Json, String> {
+    let text = port::q_bitrate(kbps)?;
+    let loc = text.contains('.');
+    Ok(part(text, loc))
+}
+
+/// A standard row of the list. `t` is the kind of the row: `video` (a standard height) or
+/// `audio` (M4A, MP3 128K, MP3 320K).
+fn std_row(kind: &str, key: String, audio: bool, h: i32, size: i64, afmt: &str, abr: &str) -> Json {
+    jx::obj(vec![
+        ("k", jx::s(key)),
+        ("t", jx::s(kind)),
+        ("audio", jx::b(audio)),
+        ("h", jx::i(h)),
+        ("size", jx::l(size)),
+        ("afmt", jx::s(afmt)),
+        ("abr", jx::s(abr)),
+        ("fid", jx::s("")),
+        ("fa", jx::b(false)),
+    ])
+}
+
+/// A row for one exact stream of the video: `fid` is its id, `fa` whether it already carries
+/// sound, `title` and `details` are the pieces the sheet joins.
+#[allow(clippy::too_many_arguments)]
+fn stream_row(key: String, audio: bool, h: i32, size: i64, afmt: &str, fid: &str, fa: bool, title: Vec<Json>, details: Vec<Json>) -> Json {
+    jx::obj(vec![
+        ("k", jx::s(key)),
+        ("t", jx::s("stream")),
+        ("audio", jx::b(audio)),
+        ("h", jx::i(h)),
+        ("size", jx::l(size)),
+        ("afmt", jx::s(afmt)),
+        ("abr", jx::s("")),
+        ("fid", jx::s(fid)),
+        ("fa", jx::b(fa)),
+        ("title", Json::Arr(title)),
+        ("details", Json::Arr(details)),
+    ])
+}
+
+/// The rows of the quality list for a format list and a length in seconds:
+///
+/// * `k` is the key of the row, `audio` whether it is sound only, `h` the height (the smallest
+///   side of a stream), `size` the number of bytes the download is expected to have, `afmt`/`abr`
+///   the audio format and bitrate, `fid` the id of an exact stream and `fa` whether that stream
+///   already carries sound;
+/// * `title` and `details` of a stream row are lists of parts for the sheet to join.
+///
+/// With the height of every video stream in `fmtH`, by the key of its row.
+pub(crate) fn quality_rows(formats: Option<&Json>, duration: i32) -> Result<Json, String> {
+    let all = streams(formats, duration)?;
+    let videos: Vec<&Stream> = all.iter().filter(|s| s.has_video()).collect();
+    let audios: Vec<&Stream> = all.iter().filter(|s| s.has_audio() && !s.has_video()).collect();
+    // Streaming (m3u8) and "Premium" variants are not what a standard row downloads: they are
+    // left out of its size.
+    let mut clean: Vec<&Stream> = videos.iter().copied().filter(|s| !s.hls() && !s.premium).collect();
+    if clean.is_empty() {
+        clean = videos.clone();
+    }
+    let res_of = |list: &[&Stream]| list.iter().map(|s| i64::from(s.res())).collect::<Vec<i64>>();
+    let fps_of = |list: &[&Stream]| list.iter().map(|s| i64::from(s.fps)).collect::<Vec<i64>>();
+    let size_of = |list: &[&Stream]| list.iter().map(|s| s.size).collect::<Vec<i64>>();
+    let audio_size = port::q_audio_size(
+        audios.iter().map(|s| s.ext.clone()).collect(),
+        size_of(audios.as_slice()),
+    )?;
+
+    let mut rows: Vec<Json> = Vec::new();
+    let heights: Vec<i64> = if clean.is_empty() {
+        vec![144, 240, 360, 480, 720, 1080]
+    } else {
+        port::q_heights(res_of(clean.as_slice()))?
+    };
+    for h in heights {
+        let picked = port::q_pick(
+            res_of(clean.as_slice()),
+            fps_of(clean.as_slice()),
+            clean.iter().map(|s| s.vcodec.clone()).collect(),
+            size_of(clean.as_slice()),
+            h,
+        )?;
+        let best = if picked < 0 { None } else { clean.get(picked as usize).copied() };
+        let mut size = match best {
+            None => 0,
+            Some(s) => s.size + if s.has_audio() { 0 } else { audio_size },
+        };
+        if size > 0 && duration > 0 {
+            size = size.min(i64::from(duration) * cap_mbps(h) * 125_000);
+        }
+        rows.push(std_row("video", format!("v{h}"), false, h as i32, size, "m4a", ""));
+    }
+    rows.push(std_row("audio", "a_m4a".to_string(), true, 0, audio_size, "m4a", ""));
+    rows.push(std_row("audio", "a_mp3_128".to_string(), true, 0, i64::from(duration) * 16_000, "mp3", "128K"));
+    rows.push(std_row("audio", "a_mp3_320".to_string(), true, 0, i64::from(duration) * 40_000, "mp3", "320K"));
+
+    // Every stream the video really has, so any quality can be chosen.
+    let order = port::q_order_videos(
+        res_of(videos.as_slice()),
+        fps_of(videos.as_slice()),
+        videos.iter().map(|s| i64::from(s.tbr)).collect(),
+    )?;
+    for at in order {
+        let Some(s) = videos.get(at as usize).copied() else {
+            continue;
+        };
+        let mut details: Vec<Json> = vec![part(port::q_codec_name(s.vcodec.clone())?, false)];
+        if s.has_audio() {
+            details.push(part(port::q_codec_name(s.acodec.clone())?, false));
+        }
+        if s.tbr > 0 {
+            details.push(bitrate_part(i64::from(s.tbr))?);
+        }
+        if s.hls() {
+            details.push(part("HLS".to_string(), false));
+        }
+        if s.premium {
+            details.push(part("Premium".to_string(), false));
+        }
+        details.push(part(format!("#{}", s.id), false));
+        let title = vec![part(port::q_resolution(i64::from(s.res()), i64::from(s.fps))?, false)];
+        rows.push(stream_row(
+            format!("f{}", s.id),
+            false,
+            s.res(),
+            s.size + if s.has_audio() { 0 } else { audio_size },
+            "m4a",
+            &s.id,
+            s.has_audio(),
+            title,
+            details,
+        ));
+    }
+    let order = port::q_order_audios(audios.iter().map(|s| i64::from(s.tbr)).collect(), size_of(audios.as_slice()))?;
+    for at in order {
+        let Some(s) = audios.get(at as usize).copied() else {
+            continue;
+        };
+        let mut details: Vec<Json> = Vec::new();
+        if s.hls() {
+            details.push(part("HLS".to_string(), false));
+        }
+        if s.premium {
+            details.push(part("Premium".to_string(), false));
+        }
+        details.push(part(format!("#{}", s.id), false));
+        let afmt = port::q_audio_format(s.ext.clone(), s.acodec.clone())?;
+        let title = vec![part(port::q_codec_name(s.acodec.clone())?, false), bitrate_part(i64::from(s.tbr))?];
+        rows.push(stream_row(format!("f{}", s.id), true, 0, s.size, &afmt, &s.id, true, title, details));
+    }
+
+    // The height of every video stream, by its key.
+    let mut heights_of: Vec<(String, Json)> = Vec::new();
+    for s in &videos {
+        put_pair(&mut heights_of, &format!("f{}", s.id), jx::i(s.res()));
+    }
+    Ok(jx::obj(vec![("rows", Json::Arr(rows)), ("fmtH", Json::Obj(heights_of))]))
+}
+
+impl Core {
+    pub(crate) fn q_list_cmd(&mut self, a: &Json) -> Result<Json, String> {
+        quality_rows(a.get("formats"), a.opt_int("duration", 0))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::core::testing::TestCore;
+
+    #[allow(clippy::too_many_arguments)]
+    fn format(id: &str, ext: &str, vcodec: &str, acodec: &str, w: i32, h: i32, fps: i32, size: i64, tbr: f64) -> Json {
+        jx::obj(vec![
+            ("format_id", jx::s(id)),
+            ("ext", jx::s(ext)),
+            ("vcodec", jx::s(vcodec)),
+            ("acodec", jx::s(acodec)),
+            ("width", jx::i(w)),
+            ("height", jx::i(h)),
+            ("fps", jx::i(fps)),
+            ("filesize", jx::l(size)),
+            ("tbr", jx::d(tbr)),
+            ("protocol", jx::s("https")),
+        ])
+    }
+
+    fn rows_of(formats: Json, duration: i32) -> Json {
+        let args = jx::obj(vec![("formats", formats), ("duration", jx::i(duration))])
+            .to_compact()
+            .unwrap_or_default();
+        TestCore::new().value("q.list", &args)
+    }
+
+    fn keys(out: &Json) -> Vec<String> {
+        out.get_arr("rows")
+            .map(|rows| rows.items().iter().map(|r| r.opt_string("k", "")).collect::<Vec<String>>())
+            .unwrap_or_default()
+    }
+
+    fn row_of<'a>(out: &'a Json, key: &str) -> &'a Json {
+        let rows = out.get_arr("rows").unwrap_or_else(|e| panic!("{e}"));
+        rows.items()
+            .iter()
+            .find(|r| r.opt_string("k", "") == key)
+            .unwrap_or_else(|| panic!("no row {key}"))
+    }
+
+    fn parts(v: &Json) -> Vec<String> {
+        v.items().iter().map(|p| p.opt_string("x", "")).collect()
+    }
+
+    #[test]
+    fn lists_the_heights_the_streams_and_the_audio() {
+        let formats = jx::arr(vec![
+            format("137", "mp4", "avc1.640028", "none", 1920, 1080, 30, 100_000_000, 0.0),
+            format("248", "webm", "vp9", "none", 1920, 1080, 60, 90_000_000, 0.0),
+            format("18", "mp4", "avc1.42001E", "mp4a.40.2", 640, 360, 30, 20_000_000, 0.0),
+            format("140", "m4a", "none", "mp4a.40.2", 0, 0, 0, 5_000_000, 128.0),
+            format("251", "webm", "none", "opus", 0, 0, 0, 6_000_000, 160.0),
+            format("sb0", "mhtml", "images", "none", 160, 90, 0, 0, 0.0),
+            Json::Null,
+        ]);
+        let out = rows_of(formats, 100);
+        assert_eq!(
+            keys(&out),
+            vec!["v360", "v1080", "a_m4a", "a_mp3_128", "a_mp3_320", "f248", "f137", "f18", "f251", "f140"]
+        );
+        assert_eq!(row_of(&out, "v360").opt_long("size", 0), 20_000_000);
+        assert_eq!(row_of(&out, "v1080").opt_long("size", 0), 105_000_000);
+        assert_eq!(row_of(&out, "v1080").opt_int("h", 0), 1080);
+        assert!(!row_of(&out, "v1080").opt_bool("audio", true));
+        assert_eq!(row_of(&out, "v1080").opt_string("afmt", ""), "m4a");
+        assert_eq!(row_of(&out, "v1080").opt_string("fid", "x"), "");
+        assert_eq!(row_of(&out, "a_m4a").opt_long("size", 0), 5_000_000);
+        assert!(row_of(&out, "a_m4a").opt_bool("audio", false));
+        assert_eq!(row_of(&out, "a_mp3_128").opt_long("size", 0), 1_600_000);
+        assert_eq!(row_of(&out, "a_mp3_128").opt_string("abr", ""), "128K");
+        assert_eq!(row_of(&out, "a_mp3_320").opt_long("size", 0), 4_000_000);
+        assert_eq!(row_of(&out, "a_mp3_320").opt_string("abr", ""), "320K");
+
+        let f248 = row_of(&out, "f248");
+        assert_eq!(f248.opt_int("h", 0), 1080);
+        assert_eq!(f248.opt_long("size", 0), 95_000_000);
+        assert_eq!(f248.opt_string("fid", ""), "248");
+        assert!(!f248.opt_bool("fa", true));
+        assert!(!f248.opt_bool("audio", true));
+        assert_eq!(parts(f248.get_arr("title").unwrap()), vec!["1080p60"]);
+        assert_eq!(parts(f248.get_arr("details").unwrap()), vec!["VP9", "#248"]);
+
+        let f18 = row_of(&out, "f18");
+        assert!(f18.opt_bool("fa", false));
+        assert_eq!(f18.opt_long("size", 0), 20_000_000);
+        assert_eq!(parts(f18.get_arr("details").unwrap()), vec!["H.264", "AAC", "#18"]);
+
+        let f251 = row_of(&out, "f251");
+        assert!(f251.opt_bool("audio", false));
+        assert_eq!(f251.opt_string("afmt", ""), "opus");
+        assert_eq!(f251.opt_long("size", 0), 6_000_000);
+        assert_eq!(parts(f251.get_arr("title").unwrap()), vec!["Opus", "160 kbps"]);
+        assert!(!f251.get_arr("title").unwrap().at(1).unwrap().opt_bool("loc", true));
+        assert_eq!(parts(f251.get_arr("details").unwrap()), vec!["#251"]);
+
+        let f140 = row_of(&out, "f140");
+        assert_eq!(f140.opt_string("afmt", ""), "m4a");
+        assert_eq!(parts(f140.get_arr("title").unwrap()), vec!["AAC", "128 kbps"]);
+
+        let fmt_h = out.get_obj("fmtH").unwrap();
+        assert_eq!(fmt_h.len(), 3);
+        assert_eq!(fmt_h.opt_int("f137", 0), 1080);
+        assert_eq!(fmt_h.opt_int("f248", 0), 1080);
+        assert_eq!(fmt_h.opt_int("f18", 0), 360);
+    }
+
+    #[test]
+    fn a_default_list_while_nothing_is_known() {
+        let out = rows_of(Json::Null, 0);
+        assert_eq!(
+            keys(&out),
+            vec!["v144", "v240", "v360", "v480", "v720", "v1080", "a_m4a", "a_mp3_128", "a_mp3_320"]
+        );
+        assert_eq!(row_of(&out, "v720").opt_long("size", -1), 0);
+        assert_eq!(row_of(&out, "a_m4a").opt_long("size", -1), 0);
+        assert_eq!(out.get_obj("fmtH").map(Json::len), Some(0));
+    }
+
+    #[test]
+    fn a_portrait_video_is_judged_by_its_width() {
+        let formats = jx::arr(vec![
+            format("1", "mp4", "avc1", "none", 1080, 1920, 30, 50_000_000, 0.0),
+            format("2", "mp4", "avc1", "none", 360, 640, 30, 10_000_000, 0.0),
+        ]);
+        let out = rows_of(formats, 60);
+        assert_eq!(keys(&out), vec!["v360", "v1080", "a_m4a", "a_mp3_128", "a_mp3_320", "f1", "f2"]);
+        assert_eq!(row_of(&out, "f1").opt_int("h", 0), 1080);
+        assert_eq!(row_of(&out, "f2").opt_int("h", 0), 360);
+    }
+
+    #[test]
+    fn hls_and_premium_streams_do_not_set_the_size_of_a_height() {
+        let premium = jx::obj(vec![
+            ("format_id", jx::s("p")),
+            ("ext", jx::s("mp4")),
+            ("vcodec", jx::s("avc1")),
+            ("acodec", jx::s("none")),
+            ("width", jx::i(1920)),
+            ("height", jx::i(1080)),
+            ("fps", jx::i(30)),
+            ("filesize", jx::l(500_000_000)),
+            ("protocol", jx::s("m3u8")),
+            ("format_note", jx::s("1080p Premium")),
+        ]);
+        let formats = jx::arr(vec![
+            premium,
+            format("137", "mp4", "avc1", "none", 1920, 1080, 30, 100_000_000, 0.0),
+            format("140", "m4a", "none", "mp4a", 0, 0, 0, 5_000_000, 128.0),
+        ]);
+        let out = rows_of(formats, 100);
+        assert_eq!(row_of(&out, "v1080").opt_long("size", 0), 105_000_000);
+        let p = row_of(&out, "fp");
+        assert_eq!(parts(p.get_arr("details").unwrap()), vec!["H.264", "HLS", "Premium", "#p"]);
+        assert_eq!(p.opt_long("size", 0), 505_000_000);
+    }
+
+    #[test]
+    fn a_size_above_the_cap_is_cut() {
+        let formats = jx::arr(vec![format("137", "mp4", "avc1", "none", 1920, 1080, 30, 900_000_000, 0.0)]);
+        let out = rows_of(formats, 100);
+        // 100 s at 20 Mbit/s
+        assert_eq!(row_of(&out, "v1080").opt_long("size", 0), 250_000_000);
+    }
+
+    #[test]
+    fn sizes_are_estimated_from_the_bitrate() {
+        let f = jx::obj(vec![
+            ("format_id", jx::s("137")),
+            ("ext", jx::s("mp4")),
+            ("vcodec", jx::s("avc1")),
+            ("acodec", jx::s("none")),
+            ("width", jx::i(1920)),
+            ("height", jx::i(1080)),
+            ("fps", jx::i(30)),
+            ("tbr", jx::d(4000.0)),
+        ]);
+        let out = rows_of(jx::arr(vec![f]), 100);
+        // 4000 kbit/s * 125 bytes * 100 s
+        assert_eq!(row_of(&out, "v1080").opt_long("size", 0), 50_000_000);
+    }
+
+    #[test]
+    fn a_bitrate_with_a_point_is_written_in_the_locale() {
+        let formats = jx::arr(vec![format("140", "m4a", "none", "mp4a.40.2", 0, 0, 0, 30_000_000, 2600.0)]);
+        let out = rows_of(formats, 100);
+        let title = row_of(&out, "f140").get_arr("title").unwrap();
+        assert_eq!(parts(title), vec!["AAC", "2.6 Mbps"]);
+        assert!(title.at(1).unwrap().opt_bool("loc", false));
+        assert!(!title.at(0).unwrap().opt_bool("loc", true));
+    }
+}
