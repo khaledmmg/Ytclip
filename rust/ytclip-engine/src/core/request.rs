@@ -253,7 +253,7 @@ impl Core {
             add(&mut opts, "--skip-download", "");
         } else if o.audio {
             let format = if simple {
-                "ba[ext=m4a]/ba/b"
+                "ba[ext=m4a]/ba/b".to_string()
             } else if !o.fid.is_empty() {
                 format!("{}/ba/b", o.fid)
             } else if o.afmt == "m4a" {
