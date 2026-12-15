@@ -394,7 +394,7 @@ mod tests {
         );
         assert_eq!(row_of(&out, "v720").opt_long("size", -1), 0);
         assert_eq!(row_of(&out, "a_m4a").opt_long("size", -1), 0);
-        assert_eq!(out.get_obj("fmtH").map(Json::len), Some(0));
+        assert_eq!(out.get_obj("fmtH").unwrap().len(), 0);
     }
 
     #[test]
