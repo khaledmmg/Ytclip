@@ -1,6 +1,8 @@
 //! The data the app keeps in its settings and files: presets, history, downloaded videos, custom
 //! sites, the log, the backup and the statistics.
 
+use std::path::Path;
+
 use crate::core::jsonx::{self as jx, Json};
 use crate::core::{fx, Core};
 use crate::port;
@@ -363,6 +365,20 @@ impl Core {
         self.remove_pref("done_ids");
         Ok(Json::Null)
     }
+
+    /// The first start after the duplicate check was added: its list is taken from the history,
+    /// oldest first, so that the newest download ends up on top.
+    pub(crate) fn done_seed_cmd(&mut self) -> Result<Json, String> {
+        if self.pref_bool("done_seeded", false) {
+            return Ok(Json::Null);
+        }
+        let links: Vec<String> = self.history_load().iter().rev().map(|h| h.link.clone()).collect();
+        for link in &links {
+            self.done_add(link);
+        }
+        self.put_pref("done_seeded", Json::Bool(true));
+        Ok(Json::Null)
+    }
 }
 
 // ---- custom sites ----------------------------------------------------------------------------
@@ -602,10 +618,12 @@ impl Core {
     }
 
     /// Which cookies file a request gets: none, the imported file, or one written from the
-    /// browser's cookies (the Kotlin side writes it).
+    /// browser's cookies (the Kotlin side writes it). The imported file counts only when the
+    /// setting says so and the file is there.
     pub(crate) fn cookies_plan_cmd(&mut self, a: &Json) -> Result<Json, String> {
-        let imported = a.opt_bool("imported", false);
         let signed_in = a.opt_bool("signedIn", false);
+        let path = self.paths.cookie_file();
+        let imported = self.pref_bool("cookies_imported", false) && Path::new(&path).exists();
         let mode = if self.incognito || !self.pref_bool("use_account", true) || (!imported && !signed_in) {
             "none"
         } else if imported {
@@ -616,10 +634,7 @@ impl Core {
         if mode == "none" {
             return Ok(jx::obj(vec![("mode", jx::s("none"))]));
         }
-        Ok(jx::obj(vec![
-            ("mode", jx::s(mode)),
-            ("path", jx::s(self.paths.cookie_file())),
-        ]))
+        Ok(jx::obj(vec![("mode", jx::s(mode)), ("path", jx::s(path))]))
     }
 }
 
@@ -848,13 +863,42 @@ mod tests {
         assert_eq!(c.value("folder.name", "{}"), jx::s("My Folder"));
         c.ok("pref", "{\"k\":\"folder\",\"v\":\"***\"}");
         assert_eq!(c.value("folder.name", "{}"), jx::s("YtClip"));
-        let plan = c.value("cookies.plan", "{\"imported\":false,\"signedIn\":true}");
+        let plan = c.value("cookies.plan", "{\"signedIn\":true}");
         assert_eq!(plan.opt_string("mode", ""), "write");
         assert_eq!(plan.opt_string("path", ""), "/data/user/0/app/files/cookies.txt");
-        assert_eq!(c.value("cookies.plan", "{\"imported\":true,\"signedIn\":false}").opt_string("mode", ""), "file");
-        assert_eq!(c.value("cookies.plan", "{\"imported\":false,\"signedIn\":false}").opt_string("mode", ""), "none");
+        assert_eq!(c.value("cookies.plan", "{\"signedIn\":false}").opt_string("mode", ""), "none");
+        // the setting alone is not enough: the imported file has to be there
+        c.ok("pref", "{\"k\":\"cookies_imported\",\"v\":true}");
+        assert_eq!(c.value("cookies.plan", "{\"signedIn\":true}").opt_string("mode", ""), "write");
+        c.ok("engine.incognito", "{\"on\":true}");
+        assert_eq!(c.value("cookies.plan", "{\"signedIn\":true}").opt_string("mode", ""), "none");
+        c.ok("engine.incognito", "{\"on\":false}");
         c.ok("pref", "{\"k\":\"use_account\",\"v\":false}");
-        assert_eq!(c.value("cookies.plan", "{\"imported\":true,\"signedIn\":true}").opt_string("mode", ""), "none");
+        assert_eq!(c.value("cookies.plan", "{\"signedIn\":true}").opt_string("mode", ""), "none");
+    }
+
+    #[test]
+    fn the_imported_cookies_file_is_used_when_it_is_there() {
+        let dir = std::env::temp_dir().join(format!("ytclip-cookies-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let file = dir.join("cookies.txt");
+        std::fs::write(&file, "# Netscape HTTP Cookie File\n").unwrap_or_else(|e| panic!("{e}"));
+        let mut c = TestCore::new();
+        let args = jx::obj(vec![
+            ("filesDir", jx::s(dir.to_string_lossy().to_string())),
+            ("prefs", jx::obj(vec![("cookies_imported", jx::b(true))])),
+        ])
+        .to_compact()
+        .unwrap_or_default();
+        c.ok("init", &args);
+        let plan = c.value("cookies.plan", "{\"signedIn\":false}");
+        assert_eq!(plan.opt_string("mode", ""), "file");
+        assert_eq!(plan.opt_string("path", ""), file.to_string_lossy());
+        // signed in as well: the imported file wins
+        assert_eq!(c.value("cookies.plan", "{\"signedIn\":true}").opt_string("mode", ""), "file");
+        std::fs::remove_file(&file).unwrap_or_else(|e| panic!("{e}"));
+        assert_eq!(c.value("cookies.plan", "{\"signedIn\":true}").opt_string("mode", ""), "write");
+        let _ = std::fs::remove_dir(&dir);
     }
 
     #[test]

@@ -228,8 +228,8 @@ pub(crate) struct Run {
     pub(crate) embed: bool,
     pub(crate) turbo: bool,
     pub(crate) clip_len: i64,
-    /// The files of the download include a subtitle file.
-    pub(crate) has_subs: bool,
+    /// The files of this run, as they were listed for the library, hold subtitles.
+    pub(crate) subs: bool,
 }
 
 /// The speed monitor of a running download: the file sizes it sampled.

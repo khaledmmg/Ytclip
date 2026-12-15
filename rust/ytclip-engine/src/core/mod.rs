@@ -1,10 +1,11 @@
 //! The logic of YtClip that is not a screen: the queue, the download flow, the requests to yt-dlp,
 //! the video details, the presets, the history, the backup and the statistics.
 //!
-//! Everything here is plain data and rules, with no file, no process and no Android class in
-//! sight: the Kotlin side asks for a decision (`call_json`), carries out what comes back (an
-//! effect) and tells the result. That keeps the rules in one language and lets them be tested on
-//! the development machine.
+//! Everything here is plain data and rules: the Kotlin side asks for a decision (`call_json`),
+//! carries out what comes back (an effect) and tells the result. The files of the app (the queue,
+//! the work folders, the details of a video) are read and written here; whatever needs an Android
+//! class (the settings, notifications, MediaStore, yt-dlp) is an effect. That keeps the rules in
+//! one language and lets them be tested on the development machine.
 //!
 //! A command is a name and a JSON object with the time in `now` (milliseconds), `off` (the offset
 //! of the device's time zone in minutes) and the command's own fields. The answer is
@@ -16,13 +17,19 @@
 
 pub mod jsonx;
 
+mod flow;
+mod meta;
 mod model;
 mod qualities;
+mod queue;
+mod request;
+mod selftest;
 mod store;
 
 use std::sync::{Mutex, MutexGuard};
 
 use crate::core::jsonx::{self as jx, Json};
+use crate::port;
 
 /// One effect: what to do (`do`) and its fields.
 pub(crate) fn fx(do_: &str, pairs: Vec<(&str, Json)>) -> Json {
@@ -55,6 +62,49 @@ fn typed(value: &Json, kind: &str) -> Json {
         ("i", Json::Long(v)) => Json::Int(*v as i32),
         ("i", Json::Double(v)) => Json::Int(*v as i32),
         _ => value.clone(),
+    }
+}
+
+/// `getBoolean(key, default)`.
+pub(crate) fn pref_bool(prefs: &Json, key: &str, default: bool) -> bool {
+    match prefs.get(key) {
+        Some(Json::Bool(v)) => *v,
+        _ => default,
+    }
+}
+pub(crate) fn pref_int(prefs: &Json, key: &str, default: i32) -> i32 {
+    prefs.get(key).and_then(Json::to_integer).unwrap_or(default)
+}
+pub(crate) fn pref_long(prefs: &Json, key: &str, default: i64) -> i64 {
+    prefs.get(key).and_then(Json::to_long).unwrap_or(default)
+}
+/// `getString(key, default) ?: default`.
+pub(crate) fn pref_str(prefs: &Json, key: &str, default: &str) -> String {
+    match prefs.get(key) {
+        Some(Json::Str(v)) => v.clone(),
+        _ => default.to_string(),
+    }
+}
+
+/// The text of a resource in the user's language; the resource name when it is not known.
+pub(crate) fn text(strings: &[(String, String)], key: &str) -> String {
+    strings
+        .iter()
+        .find(|(k, _)| k == key)
+        .map(|(_, v)| v.clone())
+        .unwrap_or_else(|| key.to_string())
+}
+
+/// A text of a resource with its `%1$s` placeholders filled.
+pub(crate) fn fill(strings: &[(String, String)], key: &str, args: &[String]) -> String {
+    jx::format_template(&text(strings, key), args)
+}
+
+/// An argument that is a text: none when it is missing, null or not a text.
+pub(crate) fn opt_text(a: &Json, name: &str) -> Option<String> {
+    match a.get(name) {
+        Some(Json::Str(v)) => Some(v.clone()),
+        _ => None,
     }
 }
 
@@ -107,6 +157,17 @@ pub(crate) struct Core {
     pub(crate) next_id: i32,
     /// The queue, newest first.
     pub(crate) tasks: Vec<model::Task>,
+    /// The watchdog job stopped the downloads: the queue waits for its next run.
+    pub(crate) held: bool,
+    /// The details read from the player API, by video id, with the time they were read.
+    pub(crate) meta_cache: Vec<(String, i64, Json)>,
+    /// The file types Android knows, by extension (`mp4` → `video/mp4`), for the files of a
+    /// finished download.
+    pub(crate) mimes: Vec<(String, String)>,
+    /// The digit zero and the decimal separator of the device's locale, for the numbers the core
+    /// shows (a speed with a decimal).
+    pub(crate) zero: char,
+    pub(crate) point: char,
     pub(crate) fx: Vec<Json>,
     pub(crate) seq: u64,
     pub(crate) now: i64,
@@ -127,6 +188,11 @@ impl Core {
             incognito: false,
             next_id: 1,
             tasks: Vec::new(),
+            held: false,
+            meta_cache: Vec::new(),
+            mimes: Vec::new(),
+            zero: '0',
+            point: '.',
             fx: Vec::new(),
             seq: 0,
             now: 0,
@@ -138,38 +204,28 @@ impl Core {
 
     /// The text of a resource in the user's language; the resource name when it is not known.
     pub(crate) fn s(&self, key: &str) -> String {
-        self.strings
-            .iter()
-            .find(|(k, _)| k == key)
-            .map(|(_, v)| v.clone())
-            .unwrap_or_else(|| key.to_string())
+        text(&self.strings, key)
     }
 
     /// A text of a resource with its `%1$s` placeholders filled.
     pub(crate) fn f(&self, key: &str, args: &[String]) -> String {
-        jx::format_template(&self.s(key), args)
+        fill(&self.strings, key, args)
     }
 
     // ---- settings ----
 
     pub(crate) fn pref_bool(&self, key: &str, default: bool) -> bool {
-        match self.prefs.get(key) {
-            Some(Json::Bool(v)) => *v,
-            _ => default,
-        }
+        pref_bool(&self.prefs, key, default)
     }
     pub(crate) fn pref_int(&self, key: &str, default: i32) -> i32 {
-        self.prefs.get(key).and_then(Json::to_integer).unwrap_or(default)
+        pref_int(&self.prefs, key, default)
     }
     pub(crate) fn pref_long(&self, key: &str, default: i64) -> i64 {
-        self.prefs.get(key).and_then(Json::to_long).unwrap_or(default)
+        pref_long(&self.prefs, key, default)
     }
     /// `getString(key, default) ?: default`.
     pub(crate) fn pref_str(&self, key: &str, default: &str) -> String {
-        match self.prefs.get(key) {
-            Some(Json::Str(v)) => v.clone(),
-            _ => default.to_string(),
-        }
+        pref_str(&self.prefs, key, default)
     }
     /// `getString(key, null)`.
     pub(crate) fn pref_opt_str(&self, key: &str) -> Option<String> {
@@ -262,6 +318,81 @@ impl Core {
             "folder.name" => Ok(jx::s(self.folder_name())),
             "cookies.plan" => self.cookies_plan_cmd(a),
             "q.list" => self.q_list_cmd(a),
+            "msg.of" => {
+                let fallback = a.opt_string("fallback", "");
+                Ok(jx::s(match opt_text(a, "message") {
+                    Some(message) => jx::msg_of(&message, &fallback),
+                    None => fallback,
+                }))
+            }
+            "done.seed" => self.done_seed_cmd(),
+            "selftest" => Ok(selftest::run()),
+            // ---- the engine and the browser ----
+            "engine.ready" => {
+                self.turbo_ok = a.opt_bool("turboOk", false);
+                self.ffmpeg_ok = a.opt_bool("ffmpegOk", false);
+                self.ready = true;
+                Ok(Json::Null)
+            }
+            "engine.incognito" => {
+                self.incognito = a.opt_bool("on", false);
+                Ok(Json::Null)
+            }
+            // ---- the queue ----
+            "queue.nextId" => Ok(jx::i(self.next_id)),
+            "queue.setNextId" => {
+                self.next_id = a.opt_int("nextId", self.next_id);
+                Ok(Json::Null)
+            }
+            "queue.add" => self.queue_add_cmd(a),
+            "queue.view" => Ok(Json::Arr(self.tasks.iter().map(model::Task::view_json).collect())),
+            "queue.save" => self.queue_save_cmd(),
+            "queue.restore" => self.queue_restore_cmd(),
+            "queue.sweep" => Ok(jx::l(self.sweep_orphans())),
+            "queue.clearTemp" => self.queue_clear_temp_cmd(),
+            "queue.pump" => self.queue_pump_cmd(),
+            "queue.hold" => self.queue_hold_cmd(),
+            "queue.release" => {
+                self.held = false;
+                Ok(Json::Null)
+            }
+            "queue.startNow" => self.queue_start_now_cmd(a),
+            "queue.pause" => self.queue_pause_cmd(a),
+            "queue.resume" => self.queue_resume_cmd(a),
+            "queue.cancel" => self.queue_cancel_cmd(a),
+            "queue.cancelAll" => self.queue_cancel_all_cmd(),
+            "queue.pauseAll" => self.queue_pause_all_cmd(),
+            "queue.resumeAll" => self.queue_resume_all_cmd(),
+            "queue.runNext" => self.queue_run_next_cmd(a),
+            "queue.retryFailed" => self.queue_retry_failed_cmd(),
+            "queue.clearFailed" => self.queue_clear_failed_cmd(),
+            "queue.summary" => Ok(self.queue_summary()),
+            // ---- one download ----
+            "task.next" => self.task_next_cmd(a),
+            "task.info" => self.task_info_cmd(a),
+            "task.request" => self.task_request_cmd(a),
+            "task.line" => self.task_line_cmd(a),
+            "task.monitor" => self.task_monitor_cmd(a),
+            "task.executed" => self.task_executed_cmd(a),
+            "task.attemptFailed" => self.task_attempt_failed_cmd(a),
+            "task.trimPlan" => self.task_trim_plan_cmd(a),
+            "task.trimEnd" => self.task_trim_end_cmd(a),
+            "task.trimmed" => self.task_trimmed_cmd(a),
+            "task.savePlan" => self.task_save_plan_cmd(a),
+            "task.saved" => self.task_saved_cmd(a),
+            "task.fail" => self.task_fail_cmd(a),
+            "task.finished" => self.task_finished_cmd(a),
+            // ---- video details, playlists, the player API ----
+            "info.request" => self.info_request_cmd(a),
+            "info.parse" => self.info_parse_cmd(a),
+            "playlist.request" => self.playlist_request_cmd(a),
+            "playlist.parse" => self.playlist_parse_cmd(a),
+            "meta.videoId" => Ok(jx::s(port::meta_video_id(a.opt_string("link", ""))?)),
+            "meta.clients" => Ok(meta::clients_json()),
+            "meta.body" => meta::body_cmd(a),
+            "meta.rich" => meta::rich_cmd(a),
+            "meta.merge" => self.meta_merge_cmd(a),
+            "meta.cached" => self.meta_cached_cmd(a),
             _ => Err(format!("no command `{cmd}`")),
         }
     }
@@ -283,6 +414,22 @@ impl Core {
                 .iter()
                 .map(|(k, v)| (k.clone(), v.to_java_string()))
                 .collect();
+        }
+        if let Some(mimes) = a.opt_obj("mimes") {
+            self.mimes = mimes
+                .pairs()
+                .iter()
+                .filter_map(|(k, v)| match v {
+                    Json::Str(text) => Some((k.to_lowercase(), text.clone())),
+                    _ => None,
+                })
+                .collect();
+        }
+        if let Some(zero) = opt_text(a, "zero") {
+            self.zero = zero.chars().next().unwrap_or('0');
+        }
+        if let Some(point) = opt_text(a, "point") {
+            self.point = point.chars().next().unwrap_or('.');
         }
         self.attached = true;
         Ok(Json::Null)
@@ -317,7 +464,8 @@ fn reply(key: &str, value: Json) -> String {
     }
 }
 
-fn panic_text(panic: Box<dyn std::any::Any + Send>) -> String {
+/// The message of a panic, whatever it was thrown with.
+pub(crate) fn panic_text(panic: Box<dyn std::any::Any + Send>) -> String {
     panic
         .downcast_ref::<&str>()
         .map(ToString::to_string)
