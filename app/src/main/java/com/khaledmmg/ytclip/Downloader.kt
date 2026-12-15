@@ -514,7 +514,8 @@ object DL {
         if (!ready) return // the engine is still starting: queued downloads wait for it
         if (held) return   // the watchdog job stopped the downloads: they continue on its next run
         if (!Core.available) return
-        val begun = Core.orElse(emptyList<Int>()) { Core.ints("queue.pump", settings = false) }
+        // the settings go along: how many downloads may run at once is read here
+        val begun = Core.orElse(emptyList<Int>()) { Core.ints("queue.pump") }
         sync()
         begun.forEach { id -> scope.launch { DL.runTask(id) } }
         val svc = Intent(app, KeepAliveService::class.java)
