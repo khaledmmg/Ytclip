@@ -1236,7 +1236,7 @@ mod tests {
         assert_eq!(list.at(3), Some(&Json::Null));
         assert_eq!(list.at(4), Some(&Json::Str("x".to_string())));
         assert_eq!(v.opt_string("d", ""), "A\u{1f600}/");
-        assert_eq!(parse("{\"n\": NaN}").unwrap().opt_double("n", 0.0).is_nan());
+        assert!(parse("{\"n\": NaN}").unwrap().opt_double("n", 0.0).is_nan());
         assert_eq!(parse("{\"n\": Infinity}").unwrap().opt_double("n", 0.0), f64::INFINITY);
         assert_eq!(parse("{\"n\": 012}").unwrap().opt_int("n", 0), 10);
         assert_eq!(parse("{\"n\": 3000000000}").unwrap().get("n"), Some(&Json::Long(3_000_000_000)));
