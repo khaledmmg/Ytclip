@@ -82,3 +82,24 @@ for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
     fi
 done
 say "**$tag is installed and the app is running one minute after the start.**"
+
+echo "== The Rust core on the device"
+# Since v13 the rules of the app (the queue, the downloads, the stores) are the Rust core's, and the app
+# only works when the core answers. The core checks itself at every start and writes what it found to
+# the log: without that line the library did not load or its bridge was not found, and the app would
+# show an error for everything it reads.
+core=$(adb logcat -d -s YtClip:I | tr -d '\r' | grep -E "core self-test: [0-9]+ cases, [0-9]+ mismatches" | tail -n 1 || true)
+if [ -z "$core" ]; then
+    say "**The Rust core did not report its self-test.**"
+    echo "tools/install_test.sh: the Rust core did not report its self-test" >&2
+    exit 1
+fi
+say "Core: ${core#*YtClip: }"
+case "$core" in
+    *", 0 mismatches"*) ;;
+    *)
+        say "**The self-test of the Rust core found a difference on the device.**"
+        echo "tools/install_test.sh: the self-test of the Rust core found a difference" >&2
+        exit 1
+        ;;
+esac
