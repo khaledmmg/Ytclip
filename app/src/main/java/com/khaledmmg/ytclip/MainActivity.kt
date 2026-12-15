@@ -203,7 +203,7 @@ class MainActivity : AppCompatActivity() {
         ui = ActivityMainBinding.inflate(layoutInflater)
         setContentView(ui.root)
         handleShare(intent)
-        sites = defaultSites + CustomSites.load(prefs)
+        sites = defaultSites + CustomSites.load()
         showQueue = prefs.getBoolean("showQueue", true)
         setupBrowse(); setupSheet(); buildTrimTools(); setupDownloads(); setupSettings()
 

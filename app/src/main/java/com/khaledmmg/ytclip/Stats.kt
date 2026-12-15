@@ -4,7 +4,7 @@
  * This file is part of YtClip.
  * YtClip is free software: you can redistribute it and/or modify it under the terms of the
  * GNU General Public License version 3, as published by the Free Software Foundation.
- * It is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
+ * YtClip is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
  */
 
 package com.khaledmmg.ytclip
@@ -18,27 +18,35 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.TimeZone
 
 /** Download statistics (Settings > History) and the export of the download history as CSV. */
+
+/** The label of every row the statistics of the core have. */
+private val STAT_LABELS = mapOf(
+    "stat_finished" to R.string.stat_finished,
+    "stat_today" to R.string.stat_today,
+    "stat_week" to R.string.stat_week,
+    "stat_video_audio" to R.string.stat_video_audio,
+    "stat_library" to R.string.stat_library,
+    "stat_library_size" to R.string.stat_library_size,
+    "stat_queue" to R.string.stat_queue,
+    "stat_failed" to R.string.stat_failed
+)
 
 /** Writes the download history to [uri] as CSV. Returns the number of entries written. */
 internal fun MainActivity.exportHistory(uri: Uri): Int {
     val items = History.all(this)
     if (items.isEmpty()) error(getString(R.string.no_history_to_export))
-    val stamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
-    val sb = StringBuilder("date,title,link,file,type\n")
-    items.forEach { h ->
-        sb.append(csvCell(stamp.format(Date(h.time)))).append(',')
-            .append(csvCell(h.title)).append(',')
-            .append(csvCell(h.link)).append(',')
-            .append(csvCell(h.file)).append(',')
-            .append(csvCell(if (h.audio) "audio" else "video")).append('\n')
-    }
+    // the core writes the CSV and stamps every entry; for that it needs the offset of the device's
+    // time zone at the time of each download
+    val zone = TimeZone.getDefault()
+    val offs = JSONArray(items.map { zone.getOffset(it.time) / 60_000 })
+    val text = Core.text("history.csv", JSONObject().put("offs", offs))
     val out = contentResolver.openOutputStream(uri, "wt") ?: error(getString(R.string.err_open_file))
-    out.use { it.write(sb.toString().toByteArray(Charsets.UTF_8)) }
+    out.use { it.write(text.toByteArray(Charsets.UTF_8)) }
     return items.size
 }
 
@@ -46,26 +54,15 @@ internal fun MainActivity.exportHistory(uri: Uri): Int {
 internal fun MainActivity.statsDialog() {
     lifecycleScope.launch {
         val lib = withContext(Dispatchers.IO) { queryFiles() }
-        val hist = History.all(this@statsDialog)
-        val now = System.currentTimeMillis()
-        val day = 24 * 3600_000L
-        val audio = hist.count { it.audio }
-        val queue = DL.snapshot()
-        val rows = listOf(
-            getString(R.string.stat_finished) to hist.size.toString(),
-            getString(R.string.stat_today) to hist.count { now - it.time < day }.toString(),
-            getString(R.string.stat_week) to hist.count { now - it.time < 7 * day }.toString(),
-            getString(R.string.stat_video_audio) to "${hist.size - audio} / $audio",
-            getString(R.string.stat_library) to lib.size.toString(),
-            getString(R.string.stat_library_size) to fmtSize(lib.sumOf { it.size }),
-            getString(R.string.stat_queue) to queue.count { it.st == DL.St.RUNNING || it.st == DL.St.QUEUED }.toString(),
-            getString(R.string.stat_failed) to queue.count { it.st == DL.St.FAILED }.toString()
-        )
+        val rows = Core.list("stats", JSONObject().put("libCount", lib.size).put("libSize", lib.sumOf { it.size })) ?: JSONArray()
         val box = LinearLayout(this@statsDialog).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(8), dp(24), dp(8))
         }
-        rows.forEach { (label, value) ->
+        for (i in 0 until rows.length()) {
+            val r = rows.optJSONArray(i) ?: continue
+            val label = STAT_LABELS[r.optString(0)]?.let { getString(it) } ?: continue
+            val value = r.optString(1).let { if (r.optBoolean(2)) it.inLocale() else it }
             val row = LinearLayout(this@statsDialog).apply {
                 orientation = LinearLayout.HORIZONTAL
                 setPadding(0, dp(10), 0, dp(10))

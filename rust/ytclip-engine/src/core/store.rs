@@ -232,16 +232,24 @@ impl Core {
         Ok(Json::Null)
     }
 
-    /// The history as CSV, every entry stamped in the device's time zone as it is now.
-    pub(crate) fn history_csv_cmd(&mut self, _a: &Json) -> Result<Json, String> {
+    /// The history as CSV, every entry stamped in the device's time zone. `offs` holds the offset
+    /// in minutes of the time zone when each download was made (the Kotlin side knows it); an
+    /// entry without one is stamped with the offset of now.
+    pub(crate) fn history_csv_cmd(&mut self, a: &Json) -> Result<Json, String> {
         let items = self.history_load();
         if items.is_empty() {
             return Err(self.s("no_history_to_export"));
         }
+        let offs = a.opt_arr("offs");
         let mut text = String::from("date,title,link,file,type\n");
-        for h in &items {
+        for (n, h) in items.iter().enumerate() {
+            let off = offs
+                .and_then(|list| list.at(n))
+                .and_then(Json::to_long)
+                .and_then(|v| i32::try_from(v).ok())
+                .unwrap_or(self.off);
             let cell = |v: &str| port::csv_cell(v.to_string()).unwrap_or_default();
-            text.push_str(&cell(&stamp_at(h.time, self.off)));
+            text.push_str(&cell(&stamp_at(h.time, off)));
             text.push(',');
             text.push_str(&cell(&h.title));
             text.push(',');
@@ -717,6 +725,12 @@ mod tests {
         assert_eq!(lines[0], "date,title,link,file,type");
         assert_eq!(lines[1], "\"1970-01-01 00:00:00\",\"T304\",\"https://youtu.be/304\",\"f304.mp4\",\"video\"");
         assert_eq!(lines[2], "\"1970-01-01 00:00:00\",\"T303\",\"https://youtu.be/303\",\"f303.mp4\",\"video\"");
+        // the offset of the time zone when each download was made
+        let csv = text(&c.value("history.csv", "{\"off\":0,\"offs\":[60,120]}"));
+        let lines: Vec<&str> = csv.lines().collect();
+        assert_eq!(lines[1], "\"1970-01-01 01:00:00\",\"T304\",\"https://youtu.be/304\",\"f304.mp4\",\"video\"");
+        assert_eq!(lines[2], "\"1970-01-01 02:00:00\",\"T303\",\"https://youtu.be/303\",\"f303.mp4\",\"video\"");
+        assert_eq!(lines[3], "\"1970-01-01 00:00:00\",\"T302\",\"https://youtu.be/302\",\"f302.mp4\",\"video\"");
         c.ok("history.clear", "{}");
         assert_eq!(c.value("history.all", "{}").len(), 0);
         assert_eq!(c.error("history.csv", "{}"), "no_history_to_export");

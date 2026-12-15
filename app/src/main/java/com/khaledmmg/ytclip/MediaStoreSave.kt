@@ -4,7 +4,7 @@
  * This file is part of YtClip.
  * YtClip is free software: you can redistribute it and/or modify it under the terms of the
  * GNU General Public License version 3, as published by the Free Software Foundation.
- * It is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
+ * YtClip is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
  */
 
 package com.khaledmmg.ytclip
@@ -12,60 +12,52 @@ package com.khaledmmg.ytclip
 import android.content.ContentValues
 import android.net.Uri
 import android.provider.MediaStore
-import android.webkit.MimeTypeMap
-import android.os.Environment
+import org.json.JSONObject
+import java.io.File
 
-/** Copying a finished download into Movies/ or Music/ through MediaStore. */
+/**
+ * Copying a finished download into Movies/, Music/, Download/ or Pictures/ through MediaStore.
+ * The core says which files there are, where each one goes and which one is the download itself;
+ * the copy itself is Android's.
+ */
 
-internal fun DL.save(t: DL.Task): DL.Saved {
-    val o = t.o
-    val files = t.dir.listFiles()?.filter {
-        it.isFile && !it.name.endsWith(".part") && !it.name.endsWith(".ytdl") && !it.name.endsWith(".temp")
-    } ?: emptyList()
-    if (files.isEmpty()) error(app.getString(if (o.subLang != null) R.string.err_no_subtitles else R.string.err_no_output))
-    val folder = folderName()
-    var primary = ""
-    var pUri: Uri? = null
-    var pMime = "video/mp4"
-    var hasSubs = false
-    for (f in files) {
-        val ext = f.extension.lowercase()
-        val mt = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)
-        val coll: Uri
-        val mime: String
-        val path: String
-        when (ext) {
-            "mp4", "mkv", "webm", "mov" -> { coll = MediaStore.Video.Media.EXTERNAL_CONTENT_URI; mime = mt ?: "video/mp4"; path = "${Environment.DIRECTORY_MOVIES}/$folder" }
-            "m4a", "mp3", "opus", "ogg", "aac", "flac", "wav" -> { coll = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI; mime = if (ext == "m4a") "audio/mp4" else mt ?: (if (ext == "opus") "audio/ogg" else "audio/mpeg"); path = "${Environment.DIRECTORY_MUSIC}/$folder" }
-            "srt", "vtt", "ass", "lrc" -> { coll = MediaStore.Downloads.EXTERNAL_CONTENT_URI; mime = if (ext == "vtt") "text/vtt" else "application/x-subrip"; path = "${Environment.DIRECTORY_DOWNLOADS}/$folder"; hasSubs = true }
-            "jpg", "jpeg", "png", "webp" -> { coll = MediaStore.Images.Media.EXTERNAL_CONTENT_URI; mime = mt ?: "image/jpeg"; path = "${Environment.DIRECTORY_PICTURES}/$folder" }
+internal fun DL.saveToLibrary(id: Int) {
+    val plan = Core.obj("task.savePlan", JSONObject().put("id", id)) ?: return
+    val files = plan.getJSONArray("files")
+    val primary = plan.getInt("primary")
+    var name = ""
+    var uri: Uri? = null
+    var mime = "video/mp4"
+    for (i in 0 until files.length()) {
+        val f = files.getJSONObject(i)
+        val coll = when (f.getString("kind")) {
+            "video" -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+            "audio" -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+            "sub" -> MediaStore.Downloads.EXTERNAL_CONTENT_URI
+            "image" -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
             else -> continue
         }
         val values = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, f.name)
-            put(MediaStore.MediaColumns.MIME_TYPE, mime)
-            put(MediaStore.MediaColumns.RELATIVE_PATH, path)
+            put(MediaStore.MediaColumns.DISPLAY_NAME, f.getString("name"))
+            put(MediaStore.MediaColumns.MIME_TYPE, f.getString("mime"))
+            put(MediaStore.MediaColumns.RELATIVE_PATH, f.getString("rel"))
             // hidden from the gallery and other apps until the copy is complete
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
-        val uri = app.contentResolver.insert(coll, values) ?: error(app.getString(R.string.err_create_file))
+        val at = app.contentResolver.insert(coll, values) ?: error(app.getString(R.string.err_create_file))
         try {
-            val out = app.contentResolver.openOutputStream(uri) ?: error(app.getString(R.string.err_open_file))
-            out.use { o -> f.inputStream().use { it.copyTo(o) } }
-            app.contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+            val out = app.contentResolver.openOutputStream(at) ?: error(app.getString(R.string.err_open_file))
+            out.use { o -> File(f.getString("path")).inputStream().use { it.copyTo(o) } }
+            app.contentResolver.update(at, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
         } catch (e: Exception) {
             // a half-written file must not stay behind
-            runCatching { app.contentResolver.delete(uri, null, null) }
+            runCatching { app.contentResolver.delete(at, null, null) }
             throw e
         }
-        val isMedia = coll == MediaStore.Video.Media.EXTERNAL_CONTENT_URI || coll == MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-        if (primary.isEmpty() || isMedia) { primary = f.name; pUri = uri; pMime = mime }
+        if (i == primary) { name = f.getString("name"); uri = at; mime = f.getString("mime") }
     }
-    if (primary.isEmpty()) error(app.getString(R.string.err_no_output))
-    if (hasSubs || (o.subLang != null && o.embedSubs && !o.skipVideo)) {
-        val ccSet = (prefs.getStringSet("cc", emptySet()) ?: emptySet()).toMutableSet()
-        ccSet += primary.substringBeforeLast('.')
-        prefs.edit().putStringSet("cc", ccSet).apply()
-    }
-    return DL.Saved(primary, pUri, pMime)
+    if (name.isEmpty()) error(app.getString(R.string.err_no_output))
+    // the download is done: the core takes it out of the queue, deletes its folder and does the rest
+    // (the notification, the history, the duplicate check, the log)
+    Core.call("task.saved", JSONObject().put("id", id).put("name", name).put("uri", uri?.toString().orEmpty()).put("mime", mime))
 }

@@ -140,7 +140,7 @@ internal fun MainActivity.openSheet(l: String) {
     selKey = ""; ui.qualityNote.text = ""
     ui.fileName.setText("")
     ui.dupNote.visibility = if (Done.has(this, l)) View.VISIBLE else View.GONE // the duplicate check
-    val site = if (prefs.getBoolean("siteDefaults", true)) Presets.site(prefs, siteOf(l)) else null
+    val site = if (prefs.getBoolean("siteDefaults", true)) Presets.site(siteOf(l)) else null
     wantKey = site?.quality ?: prefChoice().key
     buildQuality(null)
     if (site != null) applyPreset(site) else ui.precise.isChecked = prefs.getBoolean("precise", false)
@@ -300,7 +300,7 @@ internal fun MainActivity.applyPreset(p: Preset) {
 /** One chip per saved preset (tap to apply, long-press to delete) and a chip that saves the current options. */
 internal fun MainActivity.renderPresets() {
     ui.presetBox.removeAllViews()
-    for (p in Presets.load(prefs)) {
+    for (p in Presets.load()) {
         ui.presetBox.addView(Chip(this).apply {
             text = p.name
             isCheckable = false
@@ -321,7 +321,7 @@ internal fun MainActivity.savePresetDialog() {
         .setPositiveButton(getString(R.string.save)) { _, _ ->
             val name = et.text.toString().trim().take(30)
             if (name.isNotEmpty()) {
-                Presets.save(prefs, currentPreset().copy(name = name))
+                Presets.save(currentPreset().copy(name = name))
                 renderPresets()
                 say(getString(R.string.preset_saved, name))
             }
@@ -332,7 +332,7 @@ internal fun MainActivity.savePresetDialog() {
 internal fun MainActivity.deletePresetDialog(p: Preset) {
     MaterialAlertDialogBuilder(this).setTitle(getString(R.string.delete_preset)).setMessage(p.name)
         .setPositiveButton(getString(R.string.delete)) { _, _ ->
-            Presets.delete(prefs, p.name)
+            Presets.delete(p.name)
             renderPresets()
             say(getString(R.string.preset_deleted, p.name))
         }
@@ -362,7 +362,7 @@ internal fun MainActivity.enqueueFromSheet(force: Boolean = false, audioOnly: Bo
     val o = DL.Opts(q.audio, q.h, trim, a, e, ui.precise.isChecked, sub, ui.embedSubs.isChecked, true,
         (ui.extrasOnly.isChecked && sub != null), ui.sponsorCheck.isChecked, q.afmt, q.abr,
         name = cleanFileName(ui.fileName.text.toString()), fid = q.fid, fidAudio = q.fidAudio) // cover art is always embedded
-    if (prefs.getBoolean("siteDefaults", true)) Presets.saveSite(prefs, siteOf(link), currentPreset())
+    if (prefs.getBoolean("siteDefaults", true)) Presets.saveSite(siteOf(link), currentPreset())
     val dir = File(DL.tasksRoot(), UUID.randomUUID().toString()).apply { mkdirs() }
     val bmp = (ui.thumb.drawable as? BitmapDrawable)?.bitmap
     val ready = infoFile?.takeIf { it.exists() }
