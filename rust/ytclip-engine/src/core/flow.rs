@@ -841,7 +841,8 @@ impl Core {
         };
         let (files, has_subs) = self.save_files(&self.tasks[at])?;
         self.tasks[at].subs = has_subs;
-        let mut primary = 0;
+        // the last media file is the download itself; without one it is the last file of the list
+        let mut primary = files.len().saturating_sub(1);
         for (n, f) in files.iter().enumerate() {
             if f.kind == "video" || f.kind == "audio" {
                 primary = n;
@@ -1467,6 +1468,15 @@ mod tests {
             .rposition(|f| matches!(f.opt_string("kind", "").as_str(), "video" | "audio"))
             .unwrap_or(99);
         assert_eq!(plan.opt_int("primary", -1), last_media as i32);
+        // without a media file the last file of the list is the download itself
+        for name in ["e.opus", "f.webm", "g.M4A"] {
+            let _ = std::fs::remove_file(work.join(name));
+        }
+        write(&work.join("i.jpg"), "x");
+        let plan = c.value("task.savePlan", "{\"id\":1}");
+        let files = plan.opt_arr("files").map(|a| a.items().to_vec()).unwrap_or_default();
+        assert_eq!(files.len(), 2);
+        assert_eq!(plan.opt_int("primary", -1), (files.len() - 1) as i32);
         // without a history: the notification and the closed-caption list only
         let fx = c.effects("task.saved", "{\"id\":1,\"name\":\"g.M4A\",\"uri\":\"\",\"mime\":\"audio/mp4\"}");
         let names: Vec<String> = fx.iter().map(|e| e.opt_string("do", "")).collect();
