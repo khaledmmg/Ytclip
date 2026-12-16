@@ -184,8 +184,10 @@ alive() {
     fi
 }
 
-# Writes what is on the screen to $dir/ui.xml; returns 1 when that does not work.
+# Writes what is on the screen to $dir/ui.xml; returns 1 when that does not work. A dump that failed
+# leaves no file behind, so that nobody reads what was on the screen before.
 dump_ui() {
+    rm -f "$dir/ui.xml"
     adb shell uiautomator dump /sdcard/ytclip-ui.xml > "$dir/uiautomator.txt" 2>&1 || return 1
     adb shell cat /sdcard/ytclip-ui.xml 2>/dev/null | tr -d '\r' > "$dir/ui.xml" || return 1
     [ -s "$dir/ui.xml" ]
@@ -314,6 +316,31 @@ shown_text() { shown_view text "$1" "$2"; }
 absent() { absent_view resource-id "$1" "$2"; }
 absent_text() { absent_view text "$1" "$2"; }
 
+# Prints "no" when the view whose resource-id is $1 is not below the view whose resource-id is $2,
+# that is when the first one starts above the second one ends.
+below() {
+    python3 - "$dir/ui.xml" "$1" "$2" <<'PY' || true
+import re, sys
+import xml.etree.ElementTree as ET
+
+def bounds(root, rid):
+    for node in root.iter("node"):
+        if node.get("resource-id") == rid:
+            found = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
+            if found:
+                return tuple(map(int, found.groups()))
+    return None
+
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    sys.exit(0)
+first, second = bounds(root, sys.argv[2]), bounds(root, sys.argv[3])
+if first and second and first[1] < second[3]:
+    print("no")
+PY
+}
+
 # Taps the view whose attribute $1 is $2 until the view whose attribute $3 is $4 is on the screen ($5 is
 # "shown") or no longer on it ($5 is "gone"); $6 says what went wrong, $7 how often to scroll for the view
 # that is tapped. A tap can be lost while the app is busy, or land beside a control that has just moved,
@@ -362,6 +389,10 @@ alive "the Downloads tab"
 need "$ID/nav_settings" "The Settings tab"
 sleep 3
 shown "$ID/settingsSearch" "The search box of the Settings tab"
+# The pane the core describes takes the place of the old one, above the bar.
+if dump_ui && [ "$(below "$ID/nav" "$ID/settingsPane")" = "no" ]; then
+    fail "The bar is not below the Settings tab." "$(screen_dump)"
+fi
 tap_until text "$(en theme)" resource-id "$ID/theme_anim" shown \
     "The Theme row of the Settings tab does not open its dialog."
 tap_until text "$(en done)" resource-id "$ID/theme_anim" gone \

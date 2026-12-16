@@ -248,15 +248,22 @@ internal class Renderer(private val host: MainActivity) {
         }
     }
 
-    /** Puts the view of [node] where the view with the id [name] is; the first time it replaces the old one. */
+    /**
+     * Puts the view of [node] where the view with the id [name] is; the first time it replaces the old
+     * one. The old view is replaced in the parent that holds it, which is not always the root of the
+     * layout: the bar is a child of the root, the Settings pane a child of the frame above it. Added
+     * to the root instead, the pane would sit under the bar, and every later answer of the core would
+     * add another pane below it, where there is no room left.
+     */
     private fun swap(name: String, node: JSONObject) {
         val id = Res.ids[name] ?: return
-        val parent = host.ui.root as? ViewGroup ?: return
-        val current = parent.findViewById<View>(id) ?: return
+        val root = host.ui.root as? ViewGroup ?: return
+        val current = root.findViewById<View>(id) ?: return
         if (current.tag is String) { // a view of the renderer is already there
             apply(current, node)
             return
         }
+        val parent = current.parent as? ViewGroup ?: return
         val index = parent.indexOfChild(current)
         val params = current.layoutParams ?: return
         parent.removeView(current)
