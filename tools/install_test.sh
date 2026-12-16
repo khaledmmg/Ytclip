@@ -279,28 +279,72 @@ for node in root.iter("node"):
 PY
 }
 
+# Scrolls the screen by one swipe at its right edge, where no control sits: a swipe that starts on a text
+# field would focus it and open the keyboard over the screen. $1 is "down" (what lies below comes into
+# view) or "up".
+scroll() {
+    local from=$((SH * 65 / 100)) to=$((SH * 25 / 100))
+    if [ "$1" = up ]; then from=$to; to=$((SH * 65 / 100)); fi
+    adb shell input swipe $((SW - 6)) "$from" $((SW - 6)) "$to" 300
+    sleep 1
+}
+
+# The height of the first view whose attribute $2 is $1, from the last dump; nothing when it is not
+# there. The dump shows what is visible of a view, so a view that is cut off by the end of the screen
+# (or of the list it lies in) is shorter here than it is.
+height_of() {
+    python3 - "$1" "$2" "$dir/ui.xml" <<'PY' || true
+import re, sys
+import xml.etree.ElementTree as ET
+try:
+    root = ET.parse(sys.argv[3]).getroot()
+except Exception:
+    sys.exit(0)
+for node in root.iter("node"):
+    if node.get(sys.argv[2]) == sys.argv[1]:
+        found = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
+        if found:
+            x1, y1, x2, y2 = map(int, found.groups())
+            print(y2 - y1)
+        break
+PY
+}
+
 # Taps the first view whose attribute $1 (resource-id or text) is $2; returns 1 when the screen does
-# not show it. A view that is further down a list is brought into view by scrolling, at most $3 times.
+# not show it. A view that is further down a list is brought into view by scrolling, at most $3 times,
+# and when it is not found there the same number of scrolls the other way looks for it above: an
+# earlier step may have scrolled past it.
 tap_view() {
-    local attr=$1 id=$2 swipes=${3:-0} try at done=0
-    for try in $(seq 1 $((swipes + 4))); do
+    local attr=$1 id=$2 swipes=${3:-0} try at tall down=0 up=0
+    for try in $(seq 1 $((swipes * 2 + 4))); do
         if dump_ui; then
             at=$(middle_of "$id" "$attr")
             if [ -n "$at" ]; then
+                # Only a strip of the view may be on the screen: bring more of it into view, so that the
+                # tap lands on the view and what it opens can be seen.
+                tall=$(height_of "$id" "$attr")
+                if [ -n "$tall" ] && [ "$tall" -lt 40 ] && [ "$down" -lt "$swipes" ]; then
+                    down=$((down + 1))
+                    scroll down
+                    continue
+                fi
                 # shellcheck disable=SC2086
                 adb shell input tap $at
                 return 0
             fi
         fi
-        if [ "$done" -ge "$swipes" ]; then
+        if [ "$down" -lt "$swipes" ]; then
+            down=$((down + 1))
+            scroll down
+        elif [ "$up" -lt "$swipes" ]; then
+            up=$((up + 1))
+            scroll up
+        elif [ "$try" -ge $((swipes * 2 + 3)) ]; then
+            break
+        else
             # a few more looks without scrolling: the view may still be on its way
-            if [ "$try" -ge $((swipes + 3)) ]; then break; fi
             sleep 1
-            continue
         fi
-        done=$((done + 1))
-        adb shell input swipe $((SW / 2)) $((SH * 65 / 100)) $((SW / 2)) $((SH * 25 / 100)) 300
-        sleep 1
     done
     return 1
 }
@@ -397,18 +441,30 @@ PY
 # "shown") or no longer on it ($5 is "gone"); $6 says what went wrong, $7 how often to scroll for the view
 # that is tapped. A tap can be lost while the app is busy, or land beside a control that has just moved,
 # so the outcome is looked at and the tap repeated. A box of settings is only looked for, never tapped:
-# a tap in its middle can land on a field inside it and open the keyboard over the sheet.
+# a tap in its middle can land on a field inside it and open the keyboard over the sheet. The box can
+# open below the fold of the screen, so it is looked for further down before the control is tapped again.
 tap_until() {
-    local attr=$1 id=$2 then_attr=$3 then_id=$4 want=$5 what=$6 swipes=${7:-0} try there
+    local attr=$1 id=$2 then_attr=$3 then_id=$4 want=$5 what=$6 swipes=${7:-0} try there looked
     for try in 1 2 3; do
         tap_view "$attr" "$id" "$swipes" || true
         sleep 1
-        if dump_ui; then
-            there=$(middle_of "$then_id" "$then_attr")
-            if { [ "$want" = shown ] && [ -n "$there" ]; } || { [ "$want" = gone ] && [ -z "$there" ]; }; then
-                return 0
+        looked=0
+        while :; do
+            if dump_ui; then
+                there=$(middle_of "$then_id" "$then_attr")
+                if { [ "$want" = shown ] && [ -n "$there" ]; } || { [ "$want" = gone ] && [ -z "$there" ]; }; then
+                    return 0
+                fi
             fi
-        fi
+            if [ "$want" != shown ] || [ "$looked" -ge 2 ]; then break; fi
+            scroll down
+            looked=$((looked + 1))
+        done
+        # back to where the control was, for the next tap
+        while [ "$looked" -gt 0 ]; do
+            scroll up
+            looked=$((looked - 1))
+        done
     done
     dump_ui || true
     fail "$what" "$(screen_dump)"
