@@ -314,6 +314,27 @@ shown_text() { shown_view text "$1" "$2"; }
 absent() { absent_view resource-id "$1" "$2"; }
 absent_text() { absent_view text "$1" "$2"; }
 
+# Taps the view whose attribute $1 is $2 until the view whose attribute $3 is $4 is on the screen ($5 is
+# "shown") or no longer on it ($5 is "gone"); $6 says what went wrong, $7 how often to scroll for the view
+# that is tapped. A tap can be lost while the app is busy, or land beside a control that has just moved,
+# so the outcome is looked at and the tap repeated. A box of settings is only looked for, never tapped:
+# a tap in its middle can land on a field inside it and open the keyboard over the sheet.
+tap_until() {
+    local attr=$1 id=$2 then_attr=$3 then_id=$4 want=$5 what=$6 swipes=${7:-0} try there
+    for try in 1 2 3; do
+        tap_view "$attr" "$id" "$swipes" || true
+        sleep 1
+        if dump_ui; then
+            there=$(middle_of "$then_id" "$then_attr")
+            if { [ "$want" = shown ] && [ -n "$there" ]; } || { [ "$want" = gone ] && [ -z "$there" ]; }; then
+                return 0
+            fi
+        fi
+    done
+    dump_ui || true
+    fail "$what" "$(screen_dump)"
+}
+
 ID=com.khaledmmg.ytclip:id
 
 # A link opens the download sheet, the way a shared link does.
@@ -321,12 +342,10 @@ adb shell am start -W -n com.khaledmmg.ytclip/.MainActivity -a android.intent.ac
     -d "https://www.youtube.com/watch?v=jNQXAC9IVRw" >/dev/null 2>&1 || true
 sleep 6
 shown "$ID/sheetClose" "The close button of the download sheet"
-need "$ID/trimSwitch" "The trim switch of the download sheet" 6
-sleep 1
-need "$ID/trimBox" "The trim settings of the download sheet"
-need "$ID/subsSwitch" "The subtitle switch of the download sheet" 3
-sleep 1
-need "$ID/subsBox" "The subtitle settings of the download sheet"
+tap_until resource-id "$ID/trimSwitch" resource-id "$ID/trimBox" shown \
+    "The trim switch of the download sheet does not show its settings." 6
+tap_until resource-id "$ID/subsSwitch" resource-id "$ID/subsBox" shown \
+    "The subtitle switch of the download sheet does not show its settings." 3
 alive "the download sheet"
 # Back closes the sheet.
 adb shell input keyevent KEYCODE_BACK
@@ -343,18 +362,10 @@ alive "the Downloads tab"
 need "$ID/nav_settings" "The Settings tab"
 sleep 3
 shown "$ID/settingsSearch" "The search box of the Settings tab"
-if ! tap_text "$(en theme)"; then
-    dump_ui || true
-    fail "The Theme row of the Settings tab is not on the screen." "$(screen_dump)"
-fi
-sleep 2
-shown "$ID/theme_anim" "The animations switch of the theme picker"
-if ! tap_text "$(en done)"; then
-    dump_ui || true
-    fail "The Done button of the theme picker is not on the screen." "$(screen_dump)"
-fi
-sleep 2
-absent "$ID/theme_anim" "The theme picker"
+tap_until text "$(en theme)" resource-id "$ID/theme_anim" shown \
+    "The Theme row of the Settings tab does not open its dialog."
+tap_until text "$(en done)" resource-id "$ID/theme_anim" gone \
+    "The Done button of the theme picker does not close it."
 need "$ID/settingsSearch" "The search box of the Settings tab"
 adb shell input text trim
 sleep 2
