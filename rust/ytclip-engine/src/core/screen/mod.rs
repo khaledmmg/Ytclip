@@ -15,7 +15,10 @@
 //! | `text` | a text (`text`, or `parts` for coloured or localised pieces) |
 //! | `input`, `switch` | things to change |
 //! | `dot`, `divider` | small things |
+//! | `button`, `seek` | a button (a text, an icon or both) and a bar to slide |
+//! | `player` | a picture that plays a file (`src`, `pos`, `rev`, `playing`, `speed`) |
 //! | `nav` | the bar with the three tabs |
+//! | `overlay` | what lies over the screens (the player) |
 //! | `legacy` | (while the screens move) the old layout with some of its views replaced |
 //!
 //! Properties every element may have: `id` (its name in an event), `show` (false hides it), `tap`
@@ -32,13 +35,15 @@
 //! |---|---|
 //! | `render` | nothing: the window as it is |
 //! | `event` | `id`, `ev` (`tap`, `long`, `change`, `submit`, and `badge` for the number on a tab) and `v`, the value |
-//! | `back` | nothing: the back button |
+//! | `back` | nothing: the back button (closes the player, then leaves a tab) |
+//! | (player) | `id` `player`: `open` (with `v`: `uri`, `title`, `mime`), `close`, `pause`, `resume`; `id` `video`: `state` (with `v`: `ready`, `playing`, `pos`, `dur`, `w`, `h`, `ended`, `error`); `id` `playerSeek`: `change` and `commit` (with `v`, a place in milliseconds) |
 //! | `dialog` | `id`, `which` (a button, `item`, `check` or `ok`), `i`, `v`, `text`, `h`, `m` |
 //! | `result` | `id`, `ok` and what an effect found out |
 //!
 //! Every command may carry `facts`: what the Kotlin side knows and the core cannot find out
 //! itself (the engine version, whether the app may run in the background …).
 
+mod player;
 mod settings;
 
 use crate::core::jsonx::{self as jx, Json};
@@ -223,6 +228,8 @@ pub(crate) struct Screen {
     pub(crate) badge: i32,
     /// The boxes ticked in the SponsorBlock dialog while it is open.
     pub(crate) sb_checked: Vec<bool>,
+    /// The file that is being played, when one is open.
+    pub(crate) player: player::Player,
     /// What the Kotlin side knows and the core cannot find out itself; sent with every call.
     pub(crate) facts: Json,
 }
@@ -235,6 +242,7 @@ impl Default for Screen {
             hint: String::new(),
             badge: 0,
             sb_checked: Vec::new(),
+            player: player::Player::default(),
             facts: Json::Obj(Vec::new()),
         }
     }
@@ -264,7 +272,7 @@ impl Core {
     }
 
     /// The window: while the screens move, the old layout with the Settings tab and the bar at
-    /// the bottom replaced by what the core describes.
+    /// the bottom replaced by what the core describes, and the player over it when a file is open.
     fn ui_root(&mut self) -> Json {
         let tab = self.ui.tab.clone();
         let panes = jx::obj(vec![
@@ -274,7 +282,11 @@ impl Core {
         let nav = self.nav_node();
         let settings = self.settings_pane();
         let replace = jx::obj(vec![("nav", nav), ("settingsPane", settings)]);
-        N::new("legacy").j("panes", panes).j("replace", replace).done()
+        let mut root = N::new("legacy").j("panes", panes).j("replace", replace);
+        if let Some(overlay) = self.player_overlay() {
+            root = root.j("overlay", overlay);
+        }
+        root.done()
     }
 
     fn nav_node(&self) -> Json {
@@ -296,6 +308,11 @@ impl Core {
     fn ui_event(&mut self, a: &Json) -> bool {
         let id = a.opt_string("id", "");
         let ev = a.opt_string("ev", "tap");
+        // While a file is played it lies over the screens and takes every event. Only the number
+        // on a tab may still change: a download that finishes does not know about the player.
+        if id == "player" || (self.ui.player.open && !(id == "nav" && ev == "badge")) {
+            return self.player_event(&id, &ev, a);
+        }
         if id == "nav" {
             match ev.as_str() {
                 "change" => {
@@ -313,9 +330,14 @@ impl Core {
         self.settings_event(&id, &ev, a)
     }
 
-    /// Back: while the Settings tab is open it goes back to the Browse tab. Nothing else answers
-    /// it yet (the old screens do), so the Kotlin side goes on with what it did before.
+    /// Back: the player closes first, then a tab other than Browse goes back to the Browse tab.
+    /// Nothing else answers it yet (the old screens do), so the Kotlin side goes on with what it
+    /// did before.
     fn ui_back(&mut self) -> bool {
+        if self.ui.player.open {
+            self.player_close();
+            return true;
+        }
         if self.ui.tab == "browse" {
             return false;
         }

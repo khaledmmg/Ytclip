@@ -14,7 +14,8 @@
 # dies at start-up (the crash of 12.0) must not reach a user. Since v13 it also looks at what the app
 # does: the Rust core has to answer on the device, the engine has to become ready, and the download
 # sheet and the three tabs have to open and take taps. The Settings tab, which the core describes, has
-# to show its rows, open a dialog and filter the rows with its search box.
+# to show its rows, open a dialog and filter the rows with its search box. The player, which the core
+# puts over the screens, has to open for a file of the library, play it, pause and close.
 #
 # Every failure is written to the log, to the summary of the run and as an annotation of the job, so that
 # it can be read without downloading the log.
@@ -157,6 +158,41 @@ if [ "$(engine)" = "0" ]; then
 fi
 step "The engine is ready."
 
+echo "== A file for the library"
+# The library of the Downloads tab shows the files YtClip itself saved in its folder: the app has no
+# permission to read the files of other apps. A file of the test therefore has to belong to YtClip.
+# The emulator records a few seconds of its screen. The media store gets a row for that name in the
+# folder of the app with YtClip as its owner (the shell may say who owns a file), the picture is
+# written into it, and the media store reads the file again. Nothing is downloaded: the player is
+# checked with a file that is already there.
+adb shell svc power stayon true >/dev/null 2>&1 || true
+adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
+adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
+adb shell rm -f /sdcard/Movies/ytclip-test.mp4 >/dev/null 2>&1 || true
+if ! adb shell screenrecord --time-limit 20 --size 320x240 /sdcard/Movies/ytclip-test.mp4 >/dev/null 2>&1 ||
+    ! adb shell test -s /sdcard/Movies/ytclip-test.mp4; then
+    fail "The emulator did not record a clip for the test." \
+        "$(adb shell ls -l /sdcard/Movies/ytclip-test.mp4 2>&1 | tr -d '\r' || true)"
+fi
+inserted=$(adb shell content insert --uri content://media/external/video/media \
+    --bind relative_path:s:Movies/YtClip/ --bind _display_name:s:ytclip-test.mp4 \
+    --bind mime_type:s:video/mp4 --bind owner_package_name:s:com.khaledmmg.ytclip 2>&1 | tr -d '\r' || true)
+adb shell "cat /sdcard/Movies/ytclip-test.mp4 > /sdcard/Movies/YtClip/ytclip-test.mp4" >/dev/null 2>&1 || true
+adb shell content call --uri content://media/external --method scan_file \
+    --arg /sdcard/Movies/YtClip/ytclip-test.mp4 >/dev/null 2>&1 || true
+sleep 2
+row=$(adb shell content query --uri content://media/external/video/media \
+    --projection _display_name:owner_package_name:_size:duration 2>&1 | tr -d '\r' | grep "ytclip-test" | tail -n 1 || true)
+say "The clip of the test in the media store: ${row:-none}"
+case "$row" in
+    *owner_package_name=com.khaledmmg.ytclip*) ;;
+    *) fail "The media store has no clip of the test that belongs to YtClip." "insert: $inserted
+query: $row" ;;
+esac
+case "$row" in
+    *_size=0*) fail "The media store does not know the size of the clip of the test." "$row" ;;
+esac
+
 echo "== The screens"
 # Starting the app only shows the first tab. Since v13 step 2 the screens are built from what the Rust core
 # answers, so the test opens the download sheet for a link and the three tabs, and fails when the app dies
@@ -191,6 +227,22 @@ dump_ui() {
     adb shell uiautomator dump /sdcard/ytclip-ui.xml > "$dir/uiautomator.txt" 2>&1 || return 1
     adb shell cat /sdcard/ytclip-ui.xml 2>/dev/null | tr -d '\r' > "$dir/ui.xml" || return 1
     [ -s "$dir/ui.xml" ]
+}
+
+# The text of the first view whose resource-id is $1, from the last dump; nothing when it is not there.
+text_of() {
+    python3 - "$dir/ui.xml" "$1" <<'PY' || true
+import sys
+import xml.etree.ElementTree as ET
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    sys.exit(0)
+for node in root.iter("node"):
+    if node.get("resource-id", "") == sys.argv[2]:
+        print(node.get("text", ""))
+        break
+PY
 }
 
 # The English text of the string $1, as tools/strings/strings.tsv holds it (the emulator is English).
@@ -383,6 +435,48 @@ step "The download sheet opens for a link, takes taps and closes."
 need "$ID/nav_downloads" "The Downloads tab"
 sleep 3
 alive "the Downloads tab"
+
+# The player, which the core puts over the screens: it opens for a file of the library, the picture
+# goes on (the place it shows moves), the pause button stops it, the speed button and a tap on the
+# picture do what they say, and Back closes it.
+need "$ID/tabDone" "The Downloaded tab of the Downloads tab"
+sleep 2
+shown_text "ytclip-test" "The clip of the test in the library"
+tap_until text ytclip-test resource-id "$ID/player" shown \
+    "The player does not open for a file of the library." 3
+shown "$ID/playerControls" "The controls of the player"
+sleep 1
+dump_ui || true
+first=$(text_of "$ID/playerPos")
+sleep 2
+dump_ui || true
+second=$(text_of "$ID/playerPos")
+if [ -z "$second" ] || [ "$first" = "$second" ]; then
+    fail "The player does not play the file." "the place it shows: '$first', then '$second'
+$(screen_dump)"
+fi
+need "$ID/playerPlay" "The play button of the player"
+sleep 1
+dump_ui || true
+first=$(text_of "$ID/playerPos")
+sleep 2
+dump_ui || true
+second=$(text_of "$ID/playerPos")
+if [ "$first" != "$second" ]; then
+    fail "The player goes on after its pause button was tapped." "the place it shows: '$first', then '$second'
+$(screen_dump)"
+fi
+need "$ID/playerSpeed" "The speed button of the player"
+shown_text "1.25×" "The speed 1.25× of the player"
+tap_until resource-id "$ID/video" resource-id "$ID/playerControls" gone \
+    "A tap on the picture does not hide the controls of the player."
+tap_until resource-id "$ID/video" resource-id "$ID/playerControls" shown \
+    "A tap on the picture does not show the controls of the player again."
+alive "the player"
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+absent "$ID/player" "The player"
+step "The player opens for a file of the library, plays it, pauses and closes."
 
 # The Settings tab is drawn from what the core answers: its rows are there, a row opens its dialog,
 # and the search box hides the rows whose title does not contain what is typed.

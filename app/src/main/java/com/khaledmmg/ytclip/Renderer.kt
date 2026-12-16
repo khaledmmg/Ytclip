@@ -13,10 +13,13 @@ import android.app.Dialog
 import android.app.TimePickerDialog
 import android.content.DialogInterface
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.text.InputType
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.Menu
@@ -26,17 +29,24 @@ import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
+import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -89,6 +99,12 @@ internal class Renderer(private val host: MainActivity) {
     /** The bar with the tabs, once the core described it. */
     private var nav: BottomNavigationView? = null
 
+    /** What lies over the screens (the player), once the core asked for it. */
+    private var overlay: FrameLayout? = null
+
+    /** The bars that are being slid by the user: the tree must not put their value back meanwhile. */
+    private val sliding = WeakHashMap<SeekBar, Boolean>()
+
     /** The tab the old layout shows, to do what that tab needs when it opens. */
     private var legacyTab = ""
 
@@ -124,6 +140,23 @@ internal class Renderer(private val host: MainActivity) {
     /** Opens the tab with the resource id [id]. */
     fun select(id: Int) {
         nav?.selectedItemId = id
+    }
+
+    /** Opens a file in the player, over the screens. */
+    fun play(uri: String, title: String, mime: String) {
+        event("player", "open", JSONObject().put("uri", uri).put("title", title).put("mime", mime))
+    }
+
+    /** True while a file is being played over the screens. */
+    val playerOpen: Boolean get() = overlay != null
+
+    /** The app leaves the screen: a playing file pauses, and goes on when the app comes back. */
+    fun playerPause() {
+        event("player", "pause")
+    }
+
+    fun playerResume() {
+        event("player", "resume")
     }
 
     /** The tab that is open, as a resource id; 0 when there is none. */
@@ -228,7 +261,8 @@ internal class Renderer(private val host: MainActivity) {
     /**
      * The old layout, while the screens move to the core: the panes of the layout are shown or
      * hidden as the core says, and the views the core describes take the place of the old ones
-     * with the same id (the bar and the Settings tab).
+     * with the same id (the bar and the Settings tab). What the core puts over everything (the
+     * player) is drawn above the layout.
      */
     private fun legacy(root: JSONObject) {
         val panes = root.optJSONObject("panes") ?: JSONObject()
@@ -246,6 +280,29 @@ internal class Renderer(private val host: MainActivity) {
             host.refreshTasks()
             host.loadFiles()
         }
+        over(root.optJSONObject("overlay"))
+    }
+
+    /** Draws what lies over the screens in a box above the layout, or takes the box away. */
+    private fun over(node: JSONObject?) {
+        val box = overlay
+        if (node == null) {
+            if (box != null) {
+                (box.parent as? ViewGroup)?.removeView(box)
+                overlay = null
+            }
+            return
+        }
+        val target = box ?: FrameLayout(host).also {
+            overlay = it
+            host.findViewById<ViewGroup>(android.R.id.content).addView(
+                it,
+                ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            )
+            // a window that is built again (the theme changed) comes back the way the player left it
+            fullscreen(node.optBoolean("fullscreen", false))
+        }
+        draw(target, node)
     }
 
     /**
@@ -350,6 +407,24 @@ internal class Renderer(private val host: MainActivity) {
             }
             "switch" -> MaterialSwitch(host)
             "nav" -> BottomNavigationView(host)
+            "button" -> button(node)
+            "seek" -> SeekBar(host).apply {
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
+                        if (fromUser) event(node.optString("id", ""), "change", value.toLong())
+                    }
+
+                    override fun onStartTrackingTouch(bar: SeekBar) {
+                        sliding[bar] = true
+                    }
+
+                    override fun onStopTrackingTouch(bar: SeekBar) {
+                        sliding.remove(bar)
+                        event(node.optString("id", ""), "commit", bar.progress.toLong())
+                    }
+                })
+            }
+            "player" -> PlayerView(host) { id, ev, v -> event(id, ev, v) }
             else -> View(host) // a divider, a dot, or something the renderer does not know
         }
         view.tag = key
@@ -359,6 +434,42 @@ internal class Renderer(private val host: MainActivity) {
         return view
     }
 
+    /**
+     * A button: its text, its icon or both. The icon is drawn in the colour of the text (`fg`), or
+     * in the colour of the theme when the button has no text. A `button` without a `tap` is drawn
+     * but does nothing, so a bar that should not answer the first time can be drawn with the buttons
+     * it will show.
+     */
+    private fun button(node: JSONObject): View {
+        val label = node.optString("text", "")
+        val icon = Res.drawables[node.optString("icon", "")] ?: 0
+        val desc = node.optString("desc", "")
+        val borderless = node.optString("bg", "") == "borderless"
+        if (label.isEmpty()) {
+            return ImageButton(host).apply {
+                setImageResource(icon)
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                if (desc.isNotEmpty()) contentDescription = desc
+                if (node.has("fg")) imageTintList = ColorStateList.valueOf(color(node.get("fg")))
+            }
+        }
+        // The text button of the theme (no background) or the filled button of the theme.
+        val style = if (borderless) androidx.appcompat.R.attr.borderlessButtonStyle else 0
+        return MaterialButton(host, null, style).apply {
+            text = label
+            if (icon != 0) setIconResource(icon)
+            if (desc.isNotEmpty()) contentDescription = desc
+            if (node.has("size")) setTextSize(TypedValue.COMPLEX_UNIT_SP, node.getDouble("size").toFloat())
+            isAllCaps = false
+            val inset = if (borderless) 0 else host.dp(6)
+            setInsets(inset, inset, inset, inset)
+            minWidth = 0
+            minimumWidth = 0
+            minHeight = 0
+            minimumHeight = 0
+        }
+    }
+
     /** Makes [view] show [node]: how it looks, what it does when it is tapped, and its children. */
     private fun apply(view: View, node: JSONObject) {
         val kind = node.optString("t", "")
@@ -366,7 +477,7 @@ internal class Renderer(private val host: MainActivity) {
         val signature = node.toString()
         // What the user changes keeps a state of its own: a switch that was switched while the core
         // asked a question has to be put back, although the tree says what it said before.
-        if (kind != "switch" && kind != "input" && kind != "nav" && seen[view] == signature) return
+        if (kind != "switch" && kind != "input" && kind != "nav" && kind != "seek" && kind != "player" && seen[view] == signature) return
         seen[view] = signature
         val shown = node.optBoolean("show", true)
         val wasShown = view.visibility == View.VISIBLE
@@ -392,8 +503,10 @@ internal class Renderer(private val host: MainActivity) {
             "switch" -> switch(view as MaterialSwitch, node, id)
             "dot" -> dot(view, node)
             "nav" -> bar(view as BottomNavigationView, node)
+            "seek" -> seek(view as SeekBar, node)
+            "player" -> (view as PlayerView).apply(node)
         }
-        if (view is ViewGroup && kind != "nav") draw(view, node)
+        if (view is ViewGroup && kind != "nav" && kind != "player") draw(view, node)
     }
 
     /** The size and the margins of [view] as [node] says. */
@@ -444,22 +557,29 @@ internal class Renderer(private val host: MainActivity) {
         else -> host.dp(value)
     }
 
-    private fun gravity(name: String): Int = when (name) {
-        "center" -> Gravity.CENTER
-        "center_vertical" -> Gravity.CENTER_VERTICAL
-        "center_horizontal" -> Gravity.CENTER_HORIZONTAL
-        "start" -> Gravity.START
-        "end" -> Gravity.END
-        "top" -> Gravity.TOP
-        "bottom" -> Gravity.BOTTOM
-        "fill" -> Gravity.FILL
-        else -> Gravity.NO_GRAVITY
+    /** A gravity of the tree: `center`, `top`, `center_vertical` … or several of them with `|`. */
+    private fun gravity(name: String): Int {
+        var g = Gravity.NO_GRAVITY
+        for (part in name.split('|')) {
+            g = g or when (part) {
+                "center" -> Gravity.CENTER
+                "center_vertical" -> Gravity.CENTER_VERTICAL
+                "center_horizontal" -> Gravity.CENTER_HORIZONTAL
+                "start" -> Gravity.START
+                "end" -> Gravity.END
+                "top" -> Gravity.TOP
+                "bottom" -> Gravity.BOTTOM
+                "fill" -> Gravity.FILL
+                else -> Gravity.NO_GRAVITY
+            }
+        }
+        return g
     }
 
     /** A colour of the tree (0xAARRGGBB) as Android wants it. */
     private fun color(value: Any): Int = (value as Number).toLong().toInt()
 
-    /** The background of [view]: a colour, or `selectable` for the ripple of a row. */
+    /** The background of [view]: a colour, `selectable` for the ripple of a row, `borderless` for an icon button without one. */
     private fun background(view: View, value: Any) {
         when (value) {
             is Number -> view.setBackgroundColor(color(value))
@@ -468,6 +588,21 @@ internal class Renderer(private val host: MainActivity) {
                 host.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)
                 view.setBackgroundResource(tv.resourceId)
             }
+            "borderless" -> if (view is ImageButton) {
+                val tv = TypedValue()
+                host.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true)
+                view.setBackgroundResource(tv.resourceId)
+            }
+        }
+    }
+
+    /** A bar to slide: its range and its place. While the user slides it the tree does not move it back. */
+    private fun seek(view: SeekBar, node: JSONObject) {
+        val max = node.optLong("max", 100).coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
+        if (view.max != max) view.max = max
+        if (sliding[view] != true) {
+            val value = node.optLong("val", 0).coerceIn(0L, max.toLong()).toInt()
+            if (view.progress != value) view.progress = value
         }
     }
 
@@ -512,6 +647,15 @@ internal class Renderer(private val host: MainActivity) {
         if (node.has("size")) view.setTextSize(TypedValue.COMPLEX_UNIT_SP, node.getDouble("size").toFloat())
         view.setTypeface(view.typeface, if (node.optBoolean("bold", false)) Typeface.BOLD else Typeface.NORMAL)
         view.letterSpacing = node.optDouble("ls", 0.0).toFloat()
+        // A text with `max` stays on that many lines, however long it is (the title of the player).
+        if (node.has("max")) {
+            val lines = node.getInt("max")
+            if (view.maxLines != lines) view.maxLines = lines
+            if (view.isSingleLine != (lines == 1)) view.isSingleLine = lines == 1
+        }
+        val ell = if (node.optBoolean("ell", false)) TextUtils.TruncateAt.END else null
+        if (view.ellipsize != ell) view.ellipsize = ell
+        if (node.optBoolean("shadow", false)) view.setShadowLayer(3f, 0f, 1f, 0xFF000000.toInt())
     }
 
     private fun input(view: EditText, node: JSONObject, id: String) {
@@ -708,6 +852,37 @@ internal class Renderer(private val host: MainActivity) {
             "files" -> files(e)
             "batch" -> host.batchDialog(texts(e.optJSONArray("links")).map { it.toString() })
             "open" -> runCatching { host.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(e.optString("link", "")))) }
+            "share" -> share(e)
+            "fullscreen" -> fullscreen(e.optBoolean("on", false))
+        }
+    }
+
+    /** Hands a file to another app, which may share it or open it. */
+    private fun share(e: JSONObject) {
+        val uri = e.optString("uri", "")
+        if (uri.isEmpty()) return
+        val mime = e.optString("mime", "").ifEmpty { "video/*" }
+        val send = Intent(Intent.ACTION_SEND)
+            .setType(mime)
+            .putExtra(Intent.EXTRA_STREAM, Uri.parse(uri))
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        runCatching { host.startActivity(Intent.createChooser(send, null)) }
+    }
+
+    /**
+     * Hides the bars of the window (a picture that fills the screen) or shows them again. The player
+     * goes to landscape for it, as it did when it was a screen of its own.
+     */
+    private fun fullscreen(on: Boolean) {
+        val controller = WindowCompat.getInsetsController(host.window, host.window.decorView)
+        WindowCompat.setDecorFitsSystemWindows(host.window, !on)
+        if (on) {
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+            host.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        } else {
+            controller.show(WindowInsetsCompat.Type.systemBars())
+            host.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
     }
 

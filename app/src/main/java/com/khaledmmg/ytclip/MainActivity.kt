@@ -165,6 +165,7 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
+                    tree.playerOpen -> tree.back() // the player lies over the screens: it closes first
                     ui.sheet.visibility == View.VISIBLE -> hideSheet()
                     selected.isNotEmpty() -> clearSelection()
                     tree.back() -> Unit // the core went back to the first tab
@@ -239,6 +240,12 @@ class MainActivity : AppCompatActivity() {
         // opening the app resets Android's foreground-service timer, so downloads stopped by the background limit continue
         if (DL.ready) DL.onAppForeground()
         tree.refresh() // rows such as the background permission may have changed while the app was away
+        if (tree.playerOpen) tree.playerResume() // a file that was playing when the app left goes on
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (treeReady() && tree.playerOpen) tree.playerPause()
     }
 
     override fun onDestroy() {
