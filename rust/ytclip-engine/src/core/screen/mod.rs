@@ -472,7 +472,7 @@ mod tests {
         assert_eq!(answer.get("v").and_then(|v| v.get("handled")).and_then(Json::to_boolean), Some(true));
         let root = answer.get("v").and_then(|v| v.get("root")).cloned().unwrap_or(Json::Null);
         let settings = root.opt_obj("replace").and_then(|r| r.opt_obj("settingsPane")).cloned().unwrap_or(Json::Null);
-        assert_eq!(settings.opt_bool("show", false), true);
+        assert_eq!(settings.opt_bool("show", true), true); // a visible element does not carry "show"
         assert_eq!(root.opt_obj("panes").map(|p| p.opt_bool("browsePane", true)), Some(false));
 
         // the Downloads tab keeps its number
@@ -503,7 +503,7 @@ mod tests {
     fn numbers_follow_the_locale() {
         let mut c = named_core();
         assert_eq!(c.0.locale("1.5 GB"), "1.5 GB");
-        c.ok("init", "{\"zero\":\"٣\",\"point\":\"٫\"}");
+        c.ok("init", "{\"zero\":\"٠\",\"point\":\"٫\"}");
         assert_eq!(c.0.locale("1.5 GB"), "١٫٥ GB");
         assert_eq!(c.0.locale("-12 B/s"), "-١٢ B/s");
         assert!(blank("  \u{a0}"));

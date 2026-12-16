@@ -1673,7 +1673,7 @@ mod tests {
     #[test]
     fn the_engine_and_its_self_test() {
         let mut c = named_core();
-        let tree = pane(&window(&mut c, "{}"));
+        let tree = pane(&root(&ui(&mut c, "render", "")));
         assert_eq!(sub(&tree, "row_engine_self_test"), "engine_matches");
         assert_eq!(sub(&tree, "row_engine"), "engine_version");
         assert_eq!(sub(&tree, "row_changelog"), "app_version");
