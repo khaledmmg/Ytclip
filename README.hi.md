@@ -117,7 +117,7 @@ YTCLIP_ABIS=arm64-v8a,x86_64 tools/ci.sh
 - **इंजन को अपडेट रखें** (सेटिंग → डाउनलोड इंजन)। yt-dlp के नए संस्करण aria2c से जुड़ी एक सुरक्षा समस्या भी ठीक करते हैं।
 
 ### यह कैसे काम करता है
-इंटरफ़ेस (`MainActivity` और उसकी फ़ीचर फ़ाइलें) `DL` से बात करता है, जो पूरी प्रोसेस का इंजन है और क़तार, मेटाडेटा कैश, पुनः प्रयास, कुकी और MediaStore में सहेजने का मालिक है। `DL` **youtubedl-android** (yt-dlp + Python + QuickJS) को **FFmpeg** और **aria2c** के साथ चलाता है, और जब तक डाउनलोड चलते हैं एक फ़ोरग्राउंड सर्विस जीवित रखता है। चूँकि इंजन पूरी प्रोसेस के दौरान जीवित रहता है, फ़ोन घुमाने या थीम बदलने से डाउनलोड कभी नहीं टूटता। क्वालिटी सूची सीधे YouTube प्लेयर API से पढ़ी जाती है, उन्हीं प्लेयर क्लाइंट के साथ जो yt-dlp डिफ़ॉल्ट रूप से उपयोग करता है, और पैनल तथा डाउनलोड द्वारा साझा की गई एक ही yt-dlp पढ़ाई सटीक स्ट्रीम देती है।
+इंटरफ़ेस (`MainActivity` और उसकी फ़ीचर फ़ाइलें) `DL` से बात करता है, जो पूरी प्रोसेस का इंजन है और क़तार, मेटाडेटा कैश, पुनः प्रयास, कुकी और MediaStore में सहेजने का मालिक है। `DL` **youtubedl-android** (yt-dlp + Python + QuickJS) को **FFmpeg** और **aria2c** के साथ चलाता है, और जब तक डाउनलोड चलते हैं एक फ़ोरग्राउंड सर्विस जीवित रखता है। चूँकि इंजन पूरी प्रोसेस के दौरान जीवित रहता है, फ़ोन घुमाने या थीम बदलने से डाउनलोड कभी नहीं टूटता। क्वालिटी सूची सीधे YouTube प्लेयर API से पढ़ी जाती है, उन्हीं प्लेयर क्लाइंट के साथ जो yt-dlp डिफ़ॉल्ट रूप से उपयोग करता है, और पैनल तथा डाउनलोड द्वारा साझा की गई एक ही yt-dlp पढ़ाई सटीक स्ट्रीम देती है। सेटिंग्स टैब और अंतर्निर्मित प्लेयर का वर्णन Rust कोर में तत्वों के पेड़ के रूप में होता है और `Renderer.kt` उन्हें बनाता है; हर टैप वापस कोर में जाता है।
 
 ```
 app/src/main/java/com/khaledmmg/ytclip/
@@ -125,9 +125,10 @@ app/src/main/java/com/khaledmmg/ytclip/
   BrowseTab.kt         ब्राउज़र, खोज सुझाव, थीम और खाता संवाद
   DownloadSheet.kt     क्वालिटी सूची, कटिंग उपकरण, सबटाइटल, प्रीसेट, प्लेलिस्ट
   DownloadsPane.kt     क़तार और लाइब्रेरी सूचियाँ (RecyclerView + DiffUtil), फ़ाइल क्रियाएँ, स्पीड मीटर
-  SettingsPane.kt      सेटिंग स्क्रीन और उसके संवाद
-  PlayerActivity.kt    अंतर्निर्मित प्लेयर (MediaPlayer + SurfaceView)
-  Done.kt, Sites.kt, Stats.kt   डाउनलोड किए गए वीडियो की स्मृति, कस्टम साइटें, आँकड़े और CSV निर्यात
+  Renderer.kt          Rust कोर जिन स्क्रीनों और प्लेयर का वर्णन करता है उन्हें बनाता है
+  PlayerView.kt        अंतर्निर्मित प्लेयर की तस्वीर (MediaPlayer + SurfaceView)
+  Core.kt, Res.kt      Rust कोर का पुल; वे संसाधन जिन्हें वह नाम देता है (tools/gen_res.py लिखता है)
+  Done.kt, Sites.kt    डाउनलोड किए गए वीडियो की स्मृति, कस्टम साइटें
   Ui.kt                छोटे UI सहायक
   Downloader.kt        DL ऑब्जेक्ट: क़तार नियंत्रण, फ़ोरग्राउंड सर्विस, कुकी, इंजन प्रारंभ और अपडेट
   QueueStore.kt        क़तार सहेजना और बहाल करना, बचे हुए अंशों की सफ़ाई
@@ -137,13 +138,17 @@ app/src/main/java/com/khaledmmg/ytclip/
   MediaStoreSave.kt    पूरी फ़ाइल को Movies/ या Music/ में लिखना
   Notifier.kt          प्रगति और "सहेजा गया" सूचनाएँ
   KeepAliveService.kt  फ़ोरग्राउंड सर्विस
-  Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
+  ResumeJob.kt         प्रक्रिया बंद होने या फ़ोन रीस्टार्ट होने पर इंजन को वापस लाता है
+  Background.kt        बैटरी ऑप्टिमाइज़ेशन से छूट
+  Presets.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
 app/src/test/          शुद्ध सहायकों के यूनिट टेस्ट (./gradlew testDebugUnitTest से चलते हैं)
 app/src/engine/        इंजन: JNI के ज़रिए Rust, विकल्प के रूप में Kotlin संदर्भ के साथ
 tools/verify_apk.py    tools/ci.sh द्वारा चलाई जाने वाली APK जाँचें
 tools/ci.sh           CI द्वारा चलाया जाने वाला एकमात्र कमांड: जाँचें, Rust इंजन, डीबग या रिलीज़ APK
 tools/gen_strings.py   tools/strings/*.tsv से values/strings.xml और values-<भाषा>/strings.xml (दस भाषाएँ) लिखता है
-rust/ytclip-engine/    संदर्भ का Rust पोर्ट और उसका JNI ब्रिज
+tools/gen_res.py       Rust कोर जिन आईडी और स्ट्रिंग का उपयोग करता है उनसे Res.kt और res/values/ids.xml लिखता है
+tools/install_test.sh  एमुलेटर या डिवाइस पर APK इंस्टॉल करता है और जाँचता है कि उसकी स्क्रीनें खुलती हैं
+rust/ytclip-engine/    रेफ़रेंस का Rust पोर्ट और उसका JNI ब्रिज; core/screen/ स्क्रीनों का वर्णन करता है
 ```
 
 ### गोपनीयता

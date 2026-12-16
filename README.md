@@ -136,7 +136,7 @@ cache, retries, cookies and saving into MediaStore. `DL` runs **youtubedl-androi
 **FFmpeg** and **aria2c**, and keeps a foreground service alive while downloads run. Because the engine lives for the
 whole process, rotating the phone or changing the theme never interrupts a download. The quality list is read straight
 from YouTube's player API, with the same player clients yt-dlp uses by default, and a single yt-dlp read, shared by the
-sheet and the download, supplies the exact streams.
+sheet and the download, supplies the exact streams. The Settings tab and the in-app player are described by the Rust core as a tree of elements and drawn by `Renderer.kt`; every tap goes back to the core.
 
 ```
 app/src/main/java/com/khaledmmg/ytclip/
@@ -144,9 +144,10 @@ app/src/main/java/com/khaledmmg/ytclip/
   BrowseTab.kt         browser, search suggestions, theme and account dialogs
   DownloadSheet.kt     quality list, trim tools, subtitles, presets, playlists
   DownloadsPane.kt     queue and library lists (RecyclerView + DiffUtil), file actions, speed meter
-  SettingsPane.kt      settings screen and its dialogs
-  PlayerActivity.kt    in-app player (MediaPlayer + SurfaceView)
-  Done.kt, Sites.kt, Stats.kt   downloaded-video memory, custom sites, statistics and CSV export
+  Renderer.kt          draws the screens and the player that the Rust core describes
+  PlayerView.kt        the picture of the in-app player (MediaPlayer + SurfaceView)
+  Core.kt, Res.kt      the bridge to the Rust core; the resources it names (written by tools/gen_res.py)
+  Done.kt, Sites.kt    downloaded-video memory, custom sites
   Ui.kt                small UI helpers
   Downloader.kt        object DL: queue control, foreground service, cookies, engine start and update
   QueueStore.kt        saving and restoring the queue, cleaning up leftovers
@@ -156,13 +157,17 @@ app/src/main/java/com/khaledmmg/ytclip/
   MediaStoreSave.kt    writing the finished file into Movies/ or Music/
   Notifier.kt          progress and "saved" notifications
   KeepAliveService.kt  foreground service
-  Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
+  ResumeJob.kt         brings the engine back after the process was killed or the phone restarted
+  Background.kt        battery optimisation exemption
+  Presets.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
 app/src/test/          unit tests for the pure helpers (run with ./gradlew testDebugUnitTest)
 app/src/engine/        the engine: Rust through JNI, with the Kotlin reference as fallback
 tools/verify_apk.py    APK checks run by tools/ci.sh
 tools/ci.sh           the one command CI runs: checks, Rust engine, debug or release APK
 tools/gen_strings.py   writes values/strings.xml and values-<language>/strings.xml (ten languages) from tools/strings/*.tsv
-rust/ytclip-engine/    the Rust port of the reference and its JNI bridge
+tools/gen_res.py       writes Res.kt and res/values/ids.xml from the ids and strings the Rust core uses
+tools/install_test.sh  installs the APK on an emulator or device and checks that its screens open
+rust/ytclip-engine/    the Rust port of the reference and its JNI bridge; core/screen/ describes the screens
 ```
 
 ### Privacy
