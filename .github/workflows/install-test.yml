@@ -74,6 +74,18 @@ jobs:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
         run: bash tools/ci.sh --release
 
+      - name: Find the APK of the branch
+        if: ${{ inputs.ref }}
+        id: apk
+        run: |
+          shopt -s nullglob
+          apks=(build/dist/*.apk)
+          if [ "${#apks[@]}" -ne 1 ]; then
+            echo "expected one APK in build/dist, found ${#apks[@]}" >&2
+            exit 1
+          fi
+          echo "path=${apks[0]}" >> "$GITHUB_OUTPUT"
+
       - name: Let the emulator use KVM
         run: sudo chmod 666 /dev/kvm
 
@@ -88,12 +100,9 @@ jobs:
           profile: pixel_6
           emulator-boot-timeout: 900
           disable-animations: true
-          script: |
-            if [ -n "${{ inputs.ref }}" ]; then
-              bash tools/install_test.sh --apk "$(ls build/dist/*.apk | head -n 1)"
-            else
-              bash tools/install_test.sh "${{ inputs.tag }}"
-            fi
+          # The action runs every line of the script on its own (sh -c per line), so this is one line:
+          # the APK that was built here for a branch, or the release to download.
+          script: bash tools/install_test.sh ${{ inputs.ref && format('--apk {0}', steps.apk.outputs.path) || inputs.tag }}
 
       - name: Keep the log of the device
         if: always()
