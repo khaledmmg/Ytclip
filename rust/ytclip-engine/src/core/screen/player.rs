@@ -325,6 +325,15 @@ mod tests {
             .unwrap_or(Json::Null)
     }
 
+    /// Whether the answer has a player over the screens.
+    fn opened(answer: &Json) -> bool {
+        answer
+            .get("v")
+            .and_then(|v| v.get("root"))
+            .and_then(|r| r.opt_obj("overlay"))
+            .is_some()
+    }
+
     fn effects(answer: &Json) -> Vec<Json> {
         answer.opt_arr("fx").map(|f| f.items().to_vec()).unwrap_or_default()
     }
@@ -374,7 +383,7 @@ mod tests {
 
         // the cross closes it
         let answer = ui(&mut c, "\"id\":\"playerClose\",\"ev\":\"tap\"");
-        assert!(overlay(&answer).is_null());
+        assert!(!opened(&answer));
         assert!(!c.0.ui.player.open);
         assert!(!did(&effects(&answer), "fullscreen"), "a window that is not fullscreen keeps its bars");
     }
@@ -464,7 +473,7 @@ mod tests {
         assert!(visible(&tree, "playerAudio"));
 
         let answer = ui(&mut c, "\"id\":\"video\",\"ev\":\"state\",\"v\":{\"error\":\"player\"}");
-        assert!(overlay(&answer).is_null(), "a file that cannot be played closes the player");
+        assert!(!opened(&answer), "a file that cannot be played closes the player");
         assert!(effects(&answer).iter().any(|e| e.opt_string("do", "") == "toast" && e.opt_string("text", "") == "player_error"));
     }
 
@@ -494,7 +503,7 @@ mod tests {
         ui(&mut c, OPEN);
         let answer = c.ok("ui", "{\"op\":\"back\"}");
         assert_eq!(handled(&answer), Some(true));
-        assert!(overlay(&answer).is_null());
+        assert!(!opened(&answer));
         assert_eq!(c.0.ui.tab, "settings", "the tab under the player is still open");
         let answer = c.ok("ui", "{\"op\":\"back\"}");
         assert_eq!(c.0.ui.tab, "browse");
