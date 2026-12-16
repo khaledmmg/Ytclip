@@ -363,6 +363,9 @@ absent_text "$(en theme)" "A row the search box hides"
 alive "the Settings tab"
 step "The Settings tab opens, shows what the core sends, opens a dialog and filters its rows."
 
+# Back closes the keyboard, or goes back to the first tab when no keyboard is open.
+adb shell input keyevent KEYCODE_BACK
+sleep 2
 need "$ID/nav_browse" "The Browse tab"
 sleep 2
 alive "the Browse tab"

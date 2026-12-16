@@ -506,10 +506,13 @@ internal class Renderer(private val host: MainActivity) {
         if (view.text.toString() != text) view.setText(text)
         val hint = node.optString("hint", "")
         if (view.hint != hint) view.hint = hint
+        // only what differs: every change of the input type would start the keyboard again
         val multi = node.optBoolean("multi", false)
-        view.isSingleLine = !multi
-        view.minLines = if (multi) 3 else 1
-        view.imeOptions = if (node.optString("ime", "") == "search") EditorInfo.IME_ACTION_SEARCH else EditorInfo.IME_ACTION_DONE
+        if (view.isSingleLine == multi) view.isSingleLine = !multi
+        val lines = if (multi) 3 else 1
+        if (view.minLines != lines) view.minLines = lines
+        val ime = if (node.optString("ime", "") == "search") EditorInfo.IME_ACTION_SEARCH else EditorInfo.IME_ACTION_DONE
+        if (view.imeOptions != ime) view.imeOptions = ime
         view.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 event(id, "submit", view.text.toString())
@@ -608,8 +611,9 @@ internal class Renderer(private val host: MainActivity) {
                 if (e.has("message")) builder.setMessage(e.optString("message", ""))
                 val node = JSONObject().put("t", "input").put("val", e.optString("text", "")).put("hint", e.optString("hint", ""))
                     .put("multi", e.optBoolean("multi", false)).put("pad", JSONArray("[24,16,24,16]"))
-                entry = detached(node) as EditText
-                builder.setView(entry)
+                val made = detached(node) as EditText
+                entry = made
+                builder.setView(made)
             }
             "single" -> builder.setSingleChoiceItems(texts(e.optJSONArray("items")), e.optInt("sel", -1)) { d, i ->
                 d.dismiss()
