@@ -259,6 +259,17 @@ need() {
     fi
 }
 
+# Fails when the view $1 is not on the screen; $2 says what it is. It is not tapped.
+shown() {
+    local id=$1 try
+    for try in 1 2 3 4; do
+        if dump_ui && [ -n "$(middle_of "$id")" ]; then return 0; fi
+        sleep 2
+    done
+    dump_ui || true
+    fail "$2 is not on the screen." "$(screen_dump)"
+}
+
 # Fails when the view $1 is on the screen; $2 says what it is.
 absent() {
     if dump_ui && [ -n "$(middle_of "$1")" ]; then
@@ -269,14 +280,10 @@ absent() {
 ID=com.khaledmmg.ytclip:id
 
 # A link opens the download sheet, the way a shared link does.
-start_out=$(adb shell am start -W -n com.khaledmmg.ytclip/.MainActivity -a android.intent.action.VIEW \
-    -d "https://www.youtube.com/watch?v=jNQXAC9IVRw" 2>&1 | tr -d '\r' || true)
+adb shell am start -W -n com.khaledmmg.ytclip/.MainActivity -a android.intent.action.VIEW \
+    -d "https://www.youtube.com/watch?v=jNQXAC9IVRw" >/dev/null 2>&1 || true
 sleep 6
-if ! tap_id "$ID/sheetClose"; then
-    dump_ui || true
-    fail "The close button of the download sheet is not on the screen." "am start: $start_out
-$(screen_dump)"
-fi
+shown "$ID/sheetClose" "The close button of the download sheet"
 need "$ID/trimSwitch" "The trim switch of the download sheet" 6
 sleep 1
 need "$ID/trimBox" "The trim settings of the download sheet"
