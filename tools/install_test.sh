@@ -4,6 +4,7 @@
 # the app and checks that it keeps running and that its screens open.
 #
 #   tools/install_test.sh [tag]      the release to install; the latest release when no tag is given
+#   tools/install_test.sh --apk FILE an APK that is already on this machine (what a build of a branch made)
 #
 # What it needs: adb (platform-tools), python3 and gh (GH_TOKEN, for the download). CI starts the emulator
 # with reactivecircus/android-emulator-runner, see .github/workflows/install-test.yml.
@@ -12,7 +13,8 @@
 # Android install it. A release that the installer refuses ("The package appears to be invalid") or that
 # dies at start-up (the crash of 12.0) must not reach a user. Since v13 it also looks at what the app
 # does: the Rust core has to answer on the device, the engine has to become ready, and the download
-# sheet and the three tabs have to open and take taps.
+# sheet and the three tabs have to open and take taps. The Settings tab, which the core describes, has
+# to show its rows, open a dialog and filter the rows with its search box.
 #
 # Every failure is written to the log, to the summary of the run and as an annotation of the job, so that
 # it can be read without downloading the log.
@@ -20,11 +22,20 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+apk=""
 tag=${1:-}
-if [ -z "$tag" ]; then
+if [ "$tag" = "--apk" ]; then
+    apk=${2:-}
+    tag=$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n 1)
+    if [ -z "$apk" ] || [ ! -f "$apk" ] || [ -z "$tag" ]; then
+        echo "usage: tools/install_test.sh [tag | --apk FILE]" >&2
+        exit 2
+    fi
+    tag="$tag (built here)"
+elif [ -z "$tag" ]; then
     tag=$(gh release view --json tagName --jq .tagName)
 fi
-dir=build/install-test/$tag
+dir=build/install-test/${tag%% *}
 rm -rf "$dir"
 mkdir -p "$dir"
 
@@ -78,12 +89,18 @@ step() {
 
 say "## Install test of $tag"
 
-echo "== The file as published"
-gh release download "$tag" --pattern '*.apk' --pattern 'sha256sums.txt' --dir "$dir"
-apk=$(ls "$dir"/*.apk | head -n 1)
-ls -l "$apk"
-if [ -f "$dir/sha256sums.txt" ]; then
-    (cd "$dir" && sha256sum -c sha256sums.txt)
+if [ -n "$apk" ]; then
+    echo "== The file as built"
+    ls -l "$apk"
+    sha256sum "$apk"
+else
+    echo "== The file as published"
+    gh release download "$tag" --pattern '*.apk' --pattern 'sha256sums.txt' --dir "$dir"
+    apk=$(ls "$dir"/*.apk | head -n 1)
+    ls -l "$apk"
+    if [ -f "$dir/sha256sums.txt" ]; then
+        (cd "$dir" && sha256sum -c sha256sums.txt)
+    fi
 fi
 
 echo "== The device"
@@ -174,18 +191,30 @@ dump_ui() {
     [ -s "$dir/ui.xml" ]
 }
 
-# The middle of the view with the resource id $1 as "x y"; nothing when the screen does not show it.
+# The English text of the string $1, as tools/strings/strings.tsv holds it (the emulator is English).
+en() {
+    python3 - "$1" <<'PY'
+import sys
+for line in open("tools/strings/strings.tsv", encoding="utf-8"):
+    if line.startswith(sys.argv[1] + "\t"):
+        print(line.split("\t")[1])
+        break
+PY
+}
+
+# The middle of the first view whose attribute $2 (resource-id or text) is $1, as "x y"; nothing when
+# the screen does not show it.
 middle_of() {
-    python3 - "$1" "$dir/ui.xml" "$SW" "$SH" <<'PY' || true
+    python3 - "$1" "$2" "$dir/ui.xml" "$SW" "$SH" <<'PY' || true
 import re, sys
 import xml.etree.ElementTree as ET
 try:
-    root = ET.parse(sys.argv[2]).getroot()
+    root = ET.parse(sys.argv[3]).getroot()
 except Exception:
     sys.exit(0)
-width, height = int(sys.argv[3]), int(sys.argv[4])
+width, height = int(sys.argv[4]), int(sys.argv[5])
 for node in root.iter("node"):
-    if node.get("resource-id") == sys.argv[1]:
+    if node.get(sys.argv[2]) == sys.argv[1]:
         found = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
         if found:
             x1, y1, x2, y2 = map(int, found.groups())
@@ -196,13 +225,13 @@ for node in root.iter("node"):
 PY
 }
 
-# Taps the view with the resource id $1; returns 1 when the screen does not show it. A view that is
-# further down a list is brought into view by scrolling, at most $2 times.
-tap_id() {
-    local id=$1 swipes=${2:-0} try at done=0
+# Taps the first view whose attribute $1 (resource-id or text) is $2; returns 1 when the screen does
+# not show it. A view that is further down a list is brought into view by scrolling, at most $3 times.
+tap_view() {
+    local attr=$1 id=$2 swipes=${3:-0} try at done=0
     for try in $(seq 1 $((swipes + 4))); do
         if dump_ui; then
-            at=$(middle_of "$id")
+            at=$(middle_of "$id" "$attr")
             if [ -n "$at" ]; then
                 # shellcheck disable=SC2086
                 adb shell input tap $at
@@ -251,6 +280,9 @@ for node in root.iter("node"):
 PY
 }
 
+tap_id() { tap_view resource-id "$1" "${2:-0}"; }
+tap_text() { tap_view text "$1" "${2:-0}"; }
+
 # Taps the view $1, which has to be on the screen; $2 says what it is; $3 how often to scroll for it.
 need() {
     if ! tap_id "$1" "${3:-0}"; then
@@ -259,23 +291,28 @@ need() {
     fi
 }
 
-# Fails when the view $1 is not on the screen; $2 says what it is. It is not tapped.
-shown() {
-    local id=$1 try
+# Fails when the view whose attribute $1 is $2 is not on the screen; $3 says what it is. It is not tapped.
+shown_view() {
+    local attr=$1 id=$2 try
     for try in 1 2 3 4; do
-        if dump_ui && [ -n "$(middle_of "$id")" ]; then return 0; fi
+        if dump_ui && [ -n "$(middle_of "$id" "$attr")" ]; then return 0; fi
         sleep 2
     done
     dump_ui || true
-    fail "$2 is not on the screen." "$(screen_dump)"
+    fail "$3 is not on the screen." "$(screen_dump)"
 }
 
-# Fails when the view $1 is on the screen; $2 says what it is.
-absent() {
-    if dump_ui && [ -n "$(middle_of "$1")" ]; then
-        fail "$2 is still on the screen." "$(screen_dump)"
+# Fails when the view whose attribute $1 is $2 is on the screen; $3 says what it is.
+absent_view() {
+    if dump_ui && [ -n "$(middle_of "$1" "$2")" ]; then
+        fail "$3 is still on the screen." "$(screen_dump)"
     fi
 }
+
+shown() { shown_view resource-id "$1" "$2"; }
+shown_text() { shown_view text "$1" "$2"; }
+absent() { absent_view resource-id "$1" "$2"; }
+absent_text() { absent_view text "$1" "$2"; }
 
 ID=com.khaledmmg.ytclip:id
 
@@ -300,9 +337,32 @@ step "The download sheet opens for a link, takes taps and closes."
 need "$ID/nav_downloads" "The Downloads tab"
 sleep 3
 alive "the Downloads tab"
+
+# The Settings tab is drawn from what the core answers: its rows are there, a row opens its dialog,
+# and the search box hides the rows whose title does not contain what is typed.
 need "$ID/nav_settings" "The Settings tab"
-sleep 5
+sleep 3
+shown "$ID/settingsSearch" "The search box of the Settings tab"
+if ! tap_text "$(en theme)"; then
+    dump_ui || true
+    fail "The Theme row of the Settings tab is not on the screen." "$(screen_dump)"
+fi
+sleep 2
+shown "$ID/theme_anim" "The animations switch of the theme picker"
+if ! tap_text "$(en done)"; then
+    dump_ui || true
+    fail "The Done button of the theme picker is not on the screen." "$(screen_dump)"
+fi
+sleep 2
+absent "$ID/theme_anim" "The theme picker"
+need "$ID/settingsSearch" "The search box of the Settings tab"
+adb shell input text trim
+sleep 2
+shown_text "$(en precise_trimming_by_default)" "The row the search box keeps"
+absent_text "$(en theme)" "A row the search box hides"
 alive "the Settings tab"
+step "The Settings tab opens, shows what the core sends, opens a dialog and filters its rows."
+
 need "$ID/nav_browse" "The Browse tab"
 sleep 2
 alive "the Browse tab"
