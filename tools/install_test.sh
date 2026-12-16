@@ -479,6 +479,7 @@ need() {
 }
 
 # Fails when the view whose attribute $1 is $2 is not on the screen; $3 says what it is. It is not tapped.
+# $4, when given, is a command whose output is put in front of what the screen shows in the message.
 shown_view() {
     local attr=$1 id=$2 try
     for try in 1 2 3 4; do
@@ -486,7 +487,7 @@ shown_view() {
         sleep 2
     done
     dump_ui || true
-    fail "$3 is not on the screen." "$(screen_dump)"
+    fail "$3 is not on the screen." "$(${4:-true})$(screen_dump)"
 }
 
 # Fails when the view whose attribute $1 is $2 is on the screen; $3 says what it is.
@@ -598,9 +599,11 @@ player_log() {
 need "$ID/tabDone" "The Downloaded tab of the Downloads tab"
 sleep 2
 shown_text "ytclip-test" "The clip of the test in the library"
-tap_until text ytclip-test resource-id "$ID/player" shown \
-    "The player does not open for a file of the library." 3
-shown "$ID/playerControls" "The controls of the player"
+# One tap on the row of the file opens the player. The row is found by the id of its title: the
+# player shows the same title, and a second tap would land on the picture and hide the controls.
+need "$ID/title" "The clip of the test in the library"
+shown_view resource-id "$ID/player" "The player after a tap on a file of the library" player_log
+shown_view resource-id "$ID/playerControls" "The controls of the player" player_log
 # The place it shows has to move while the file plays: it is looked at every second for ten seconds.
 first=""
 moved=""
