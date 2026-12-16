@@ -107,6 +107,13 @@ fi
 echo "== The device"
 prop() { adb shell getprop "$1" | tr -d '\r'; }
 say "Device: $(prop ro.product.model), Android $(prop ro.build.version.release) (API $(prop ro.build.version.sdk)), $(prop ro.product.cpu.abi), page size $(adb shell getconf PAGESIZE | tr -d '\r')"
+size=$(adb shell wm size | tr -d '\r' | sed -n 's/^.*: \([0-9][0-9]*\)x\([0-9][0-9]*\).*$/\1 \2/p' | tail -n 1)
+SW=${size% *}
+SH=${size#* }
+if [ -z "$SW" ] || [ -z "$SH" ]; then
+    fail "The device does not tell the size of its screen." "$(adb shell wm size 2>&1 | tr -d '\r' || true)"
+fi
+say "Screen: ${SW}x${SH}"
 
 echo "== Install $tag"
 # adb prints the reason when the installer refuses the package, e.g. INSTALL_FAILED_INVALID_APK
@@ -161,23 +168,106 @@ step "The engine is ready."
 echo "== A file for the library"
 # The library of the Downloads tab shows the files YtClip itself saved in its folder: the app has no
 # permission to read the files of other apps. A file of the test therefore has to belong to YtClip.
-# The emulator records a few seconds of its screen. The media store gets a row for that name in the
-# folder of the app with YtClip as its owner (the shell may say who owns a file), the picture is
-# written into it, and the media store reads the file again. Nothing is downloaded: the player is
-# checked with a file that is already there.
+# The emulator records its screen while the settings of the device are scrolled up and down, so that
+# the clip is a picture that moves. The media store gets a row for that name in the folder of the app
+# with YtClip as its owner (the shell may say who owns a file), the picture is written into it, and
+# the media store reads the file again. Nothing is downloaded: the player is checked with a file that
+# is already there.
+#
+# A clip that is too short, or that holds only a few pictures (a screen that does not change gives the
+# recorder nothing to take), is no file to judge a player with: it is taken again.
+
+# What a clip holds: its length in seconds, how many pictures it has, and how many of them begin a new
+# picture (the others only change the one before).
+clip_info() {
+    python3 - "$1" <<'PY' || true
+import struct, sys
+data = open(sys.argv[1], "rb").read()
+
+def boxes(start, end):
+    pos = start
+    while pos + 8 <= end:
+        size, kind = struct.unpack(">I4s", data[pos:pos + 8])
+        head = 8
+        if size == 1:
+            size = struct.unpack(">Q", data[pos + 8:pos + 16])[0]
+            head = 16
+        elif size == 0:
+            size = end - pos
+        if size < head or pos + size > end:
+            return
+        yield kind.decode("latin1"), pos + head, pos + size
+        pos += size
+
+found = {}
+def walk(start, end):
+    for kind, a, b in boxes(start, end):
+        if kind in ("moov", "trak", "mdia", "minf", "stbl"):
+            walk(a, b)
+        else:
+            found.setdefault(kind, []).append(a)
+walk(0, len(data))
+seconds = 0
+for a in found.get("mvhd", []):
+    if data[a] == 0:
+        scale, length = struct.unpack(">II", data[a + 12:a + 20])
+    else:
+        scale, length = struct.unpack(">IQ", data[a + 20:a + 32])
+    if scale:
+        seconds = max(seconds, length // scale)
+pictures = max([struct.unpack(">I", data[a + 8:a + 12])[0] for a in found.get("stsz", [])] or [0])
+begins = max([struct.unpack(">I", data[a + 4:a + 8])[0] for a in found.get("stss", [])] or [0])
+print(seconds, pictures, begins)
+PY
+}
+
 adb shell svc power stayon true >/dev/null 2>&1 || true
+# The screen must not go dark while it is taken: the recorder stops when it does.
+adb shell settings put system screen_off_timeout 2147483647 >/dev/null 2>&1 || true
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
 adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
-adb shell rm -f /sdcard/Movies/ytclip-test.mp4 >/dev/null 2>&1 || true
-if ! adb shell screenrecord --time-limit 20 --size 320x240 /sdcard/Movies/ytclip-test.mp4 >/dev/null 2>&1 ||
-    ! adb shell test -s /sdcard/Movies/ytclip-test.mp4; then
-    fail "The emulator did not record a clip for the test." \
-        "$(adb shell ls -l /sdcard/Movies/ytclip-test.mp4 2>&1 | tr -d '\r' || true)"
+
+rec=/sdcard/Movies/ytclip-record.mp4
+clip=""
+info=""
+for attempt in 1 2 3; do
+    adb shell rm -f "$rec" >/dev/null 2>&1 || true
+    adb shell am start -a android.settings.SETTINGS >/dev/null 2>&1 || true
+    sleep 3
+    adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
+    adb shell screenrecord --time-limit 20 --size 320x240 "$rec" >/dev/null 2>&1 &
+    taking=$!
+    for move in $(seq 1 12); do
+        sleep 1
+        if [ $((move % 2)) -eq 0 ]; then
+            adb shell input swipe $((SW / 2)) $((SH * 70 / 100)) $((SW / 2)) $((SH * 30 / 100)) 600 >/dev/null 2>&1 || true
+        else
+            adb shell input swipe $((SW / 2)) $((SH * 30 / 100)) $((SW / 2)) $((SH * 70 / 100)) 600 >/dev/null 2>&1 || true
+        fi
+    done
+    wait "$taking" || true
+    # YtClip comes back to the front, also when the settings of the device could not be opened.
+    adb shell am start -n com.khaledmmg.ytclip/.MainActivity >/dev/null 2>&1 || true
+    if adb pull "$rec" "$dir/ytclip-record.mp4" >/dev/null 2>&1 && [ -s "$dir/ytclip-record.mp4" ]; then
+        info=$(clip_info "$dir/ytclip-record.mp4")
+        say "The clip recorded (attempt $attempt): $info (seconds, pictures, pictures that begin a new one)"
+        secs=""
+        pics=""
+        read -r secs pics begins <<<"$info" || true
+        if [ "${secs:-0}" -ge 12 ] && [ "${pics:-0}" -ge 60 ]; then clip=$info; break; fi
+    else
+        say "The emulator recorded no clip (attempt $attempt)."
+    fi
+done
+if [ -z "$clip" ]; then
+    fail "The emulator did not record a clip that is long enough for the test." "the last clip: ${info:-none}
+$(adb shell ls -l "$rec" 2>&1 | tr -d '\r' || true)"
 fi
+adb shell rm -f /sdcard/Movies/ytclip-test.mp4 >/dev/null 2>&1 || true
 inserted=$(adb shell content insert --uri content://media/external/video/media \
     --bind relative_path:s:Movies/YtClip/ --bind _display_name:s:ytclip-test.mp4 \
     --bind mime_type:s:video/mp4 --bind owner_package_name:s:com.khaledmmg.ytclip 2>&1 | tr -d '\r' || true)
-adb shell "cat /sdcard/Movies/ytclip-test.mp4 > /sdcard/Movies/YtClip/ytclip-test.mp4" >/dev/null 2>&1 || true
+adb shell "cat $rec > /sdcard/Movies/YtClip/ytclip-test.mp4" >/dev/null 2>&1 || true
 adb shell content call --uri content://media/external --method scan_file \
     --arg /sdcard/Movies/YtClip/ytclip-test.mp4 >/dev/null 2>&1 || true
 sleep 2
@@ -192,6 +282,10 @@ esac
 case "$row" in
     *_size=0*) fail "The media store does not know the size of the clip of the test." "$row" ;;
 esac
+length=$(printf '%s' "$row" | sed -n 's/.*duration=\([0-9][0-9]*\).*/\1/p')
+if [ "${length:-0}" -lt 12000 ]; then
+    fail "The media store does not know the length of the clip of the test." "$row"
+fi
 
 echo "== The screens"
 # Starting the app only shows the first tab. Since v13 step 2 the screens are built from what the Rust core
@@ -200,11 +294,6 @@ echo "== The screens"
 adb shell svc power stayon true >/dev/null 2>&1 || true
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
 adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
-
-size=$(adb shell wm size | tr -d '\r' | sed -n 's/^.*: \([0-9][0-9]*\)x\([0-9][0-9]*\).*$/\1 \2/p' | tail -n 1)
-SW=${size% *}
-SH=${size#* }
-say "Screen: ${SW}x${SH}"
 
 # The first crash in the log, for the summary of the run.
 crash() {
@@ -495,20 +584,39 @@ alive "the Downloads tab"
 # The player, which the core puts over the screens: it opens for a file of the library, the picture
 # goes on (the place it shows moves), the pause button stops it, the speed button and a tap on the
 # picture do what they say, and Back closes it.
+
+# What the player wrote to the log of the device, what the media service says about it, and what the
+# media classes of the device complained about.
+player_log() {
+    adb logcat -d -s YtClip:I 2>/dev/null | tr -d '\r' | grep -i "player" | tail -n 12 | cut -c1-200
+    echo "--- the media service:"
+    adb shell dumpsys media.player 2>/dev/null | tr -d '\r' | grep -A 14 "pid(" | head -n 18 | cut -c1-200
+    echo "--- the media classes:"
+    adb logcat -d -t 3000 2>/dev/null | tr -d '\r' | grep -E "NuPlayer|MediaPlayer|MediaCodec|ACodec|CCodec|BufferQueue|SurfaceView" | tail -n 12 | cut -c1-200
+}
+
 need "$ID/tabDone" "The Downloaded tab of the Downloads tab"
 sleep 2
 shown_text "ytclip-test" "The clip of the test in the library"
 tap_until text ytclip-test resource-id "$ID/player" shown \
     "The player does not open for a file of the library." 3
 shown "$ID/playerControls" "The controls of the player"
-sleep 1
-dump_ui || true
-first=$(text_of "$ID/playerPos")
-sleep 2
-dump_ui || true
-second=$(text_of "$ID/playerPos")
-if [ -z "$second" ] || [ "$first" = "$second" ]; then
-    fail "The player does not play the file." "the place it shows: '$first', then '$second'
+# The place it shows has to move while the file plays: it is looked at every second for ten seconds.
+first=""
+moved=""
+places=""
+for look in $(seq 1 10); do
+    sleep 1
+    dump_ui || true
+    now=$(text_of "$ID/playerPos")
+    places="$places ${now:-?}"
+    if [ -z "$first" ]; then first=$now; fi
+    if [ -n "$now" ] && [ "$now" != "$first" ]; then moved=1; break; fi
+done
+if [ -z "$moved" ]; then
+    fail "The player does not play the file." "the clip: $clip
+the place it shows, once a second: $places
+$(player_log)
 $(screen_dump)"
 fi
 need "$ID/playerPlay" "The play button of the player"
@@ -518,8 +626,9 @@ first=$(text_of "$ID/playerPos")
 sleep 2
 dump_ui || true
 second=$(text_of "$ID/playerPos")
-if [ "$first" != "$second" ]; then
+if [ -z "$first" ] || [ "$first" != "$second" ]; then
     fail "The player goes on after its pause button was tapped." "the place it shows: '$first', then '$second'
+$(player_log)
 $(screen_dump)"
 fi
 need "$ID/playerSpeed" "The speed button of the player"

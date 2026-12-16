@@ -4,7 +4,7 @@
  * This file is part of YtClip.
  * YtClip is free software: you can redistribute it and/or modify it under the terms of the
  * GNU General Public License version 3, as published by the Free Software Foundation.
- * YtClip is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
+ * It is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
  */
 
 package com.khaledmmg.ytclip
@@ -15,6 +15,7 @@ import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.Gravity
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -29,6 +30,9 @@ import org.json.JSONObject
  * (`speed`) and, with a new `rev`, the place to jump to (`pos`). What the player finds out goes
  * back as a `state` event: where it is, how long the file is, that it ended or that it could not
  * be played. The screen stays on while the picture is shown.
+ *
+ * What happens is written to the log (`YtClip`, lines that start with `player:`), so that a file
+ * that does not play can be told from a player that is not asked to play it.
  */
 internal class PlayerView(
     context: Context,
@@ -48,12 +52,24 @@ internal class PlayerView(
     private var rev = 0L
     private var vw = 0
     private var vh = 0
+    private var fixed = 0 to 0      // the size the surface was given for the picture
+    private var lastAt = -1         // where the last look found the picture
+    private var still = 0           // how many looks in a row found it where the one before did
 
     private val update = object : Runnable {
         override fun run() {
             val p = mp
             if (p == null || !ready) return
-            if (runCatching { p.isPlaying }.getOrDefault(false)) send("state", state())
+            val runs = runCatching { p.isPlaying }.getOrDefault(false)
+            val at = runCatching { p.currentPosition }.getOrDefault(-1)
+            if (runs) {
+                if (at == lastAt) still++ else { still = 0; lastAt = at }
+                if (still == 4) log("stuck at $at ms")
+                send("state", state())
+            } else if (lastAt != -2) {
+                lastAt = -2
+                log("not playing, at $at ms")
+            }
             tick.postDelayed(this, 500)
         }
     }
@@ -63,6 +79,7 @@ internal class PlayerView(
         surface.holder.addCallback(object : SurfaceHolder.Callback {
             override fun surfaceCreated(holder: SurfaceHolder) {
                 hasSurface = true
+                log("surface created")
                 if (src.isNotEmpty()) open()
             }
 
@@ -70,11 +87,14 @@ internal class PlayerView(
 
             override fun surfaceDestroyed(holder: SurfaceHolder) {
                 hasSurface = false
-                release()
+                log("surface lost")
+                release("surface lost")
             }
         })
         addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob -> if (l != ol || t != ot || r != or || b != ob) fit() }
     }
+
+    private fun log(what: String) = Log.i("YtClip", "player: $what")
 
     /** Makes the player what [node] says. */
     fun apply(node: JSONObject) {
@@ -86,7 +106,7 @@ internal class PlayerView(
         id = node.optString("id", "player")
         if (newSrc != src) {
             src = newSrc
-            release()
+            release("another file")
             if (hasSurface && src.isNotEmpty()) open()
         } else if (ready) {
             // a new `rev` is a jump; the player says where it is when it has jumped
@@ -108,7 +128,7 @@ internal class PlayerView(
      * what it found out late must not reach the file that is played now.
      */
     private fun send(ev: String, v: JSONObject) {
-        if (isAttachedToWindow) report(id, ev, v)
+        if (isAttachedToWindow) report(id, ev, v) else log("said nothing (${ev}): not in the window")
     }
 
     /** Opens the file on the (new) surface. */
@@ -116,18 +136,27 @@ internal class PlayerView(
         val p = MediaPlayer()
         mp = p
         ready = false
+        lastAt = -1
+        still = 0
+        log("open $src")
         runCatching {
             p.setDataSource(context, Uri.parse(src))
             p.setDisplay(surface.holder)
+            p.setOnVideoSizeChangedListener { _, width, height ->
+                if (p === mp && width > 0 && height > 0) { vw = width; vh = height; fit() }
+            }
             p.setOnPreparedListener { if (p === mp) prepared(p) }
             p.setOnSeekCompleteListener { if (p === mp) send("state", state()) }
-            p.setOnCompletionListener { if (p === mp) post { send("state", state(ended = true)) } }
-            p.setOnErrorListener { _, _, _ ->
-                if (p === mp) post { send("state", JSONObject().put("error", "player")) }
+            p.setOnCompletionListener { if (p === mp) post { log("ended"); send("state", state(ended = true)) } }
+            p.setOnErrorListener { _, what, extra ->
+                if (p === mp) post { log("error $what/$extra"); send("state", JSONObject().put("error", "player")) }
                 true
             }
             p.prepareAsync()
-        }.onFailure { post { send("state", JSONObject().put("error", "player")) } }
+        }.onFailure {
+            log("open failed: ${it.message}")
+            post { send("state", JSONObject().put("error", "player")) }
+        }
     }
 
     private fun prepared(p: MediaPlayer) {
@@ -135,20 +164,22 @@ internal class PlayerView(
         vw = p.videoWidth
         vh = p.videoHeight
         fit()
-        runCatching { p.seekTo(pos.toInt()) }
+        if (pos > 0) runCatching { p.seekTo(pos.toInt()) }
         if (playing) start() else pause()
         applySpeed(speed)
+        log("prepared ${vw}x${vh}, ${p.duration} ms, playing=${runCatching { p.isPlaying }.getOrDefault(false)}")
         send("state", state())
         tick.removeCallbacks(update)
         tick.post(update)
     }
 
     /** Releases the player; its place is kept, so a new surface goes on from there. */
-    private fun release() {
+    private fun release(why: String) {
         tick.removeCallbacks(update)
         val p = mp ?: return
         mp = null
         if (ready) pos = runCatching { p.currentPosition.toLong() }.getOrDefault(pos)
+        log("released ($why) at $pos ms")
         ready = false
         runCatching { if (p.isPlaying) p.stop() }
         runCatching { p.release() }
@@ -156,6 +187,7 @@ internal class PlayerView(
 
     private fun start() {
         runCatching { mp?.start() }
+            .onFailure { log("start failed: ${it.message}") }
         applySpeed(speed)
     }
 
@@ -167,11 +199,23 @@ internal class PlayerView(
         runCatching { mp?.let { it.playbackParams = it.playbackParams.setSpeed(value) } }
     }
 
-    /** Letterboxes the picture inside the view instead of stretching it. */
+    /**
+     * Letterboxes the picture inside the view instead of stretching it. The surface itself is made
+     * as large as the picture, once, and stays that size however the view is laid out later (the
+     * screen turns, the window goes fullscreen): a surface that changes its size under a player
+     * that is already writing into it can leave the picture stuck on its first frame.
+     */
     private fun fit() {
         if (vw <= 0 || vh <= 0 || width <= 0 || height <= 0) return
+        if (fixed != vw to vh) {
+            fixed = vw to vh
+            surface.holder.setFixedSize(vw, vh)
+        }
         val scale = minOf(width.toFloat() / vw, height.toFloat() / vh)
-        surface.layoutParams = LayoutParams((vw * scale).toInt(), (vh * scale).toInt(), Gravity.CENTER)
+        val w = (vw * scale).toInt()
+        val h = (vh * scale).toInt()
+        val lp = surface.layoutParams
+        if (lp.width != w || lp.height != h) surface.layoutParams = LayoutParams(w, h, Gravity.CENTER)
     }
 
     private fun state(ended: Boolean = false): JSONObject {
@@ -193,7 +237,7 @@ internal class PlayerView(
     }
 
     override fun onDetachedFromWindow() {
-        release()
+        release("left the window")
         (context as? Activity)?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         super.onDetachedFromWindow()
     }

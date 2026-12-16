@@ -40,6 +40,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -295,10 +296,21 @@ internal class Renderer(private val host: MainActivity) {
         }
         val target = box ?: FrameLayout(host).also {
             overlay = it
+            // The box fills the window, also behind the bars of the system, and is black there. What
+            // it shows keeps clear of the bars: the title, the button that closes the player and the
+            // controls are not covered by them. With the bars hidden (fullscreen) there is no room
+            // to keep clear of, and the picture fills the screen.
+            it.setBackgroundColor(0xFF000000.toInt())
+            ViewCompat.setOnApplyWindowInsetsListener(it) { v, insets ->
+                val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                insets
+            }
             host.findViewById<ViewGroup>(android.R.id.content).addView(
                 it,
                 ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             )
+            ViewCompat.requestApplyInsets(it)
             // a window that is built again (the theme changed) comes back the way the player left it
             fullscreen(node.optBoolean("fullscreen", false))
         }
