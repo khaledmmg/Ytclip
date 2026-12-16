@@ -68,6 +68,9 @@
     <string name="copy">Copy</string>
     <string name="copy_details">Copy</string>
     <string name="copy_link">Copy link</string>
+    <string name="core_self_test" translatable="false">YtClip\'s own rules (the Rust core)</string>
+    <string name="core_self_test_bad" translatable="false">%1$s of %2$s checks failed</string>
+    <string name="core_self_test_ok" translatable="false">All %1$s checks passed</string>
     <string name="couldn_t_delete">Couldn\'t delete this file.</string>
     <string name="couldn_t_import">Couldn\'t import the file: %1$s</string>
     <string name="couldn_t_read_details">Couldn\'t read details (%1$s). You can still try Download.</string>
@@ -132,6 +135,8 @@
     <string name="engine_version">Version %1$s  ·  tap to update now</string>
     <string name="err_attempt">Attempt %1$s: %2$s</string>
     <string name="err_cannot_trim">Cannot trim because the media duration is unknown or the end time is invalid</string>
+    <string name="err_core_failed">The Rust core did not answer: %1$s</string>
+    <string name="err_core_missing">The Rust core is not available</string>
     <string name="err_create_file">Could not create the file</string>
     <string name="err_no_details">No video details were returned</string>
     <string name="err_no_media_for_clip">No media file was produced for the clip</string>

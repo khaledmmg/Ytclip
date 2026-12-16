@@ -135,6 +135,10 @@ impl Json {
             Json::Arr(_) | Json::Obj(_) => self.to_compact().unwrap_or_else(|_| "null".to_string()),
         }
     }
+    /// `getString` on a value that is there: every value has a text.
+    pub fn as_string(&self) -> Result<String, String> {
+        Ok(self.to_java_string())
+    }
     pub fn to_integer(&self) -> Option<i32> {
         match self {
             Json::Int(x) => Some(*x),
@@ -550,6 +554,8 @@ fn hex_float(negative: bool, body: &str) -> Option<f64> {
         let half = 1u128 << (shift - 1);
         let rest = m & ((1u128 << shift) - 1);
         value = m >> shift;
+        // The digits that were cut off are in the exponent now.
+        exp2 += shift as i64;
         if rest > half || (rest == half && value & 1 == 1) {
             value += 1;
         }
@@ -822,7 +828,13 @@ impl<'a> Tokener<'a> {
         loop {
             let name = match self.next_value()? {
                 Json::Str(name) => name,
-                _ => return Err("Names must be strings".to_string()),
+                other => {
+                    return Err(format!(
+                        "Names must be strings, but {} is of type {}",
+                        other.to_java_string(),
+                        class_name(&other)
+                    ));
+                }
             };
             match self.next_clean()? {
                 Some(b':') | Some(b'=') => {}
@@ -1244,7 +1256,8 @@ mod tests {
         assert!(parse("{\"a\":1,}").is_err());
         assert!(parse_object("[1]").is_err());
         assert_eq!(parse(&"[".repeat(500)).unwrap_err(), "Nesting too deep");
-        assert!(parse(&"[".repeat(150) + &"]".repeat(150)).is_ok());
+        let deep = "[".repeat(150) + &"]".repeat(150);
+        assert!(parse(&deep).is_ok());
         assert_eq!(parse(" { \"a\" : 1 } ").unwrap().names(), vec!["a".to_string()]);
     }
 
@@ -1291,7 +1304,7 @@ mod tests {
         assert_eq!(java_parse_double("0x1p-1075"), Some(0.0));
         assert_eq!(java_parse_double("0x1.0000000000001p0"), Some(1.0 + f64::EPSILON));
         assert_eq!(java_parse_double("0x1.00000000000008p0"), Some(1.0));
-        assert_eq!(java_parse_double("0x1.00000000000018p0"), Some(1.0 + f64::EPSILON));
+        assert_eq!(java_parse_double("0x1.00000000000018p0"), Some(1.0 + 2.0 * f64::EPSILON));
         assert_eq!(java_parse_double("0x1p5000"), Some(f64::INFINITY));
         assert_eq!(java_parse_double("0x1"), None);
         assert_eq!(java_parse_double("0x1p"), None);

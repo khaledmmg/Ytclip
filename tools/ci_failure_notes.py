@@ -4,9 +4,10 @@
     python3 tools/ci_failure_notes.py build-tests.log [more logs...]
 
 Every log is searched for the part that explains the failure: Gradle's "What went wrong" block, failed
-tasks, compiler and lint errors (with the lines that say where they are), and the failed rows of the APK
-report (apk-report.md). At most ten annotations are written, so the reason shows on the run page and
-through the API without opening the log. The script always exits with 0: it only reports.
+tasks, compiler and lint errors (with the lines that say where they are), the failed tests of a test
+runner (the name, the place and what the assertion found), and the failed rows of the APK report
+(apk-report.md). At most ten annotations are written, so the reason shows on the run page and through
+the API without opening the log. The script always exits with 0: it only reports.
 """
 # Copyright (C) 2026 khaledmmg
 #
@@ -29,6 +30,9 @@ COMPILER_LINE = re.compile(r"^[ew]: ")
 ERROR_LINE = re.compile(r"\b(error|Error|FAIL|FAILED):")
 DIAGNOSTIC = re.compile(r"^error(\[[A-Za-z0-9]+\])?: ")   # rustc, at the start of a line
 REPORT_ROW = re.compile(r"^\|\s*FAIL\s*\|")          # a failed row of the APK report
+TEST_BLOCK = re.compile(r"^---- .+ stdout ----$")   # cargo test: the output of a failed test
+TEST_RESULT = re.compile(r"^test result: FAILED")   # cargo test: the count of the failed tests
+TEST_MAX_LINES = 10
 REPORT_SUMMARY = re.compile(r"mandatory check\(s\) failed")
 SECTION_END = re.compile(r"^\s*\* (Try|Get more help|Exception is|Suppressed)")
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")           # cargo and other tools colour their output
@@ -75,12 +79,53 @@ def error_entries(lines):
     return out
 
 
+def failed_tests(lines):
+    """What a test runner printed about the tests that failed: for each one the name and the lines under
+    it (the place of the panic and the values an assertion compared), then the list of the names and the
+    line with the counts. Empty when every test passed."""
+    out = []
+    i = 0
+    while i < len(lines):
+        s = lines[i].strip()
+        if TEST_BLOCK.match(s):
+            block = [s]
+            j = i + 1
+            while j < len(lines) and not lines[j].strip():      # the empty line under the header
+                j += 1
+            while j < len(lines) and lines[j].strip() and len(block) < TEST_MAX_LINES:
+                block.append(lines[j].rstrip())
+                j += 1
+            entry = "\n".join(block)
+            if entry not in out:
+                out.append(entry)
+            i = j
+            continue
+        if s == "failures:":
+            names = []
+            j = i + 1
+            while j < len(lines) and (not lines[j].strip() or lines[j].startswith("    ")):
+                if lines[j].strip():
+                    names.append(lines[j].strip())
+                j += 1
+            if names:
+                out.append("failures: " + ", ".join(names))
+            i = j
+            continue
+        if TEST_RESULT.match(s):
+            out.append(s)
+        i += 1
+    return out
+
+
 def notes_for(path):
     lines = [ANSI.sub("", line) for line in path.read_text(encoding="utf-8", errors="replace").splitlines()]
     out = []
     block = what_went_wrong(lines)
     if block:
         out.append(("What went wrong in %s" % path.name, block))
+    tests = failed_tests(lines)
+    if tests:
+        out.append(("Failed tests in %s" % path.name, "\n".join(tests[:MAX_ERROR_LINES])))
     errors = error_entries(lines)
     if errors:
         out.append(("Errors in %s" % path.name, "\n".join(errors[:MAX_ERROR_LINES])))

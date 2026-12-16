@@ -18,6 +18,9 @@ public final class YtclipEngineNative {
 
     private static native String call(String name, String args);
 
+    /** One command of the app's own logic (the Rust core): the JSON answer, an error in it included. */
+    private static native String core(String name, String args);
+
     // Typed methods: primitives and strings cross JNI directly, without JSON.
     public static native String n_fmt(int arg0, String[] slot);
     public static native String n_fmtSize(long arg0, String[] slot);

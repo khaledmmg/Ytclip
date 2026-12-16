@@ -4,7 +4,7 @@
  * This file is part of YtClip.
  * YtClip is free software: you can redistribute it and/or modify it under the terms of the
  * GNU General Public License version 3, as published by the Free Software Foundation.
- * It is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
+ * YtClip is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
  */
 
 package com.khaledmmg.ytclip
@@ -22,6 +22,7 @@ import android.content.ComponentName
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.webkit.CookieManager
 import android.webkit.WebStorage
 import androidx.core.content.ContextCompat
@@ -36,6 +37,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 import java.util.Collections
 import java.util.concurrent.CancellationException
@@ -43,18 +46,13 @@ import java.util.concurrent.CancellationException
 /**
  * The download engine. It lives for the whole process, so rotating the phone, changing the theme
  * or closing the screen never loses a running download.
+ *
+ * The queue and every rule about it live in the Rust core ([Core]). What is left here is what only
+ * Android can do (start the service, ask the network, run yt-dlp) and the list of tasks the screens
+ * read, which [sync] keeps in step with the core.
  */
 object DL {
     enum class St { QUEUED, RUNNING, PAUSED, FAILED }
-
-    /**
-     * Player clients tried in turn when a download stays slow on one of them (index 0 = the default route).
-     * "ios" was replaced by "tv": YouTube requires a PO token for iOS media URLs, so iOS formats are skipped
-     * ("MISSING POT") and the retry fails. The TV client needs no PO token and accepts cookies.
-     */
-    internal val CLIENTS = listOf("", "tv", "web_safari")
-    /** Parallel fragment choices for DASH and HLS downloads (Settings > Parallel fragments). */
-    internal val FRAGS = listOf("1", "2", "4", "8")
 
     /** Default SponsorBlock categories removed from downloads (Settings > SponsorBlock categories). */
     val SB_DEFAULT = "sponsor,selfpromo,interaction,intro,outro"
@@ -71,12 +69,35 @@ object DL {
         val subLang: String?, val embedSubs: Boolean, val thumb: Boolean, val skipVideo: Boolean,
         val sponsor: Boolean, val afmt: String, val abr: String, val name: String = "",
         val fid: String = "", val fidAudio: Boolean = false
-    )
+    ) {
+        /** The options as the core reads them. */
+        internal fun args(): JSONObject = JSONObject()
+            .put("audio", audio).put("h", h).put("trim", trim).put("a", a).put("bEnd", bEnd)
+            .put("accurate", accurate).put("subLang", subLang ?: JSONObject.NULL)
+            .put("embedSubs", embedSubs).put("thumb", thumb).put("skipVideo", skipVideo)
+            .put("sponsor", sponsor).put("afmt", afmt).put("abr", abr).put("name", name)
+            .put("fid", fid).put("fidAudio", fidAudio)
+
+        internal companion object {
+            /** The options of a download as the core holds them. */
+            fun of(o: JSONObject?): Opts = Opts(
+                o?.optBoolean("audio") == true, o?.optInt("h") ?: 0, o?.optBoolean("trim") == true,
+                o?.optInt("a") ?: 0, o?.optInt("bEnd") ?: 0, o?.optBoolean("accurate") == true,
+                if (o == null || o.isNull("subLang")) null else o.optString("subLang").takeIf { it.isNotEmpty() },
+                o?.optBoolean("embedSubs") == true, o?.optBoolean("thumb", true) != false,
+                o?.optBoolean("skipVideo") == true, o?.optBoolean("sponsor") == true,
+                o?.optString("afmt", "m4a") ?: "m4a", o?.optString("abr") ?: "", o?.optString("name") ?: "",
+                o?.optString("fid") ?: "", o?.optBoolean("fidAudio") == true
+            )
+        }
+    }
 
     class Task(
         val id: Int, val link: String, var title: String, var thumb: Bitmap?, val o: Opts,
-        val job: Deferred<File>?, var info: File?, val dir: File
+        job: Deferred<File>?, var info: File?, val dir: File
     ) {
+        /** The read of the video's details this download waits for, when one was started for it. */
+        var job: Deferred<File>? = job
         @Volatile var st = St.QUEUED
         @Volatile var busy = false
         @Volatile var gone = false
@@ -102,23 +123,37 @@ object DL {
         val pid get() = "ytclip-task-$id"
     }
 
-    class Saved(val name: String, val uri: Uri?, val mime: String)
     class Entry(val url: String, val title: String)
 
     internal class InfoJob(val job: Deferred<File>, val ts: Long, val pid: String)
 
+    /** What the self-test of the core found when the engine last started. */
+    class Report(val cases: Int, val mismatches: Int, val details: List<String>)
+
     lateinit var app: Application
-    /** The queue, newest first. Changed on the main thread only; read it from other threads through [snapshot]. */
-    val tasks: MutableList<Task> = Collections.synchronizedList(mutableListOf<Task>())
+    /** The queue as the screens read it, newest first. The core holds the queue; [sync] copies it here. */
+    private val tasks: MutableList<Task> = Collections.synchronizedList(mutableListOf<Task>())
     var onChange: (() -> Unit)? = null
     var onSaved: (() -> Unit)? = null
-    var nextId = 1
+    /** The id the next download gets; the core keeps it. */
+    var nextId: Int
+        get() = Core.orElse(1) { Core.num("queue.nextId", settings = false) }
+        set(v) { runCatching { Core.call("queue.setNextId", JSONObject().put("nextId", v), settings = false) } }
     @Volatile var ready = false
     @Volatile var turboOk = false
     @Volatile var ffmpegOk = false
     @Volatile var version = ""
     /** True while the browser is in incognito mode: downloads must not use the browser's cookies. */
-    @Volatile var incognito = false
+    @Volatile private var incognitoOn = false
+    var incognito: Boolean
+        get() = incognitoOn
+        set(v) {
+            incognitoOn = v
+            runCatching { Core.call("engine.incognito", JSONObject().put("on", v), settings = false) }
+        }
+    /** The result of the self-test of the core at the last start; Settings shows it. */
+    @Volatile var coreReport: Report? = null
+        private set
 
     private var starting = false
     private var svcRunning = false
@@ -138,7 +173,10 @@ object DL {
 
     // =====================  engine  =====================
 
-    fun attach(ctx: Context) { app = ctx.applicationContext as Application }
+    fun attach(ctx: Context) {
+        app = ctx.applicationContext as Application
+        Core.attach(app)
+    }
 
     /**
      * Starts the engine and brings back the saved queue. Safe to call from the activity and from the
@@ -146,6 +184,7 @@ object DL {
      */
     fun boot(ctx: Context, done: (String?) -> Unit) {
         app = ctx.applicationContext as Application
+        Core.attach(app)
         KeepAliveService.onCancel = { main.post { cancelAll() } }
         KeepAliveService.onTimeout = { onFgsTimeout() }
         KeepAliveService.onStopped = { onServiceStopped() }
@@ -160,17 +199,24 @@ object DL {
                     // The Rust engine checks itself against its Kotlin reference (Settings > About shows the
                     // result). That must never keep the downloader from starting.
                     runCatching { EngineSelfTest.run() }
+                    // The core checks itself too: a handful of questions with known answers, asked of a core of its own.
+                    runCatching { Core.obj("selftest", settings = false) }.getOrNull()?.let { r ->
+                        val details = r.optJSONArray("details") ?: JSONArray()
+                        val cases = r.optInt("cases")
+                        val mismatches = r.optInt("mismatches")
+                        coreReport = Report(cases, mismatches, (0 until details.length()).mapNotNull { details.opt(it) as? String })
+                        Log.i("YtClip", "core self-test: $cases cases, $mismatches mismatches")
+                    }
                     YoutubeDL.getInstance().init(app)
                     ffmpegOk = runCatching { FFmpeg.getInstance().init(app); true }.getOrDefault(false)
                     turboOk = runCatching { Aria2c.getInstance().init(app) }.isSuccess
                     // reading the saved queue and cleaning old work folders touch the disk: not on the main thread
                     runCatching { DL.restoreQueue(); DL.sweepOrphans() }
                     // the first start after the duplicate check was added: take its list from the existing history
-                    if (!prefs.getBoolean("done_seeded", false)) {
-                        History.all(app).asReversed().forEach { Done.add(app, it.link) }
-                        prefs.edit().putBoolean("done_seeded", true).apply()
-                    }
+                    runCatching { Core.call("done.seed") }
                 }
+                // from here on the core starts the queued downloads; without it the start-up has failed
+                Core.call("engine.ready", JSONObject().put("turboOk", turboOk).put("ffmpegOk", ffmpegOk), settings = false)
                 ready = true
                 change()
                 pump()
@@ -194,15 +240,80 @@ object DL {
         YoutubeDL.getInstance().destroyProcessById(pid)
     }
 
-    // =====================  queue persistence  =====================
-
-    internal val queueFile: File get() = File(app.filesDir, "queue.json")
+    // =====================  the queue as the screens read it  =====================
 
     /** Root of the per-download work folders (external storage, so big temporary files do not fill the phone). */
-    fun tasksRoot(): File = File(app.getExternalFilesDir(null) ?: app.filesDir, "tasks")
+    fun tasksRoot(): File = Core.tasksRoot(app)
+
+    /** Brings the list the screens read in step with the queue of the core. */
+    internal fun sync() {
+        val rows = Core.rows("queue.view", settings = false)
+        synchronized(tasks) {
+            val old = tasks.associateBy { it.id }
+            val same = rows.size == tasks.size && rows.indices.all { rows[it].optInt("id") == tasks[it].id }
+            val list = ArrayList<Task>(rows.size)
+            for (r in rows) {
+                val id = r.optInt("id")
+                val t = old[id] ?: Task(
+                    id, r.optString("link"), r.optString("title"), null,
+                    Opts.of(r.optJSONObject("o")), null, null, File(r.optString("dir"))
+                )
+                t.title = r.optString("title")
+                t.info = if (r.isNull("info")) null else r.optString("info").takeIf { it.isNotEmpty() }?.let { File(it) }
+                t.st = runCatching { St.valueOf(r.optString("st", "QUEUED")) }.getOrDefault(St.QUEUED)
+                t.busy = r.optBoolean("busy")
+                t.gone = r.optBoolean("gone")
+                t.pct = r.optDouble("pct", -1.0).toFloat()
+                t.speed = r.optString("speed")
+                t.eta = r.optLong("eta", -1L)
+                t.stage = r.optInt("stage")
+                t.err = r.optString("err")
+                t.phase = r.optString("phase")
+                t.errFull = r.optString("errFull")
+                t.attempts = r.optInt("attempts")
+                t.bps = r.optLong("bps")
+                t.post = r.optBoolean("post")
+                t.clientIdx = r.optInt("clientIdx")
+                t.est = r.optLong("est")
+                t.parsedAt = r.optLong("parsedAt")
+                t.notBefore = r.optLong("notBefore")
+                t.duration = r.optInt("duration")
+                t.note = r.optString("note")
+                t.startNow = r.optBoolean("startNow")
+                t.waiting = r.optBoolean("waiting")
+                t.thumbUrl = r.optString("thumbUrl")
+                list.add(t)
+            }
+            if (!same) {
+                tasks.clear()
+                tasks.addAll(list)
+            }
+        }
+    }
 
     /** A copy of the queue that is safe to read from any thread. */
-    fun snapshot(): List<Task> = synchronized(tasks) { tasks.toList() }
+    fun snapshot(): List<Task> = Core.orElse(emptyList<Task>()) { sync(); synchronized(tasks) { tasks.toList() } }
+
+    /** The task with [id] as the list the screens read has it ([sync] brings that list up to date first). */
+    internal fun task(id: Int): Task? = synchronized(tasks) { tasks.firstOrNull { it.id == id } }
+
+    fun change() {
+        if (Looper.myLooper() == Looper.getMainLooper()) runCatching { onChange?.invoke() }
+        else main.post { runCatching { onChange?.invoke() } }
+    }
+
+    internal fun postChange() {
+        val n = System.currentTimeMillis()
+        if (n - lastUi < 250) return
+        lastUi = n
+        main.post { change() }
+    }
+
+    /** A download was saved to the library: the open screen reloads its list of files. */
+    internal fun saved() { main.post { runCatching { onSaved?.invoke() } } }
+
+    /** Runs [block] on the main thread after [delayMs]. */
+    internal fun later(delayMs: Long, block: () -> Unit) { main.postDelayed(block, delayMs) }
 
     /**
      * Android 15 stops a dataSync foreground service after 6 hours in 24 hours. The downloads are not stopped:
@@ -210,7 +321,7 @@ object DL {
      * (which resets Android's timer and lets the service start again).
      */
     fun onFgsTimeout() {
-        if (!::app.isInitialized) return
+        if (!appReady()) return
         fgsBlocked = true
         svcRunning = false
         armWatchdog(0L)
@@ -222,6 +333,7 @@ object DL {
     fun onAppForeground() {
         fgsBlocked = false
         held = false
+        runCatching { Core.call("queue.release", settings = false) }
         pump()
     }
 
@@ -271,13 +383,9 @@ object DL {
     /** The watchdog job was stopped by the system: stop the running downloads so its next run continues them. */
     fun holdForJob() {
         held = true
-        snapshot().forEach { t ->
-            if (t.st == St.RUNNING) {
-                t.st = St.QUEUED
-                t.bps = 0L; t.speed = ""; t.eta = -1L; t.phase = ""; t.waiting = false
-                destroy(t.pid)
-            }
-        }
+        if (!Core.available) return
+        runCatching { Core.texts("queue.hold", settings = false) }.getOrDefault(emptyList()).forEach { destroy(it) }
+        sync()
         DL.saveQueue()
         change()
     }
@@ -286,13 +394,17 @@ object DL {
     fun release() {
         if (!held) return
         held = false
+        runCatching { Core.call("queue.release", settings = false) }
         pump()
     }
 
     /** The user wants a waiting download to run now, ignoring the schedule window, Wi-Fi-only and metered pauses (this run only). */
     fun startNow(t: Task) {
-        t.startNow = true
-        if (t.st == St.PAUSED) resume(t) else change()
+        if (!Core.available) return
+        val paused = t.st == St.PAUSED
+        runCatching { Core.call("queue.startNow", JSONObject().put("id", t.id), settings = false) }
+        sync()
+        if (paused) { DL.saveQueue(); change(); pump() } else change()
     }
 
     // =====================  engine version / warm-up  =====================
@@ -370,32 +482,42 @@ object DL {
     /** Reads a video's details once (cached, shared by the sheet and the download): every quality yt-dlp can get. */
     fun info(link: String): Deferred<File> = DL.jobFor(infos, link, "ytclip-info") { pid -> DL.extract(link, pid) }
 
-    /** The library adds --no-cache-dir unless we give a folder: without a cache YouTube's player is re-processed every time (minutes). */
-    internal val ytCache: String get() = File(app.filesDir, "ytdlp-cache").apply { mkdirs() }.absolutePath
-
     // =====================  queue  =====================
 
-    fun add(t: Task) { tasks.add(0, t); DL.saveQueue(); change(); pump() }
-    fun active() = tasks.any { it.st == St.RUNNING || it.st == St.QUEUED }
-    fun totalSpeed(): Long = snapshot().filter { it.st == St.RUNNING }.sumOf { it.bps }
-    fun change() { runCatching { onChange?.invoke() } }
-
-    internal fun postChange() {
-        val n = System.currentTimeMillis()
-        if (n - lastUi < 250) return
-        lastUi = n
-        main.post { change() }
+    fun add(t: Task) {
+        if (!Core.available) return
+        val view = runCatching {
+            Core.obj(
+                "queue.add",
+                JSONObject()
+                    .put("id", t.id).put("link", t.link).put("title", t.title).put("dir", t.dir.absolutePath)
+                    .put("o", t.o.args()).put("needInfo", t.job != null)
+                    .put("info", t.info?.absolutePath ?: JSONObject.NULL)
+                    .put("thumbUrl", t.thumbUrl).put("duration", t.duration).put("est", t.est)
+            )
+        }.getOrNull() ?: return
+        sync()
+        // what only this process has: the picture and the read of the details the sheet started
+        task(view.optInt("id", t.id))?.let { v -> v.thumb = t.thumb; v.job = t.job }
+        DL.saveQueue()
+        change()
+        pump()
     }
+
+    /** What the screens show above the list and what the service needs to know. */
+    private fun summary(): JSONObject = Core.obj("queue.summary", settings = false) ?: JSONObject()
+
+    fun active() = Core.orElse(false) { summary().optBoolean("active") }
+    fun totalSpeed(): Long = Core.orElse(0L) { summary().optLong("totalSpeed") }
 
     fun pump() {
         if (!ready) return // the engine is still starting: queued downloads wait for it
         if (held) return   // the watchdog job stopped the downloads: they continue on its next run
-        val max = prefs.getInt("parallel", 1) + 1
-        var running = tasks.count { it.st == St.RUNNING }
-        for (t in tasks.reversed()) { // oldest first
-            if (running >= max) break
-            if (t.st == St.QUEUED && !t.busy && System.currentTimeMillis() >= t.notBefore) { running++; begin(t) }
-        }
+        if (!Core.available) return
+        // the settings go along: how many downloads may run at once is read here
+        val begun = Core.orElse(emptyList<Int>()) { Core.ints("queue.pump") }
+        sync()
+        begun.forEach { id -> scope.launch { DL.runTask(id) } }
         val svc = Intent(app, KeepAliveService::class.java)
         if (active() && !fgsBlocked) {
             if (!svcRunning) {
@@ -417,142 +539,88 @@ object DL {
         }
     }
 
-    private fun begin(t: Task) {
-        t.st = St.RUNNING; t.busy = true; t.err = ""; t.phase = ""; t.waiting = false
-        t.bps = 0L; t.speed = ""; t.eta = -1L; t.pct = -1f; t.note = ""
-        killed.remove(t.pid)
-        scope.launch {
-            try {
-                if (!t.startNow && prefs.getBoolean("wifi", false) && !onWifi()) {
-                    t.st = St.PAUSED; t.waiting = true; t.err = app.getString(R.string.waiting_for_wifi)
-                    return@launch
-                }
-                var why = waitReason(t)
-                while (why != null) {
-                    t.waiting = true
-                    t.phase = why; change()
-                    kotlinx.coroutines.delay(2_000)
-                    if (t.st != St.RUNNING) return@launch // paused or removed while waiting
-                    why = waitReason(t)
-                }
-                t.waiting = false
-                t.startNow = false // the one-time "download now" override is used up
-                t.phase = ""
-                if (t.info == null && t.o.subLang == null) {
-                    t.phase = app.getString(R.string.reading_video_details); change()
-                    t.info = runCatching { t.job?.await() }.getOrNull()
-                }
-                val s = withContext(Dispatchers.IO) { DL.runTask(t) }
-                tasks.remove(t)
-                t.dir.deleteRecursively()
-                DL.notifyDone(app.getString(R.string.notif_saved, s.name) + (if (t.note.isEmpty()) "" else " · ${t.note}"), s.uri, s.mime)
-                if (!prefs.getBoolean("nohist", false)) runCatching {
-                    History.add(app, History.Item(t.title.ifBlank { t.link }, t.link, s.name, t.o.audio, System.currentTimeMillis()))
-                    Done.add(app, t.link)
-                }
-                if (prefs.getBoolean("log", false)) DownloadLog.add(app, "OK  ${t.title.ifBlank { t.link }} -> ${s.name}")
-                runCatching { onSaved?.invoke() }
-            } catch (e: Exception) {
-                when {
-                    t.gone -> tasks.remove(t)
-                    t.st != St.RUNNING -> {} // paused by the user
-                    else -> {
-                        val net = Regex("(?i)timed out|connection|network|unreachable|reset|EOF|temporar|HTTP Error 5|name resolution")
-                            .containsMatchIn(e.message ?: "")
-                        if (net && t.attempts < 2 && prefs.getBoolean("retry", true)) {
-                            t.attempts++ // the connection dropped: wait a little and try again by itself
-                            t.st = St.QUEUED; t.err = ""; t.phase = app.getString(R.string.connection_lost_retrying, t.attempts.toString())
-                            t.bps = 0L; t.speed = ""; t.eta = -1L; t.pct = -1f
-                            t.notBefore = System.currentTimeMillis() + 4000L * t.attempts
-                            main.postDelayed({ pump() }, 4000L * t.attempts + 200)
-                        } else {
-                            t.st = St.FAILED; t.err = msgOf(e, app.getString(R.string.err_unknown)); t.errFull = (e.message ?: e.toString()).takeLast(6000)
-                            if (prefs.getBoolean("log", false)) DownloadLog.add(app, "FAIL ${t.title.ifBlank { t.link }}: ${msgOf(e, app.getString(R.string.err_unknown))}")
-                        }
-                    }
-                }
-            } finally {
-                t.busy = false
-                if (t.gone) t.dir.deleteRecursively()
-                DL.saveQueue()
-                change(); pump()
-            }
-        }
-    }
-
     fun pause(t: Task) {
-        if (t.st != St.RUNNING && t.st != St.QUEUED) return
-        t.st = St.PAUSED; t.err = ""; t.waiting = false; t.bps = 0L; t.speed = ""; t.eta = -1L
-        destroy(t.pid)
+        if (!Core.available) return
+        val r = runCatching { Core.obj("queue.pause", JSONObject().put("id", t.id), settings = false) }.getOrNull() ?: return
+        r.optString("kill", "").takeIf { it.isNotEmpty() }?.let { destroy(it) }
+        sync()
         DL.saveQueue()
         change(); pump()
     }
 
     fun resume(t: Task) {
-        if (t.st == St.FAILED) {
-            DL.cleanAttemptFiles(t)
-            t.attempts = 0
-        }
-        t.st = St.QUEUED; t.err = ""; t.waiting = false; DL.saveQueue(); change(); pump()
+        if (!Core.available) return
+        runCatching { Core.call("queue.resume", JSONObject().put("id", t.id), settings = false) }
+        sync()
+        DL.saveQueue()
+        change(); pump()
     }
 
     fun cancel(t: Task) {
-        t.gone = true
-        destroy(t.pid)
-        if (!t.busy) { tasks.remove(t); t.dir.deleteRecursively() }
+        if (!Core.available) return
+        val r = runCatching { Core.obj("queue.cancel", JSONObject().put("id", t.id), settings = false) }.getOrNull() ?: return
+        r.optString("kill", "").takeIf { it.isNotEmpty() }?.let { destroy(it) }
+        sync()
         DL.saveQueue()
         change(); pump()
     }
 
-    fun cancelAll() { tasks.toList().forEach { cancel(it) } }
-    fun pauseAll() { tasks.toList().forEach { pause(it) } }
-    fun resumeAll() { tasks.toList().forEach { if (it.st == St.PAUSED || it.st == St.FAILED) resume(it) } }
+    fun cancelAll() {
+        if (!Core.available) return
+        runCatching { Core.texts("queue.cancelAll", settings = false) }.getOrDefault(emptyList()).forEach { destroy(it) }
+        sync()
+        DL.saveQueue()
+        change(); pump()
+    }
+
+    fun pauseAll() {
+        if (!Core.available) return
+        runCatching { Core.texts("queue.pauseAll", settings = false) }.getOrDefault(emptyList()).forEach { destroy(it) }
+        sync()
+        DL.saveQueue()
+        change(); pump()
+    }
+
+    fun resumeAll() {
+        if (!Core.available) return
+        runCatching { Core.call("queue.resumeAll", settings = false) }
+        sync()
+        DL.saveQueue()
+        change(); pump()
+    }
 
     /** Moves a waiting download to the front of the line: it starts before the other queued downloads. */
     fun runNext(t: Task) {
-        if (t.st == St.RUNNING || !tasks.remove(t)) return
-        tasks.add(t) // the queue is newest first and starts the oldest, so the last entry runs next
+        if (!Core.available || t.st == St.RUNNING) return
+        runCatching { Core.call("queue.runNext", JSONObject().put("id", t.id), settings = false) }
+        sync()
         DL.saveQueue()
         change(); pump()
     }
 
-    fun retryFailed() { tasks.toList().filter { it.st == St.FAILED }.forEach { resume(it) } }
-    fun clearFailed() { tasks.toList().filter { it.st == St.FAILED }.forEach { cancel(it) } }
-    fun failedCount() = tasks.count { it.st == St.FAILED }
+    fun retryFailed() {
+        if (!Core.available) return
+        runCatching { Core.call("queue.retryFailed", settings = false) }
+        sync()
+        DL.saveQueue()
+        change(); pump()
+    }
+
+    fun clearFailed() {
+        if (!Core.available) return
+        runCatching { Core.texts("queue.clearFailed", settings = false) }.getOrDefault(emptyList()).forEach { destroy(it) }
+        sync()
+        DL.saveQueue()
+        change(); pump()
+    }
+
+    fun failedCount() = Core.orElse(0) { summary().optInt("failed") }
 
     /** Bytes still expected for the downloads that are queued or running (0 when their sizes are not known). */
-    fun remainingBytes(): Long = snapshot().filter { it.st == St.RUNNING || it.st == St.QUEUED }.sumOf { t ->
-        if (t.est <= 0L) 0L else (t.est * (1.0 - t.pct.coerceIn(0f, 100f) / 100.0)).toLong()
-    }
+    fun remainingBytes(): Long = Core.orElse(0L) { summary().optLong("remainingBytes") }
 
     /** Seconds until the running downloads are done at the current total speed, or -1 when that cannot be told. */
-    fun etaSeconds(): Long {
-        val sp = totalSpeed()
-        val left = remainingBytes()
-        return if (sp > 0L && left > 0L) left / sp else -1L
-    }
-
-    /** Why the download must wait now (outside the schedule window, or metered network), or null to run. */
-    private fun waitReason(t: Task): String? {
-        if (t.startNow) return null // the user asked for this download to run now
-        if (prefs.getBoolean("sched", false)) {
-            val cal = java.util.Calendar.getInstance()
-            val now = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
-            val from = prefs.getInt("sched_from", 0)
-            val to = prefs.getInt("sched_to", 360)
-            val inside = when {
-                from == to -> true
-                from < to -> now in from until to
-                else -> now >= from || now < to // window crosses midnight
-            }
-            if (!inside) return app.getString(R.string.waiting_schedule)
-        }
-        if (prefs.getBoolean("metered", false)) {
-            val cm = app.getSystemService(ConnectivityManager::class.java) ?: return null
-            if (cm.isActiveNetworkMetered) return app.getString(R.string.waiting_metered)
-        }
-        return null
-    }
+    fun etaSeconds(): Long = Core.orElse(-1L) { summary().optLong("etaSeconds", -1L) }
 
     /** yt-dlp update channel chosen in Settings. */
     fun updateChannel(): YoutubeDL.UpdateChannel = when (prefs.getInt("chan", 0)) {
@@ -565,26 +633,18 @@ object DL {
      * Deletes temporary files the app does not need: the yt-dlp cache and leftover files in the cache folder.
      * Files that running downloads still use are kept. Returns the number of bytes freed.
      */
-    fun clearTemp(): Long {
-        val keep = snapshot().flatMap { listOfNotNull(it.dir.absolutePath, it.info?.absolutePath) }.toSet()
-        var freed = 0L
-        app.cacheDir.listFiles()?.forEach { f ->
-            if (f.absolutePath !in keep) { freed += DL.sizeOf(f); f.deleteRecursively() }
-        }
-        val ytDlpCache = File(app.filesDir, "ytdlp-cache")
-        if (ytDlpCache.exists()) { freed += DL.sizeOf(ytDlpCache); ytDlpCache.deleteRecursively() }
-        if (ready) freed += DL.sweepOrphans() // work folders of downloads that no longer exist
-        return freed
-    }
+    fun clearTemp(): Long = Core.orElse(0L) { Core.long("queue.clearTemp", settings = false) }
 
-    private fun onWifi(): Boolean {
+    internal fun onWifi(): Boolean {
         val cm = app.getSystemService(ConnectivityManager::class.java) ?: return false
         val c = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
         return c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
     }
 
-    fun folderName(): String = (prefs.getString("folder", "YtClip") ?: "YtClip")
-        .replace(Regex("[^A-Za-z0-9 _-]"), "").trim().ifEmpty { "YtClip" }
+    /** True while the active network counts as metered (unknown: it does not, so a download is not held back). */
+    internal fun metered(): Boolean = app.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered == true
+
+    fun folderName(): String = Core.orElse("YtClip") { Core.text("folder.name") }
 
     // =====================  notifications  =====================
 

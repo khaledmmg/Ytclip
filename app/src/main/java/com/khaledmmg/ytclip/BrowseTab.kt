@@ -150,7 +150,7 @@ internal fun MainActivity.renderSites() {
     ui.tabs.addTab(ui.tabs.newTab().setText(getString(R.string.home)))
     sites.forEach { ui.tabs.addTab(ui.tabs.newTab().setText(it.first)) }
     ui.siteChips.removeAllViews()
-    val custom = CustomSites.load(prefs).map { it.first }
+    val custom = CustomSites.load().map { it.first }
     sites.forEachIndexed { i, s ->
         ui.siteChips.addView(Chip(this).apply {
             text = s.first
@@ -172,7 +172,7 @@ internal fun MainActivity.addSiteDialog() {
     box.addView(name); box.addView(url)
     MaterialAlertDialogBuilder(this).setTitle(getString(R.string.add_site)).setView(box)
         .setPositiveButton(getString(R.string.save)) { _, _ ->
-            val added = CustomSites.add(prefs, name.text.toString(), url.text.toString())
+            val added = CustomSites.add(name.text.toString(), url.text.toString())
             if (added == null) {
                 say(getString(R.string.site_invalid))
             } else {
@@ -187,7 +187,7 @@ internal fun MainActivity.addSiteDialog() {
 internal fun MainActivity.removeSiteDialog(name: String) {
     MaterialAlertDialogBuilder(this).setTitle(getString(R.string.remove_site, name))
         .setPositiveButton(getString(R.string.delete)) { _, _ ->
-            sites = defaultSites + CustomSites.remove(prefs, name)
+            sites = defaultSites + CustomSites.remove(name)
             renderSites()
             say(getString(R.string.site_removed, name))
         }

@@ -246,6 +246,24 @@ pub extern "system" fn Java_rustanything_YtclipEngineNative_call<'local>(
     })
 }
 
+/// `static native String core(String name, String args)` of `rustanything.YtclipEngineNative`:
+/// one command of the app's own logic (`core/mod.rs`), answered as JSON. The answer is always
+/// JSON, an error or a panic in it included, so nothing has to be caught on the Kotlin side.
+// SAFETY: the JNI symbol name of that method; nothing else defines it.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_rustanything_YtclipEngineNative_core<'local>(
+    mut env: jni::EnvUnowned<'local>,
+    _class: jni::objects::JClass<'local>,
+    name: jni::objects::JString<'local>,
+    args: jni::objects::JString<'local>,
+) -> jni::objects::JString<'local> {
+    entry(&mut env, |env| {
+        let name = name.try_to_string(env).unwrap_or_default();
+        let args = args.try_to_string(env).unwrap_or_default();
+        java_string(env, &crate::core::call_json(&name, &args))
+    })
+}
+
 /// Runs a native method's body with the `Env` that jni 0.22 only lends inside a closure: the JVM
 /// hands over an `EnvUnowned`, and a panic must not unwind into the JVM. A JNI failure leaves its
 /// Java exception pending, as before; a panic becomes a `RuntimeException` and a default value.

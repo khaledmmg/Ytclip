@@ -62,8 +62,9 @@ REFLECTIVE_CLASSES = ["org.apache.commons.compress.archivers.zip." + name for na
 # The bridge to the Rust engine: the engine finds the private `call` by reflection, the native methods are
 # looked up by name.
 ENGINE_BRIDGE = "rustanything.YtclipEngineNative"
-ENGINE_BRIDGE_NATIVES = 32          # `call` and one method per typed function (17 + 14)
+ENGINE_BRIDGE_NATIVES = 33          # `call`, `core` and one method per typed function (17 + 14)
 ENGINE_CALL = ("call", "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;")
+ENGINE_CORE = ("core", "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;")
 
 # The download engine and the unzipper it calls.
 LIBRARY_METHODS = {
@@ -305,6 +306,8 @@ def check_shrinker(z, rep):
         natives = sum(1 for flags in found[1].values() if flags & ACC_NATIVE)
         if ENGINE_CALL not in found[1]:
             problems.append("the engine bridge has no call(String, String)")
+        if ENGINE_CORE not in found[1]:
+            problems.append("the engine bridge has no core(String, String)")
         if natives != ENGINE_BRIDGE_NATIVES:
             problems.append(f"the engine bridge has {natives} native methods, expected {ENGINE_BRIDGE_NATIVES}")
     if problems:

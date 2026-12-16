@@ -265,6 +265,14 @@ internal fun MainActivity.engineSelfTestDialog() {
             append(if (r == null) getString(R.string.engine_check_pending) else engineSelfTestLabel())
             r?.details?.forEach { append("\n\n").append(it) }
             append("\n\n").append(getString(R.string.engine_fallbacks, EngineSelfTest.fallbacks.toString()))
+            DL.coreReport?.let { c ->
+                append("\n\n").append(getString(R.string.core_self_test)).append(": ")
+                append(
+                    if (c.mismatches == 0) getString(R.string.core_self_test_ok, c.cases.toString())
+                    else getString(R.string.core_self_test_bad, c.mismatches.toString(), c.cases.toString())
+                )
+                c.details.forEach { append("\n\n").append(it) }
+            }
         }
         MaterialAlertDialogBuilder(this).setTitle(getString(R.string.rust_engine)).setMessage(text)
             .setPositiveButton(getString(R.string.run_again)) { _, _ ->

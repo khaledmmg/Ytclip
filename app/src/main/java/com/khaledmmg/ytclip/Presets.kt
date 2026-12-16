@@ -4,13 +4,11 @@
  * This file is part of YtClip.
  * YtClip is free software: you can redistribute it and/or modify it under the terms of the
  * GNU General Public License version 3, as published by the Free Software Foundation.
- * It is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
+ * YtClip is distributed WITHOUT ANY WARRANTY. See the LICENSE file for details.
  */
 
 package com.khaledmmg.ytclip
 
-import android.content.SharedPreferences
-import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -21,54 +19,37 @@ data class Preset(
     val name: String, val quality: String, val precise: Boolean, val subs: Boolean, val subLang: String,
     val embedSubs: Boolean, val subsOnly: Boolean, val sponsor: Boolean
 ) {
-    fun toJson(): String = JSONObject()
+    /** The preset as the core reads it. */
+    internal fun args(): JSONObject = JSONObject()
         .put("name", name).put("q", quality).put("precise", precise).put("subs", subs).put("lang", subLang)
         .put("embed", embedSubs).put("only", subsOnly).put("sponsor", sponsor)
-        .toString()
 
-    companion object {
-        fun fromJson(s: String): Preset? = runCatching {
-            val j = JSONObject(s)
-            Preset(
-                j.optString("name"), j.optString("q"), j.getBoolean("precise"), j.getBoolean("subs"),
-                j.optString("lang", ".*-orig"), j.getBoolean("embed"), j.getBoolean("only"), j.getBoolean("sponsor")
-            )
-        }.getOrNull()
+    internal companion object {
+        /** The preset as the core holds it. */
+        fun of(j: JSONObject) = Preset(
+            j.optString("name"), j.optString("q"), j.optBoolean("precise"), j.optBoolean("subs"),
+            j.optString("lang", ".*-orig"), j.optBoolean("embed"), j.optBoolean("only"), j.optBoolean("sponsor")
+        )
     }
 }
 
-/** Presets the user saved, and the last options used on each site. Both live in the normal settings. */
+/** Presets the user saved, and the last options used on each site. Both live in the normal settings; the core keeps them. */
 object Presets {
-    private const val KEY = "presets"
-    private const val SITE = "site_"
+    private fun list(rows: List<JSONObject>) = rows.map { Preset.of(it) }
 
-    fun load(prefs: SharedPreferences): List<Preset> = runCatching {
-        val arr = JSONArray(prefs.getString(KEY, "[]") ?: "[]")
-        (0 until arr.length()).mapNotNull { Preset.fromJson(arr.optString(it)) }
-    }.getOrDefault(emptyList())
-
-    private fun store(prefs: SharedPreferences, list: List<Preset>) {
-        prefs.edit().putString(KEY, JSONArray(list.map { it.toJson() }).toString()).apply()
-    }
+    fun load(): List<Preset> = Core.orElse(emptyList()) { list(Core.rows("presets.load")) }
 
     /** Saves [p] under its name; a preset with the same name is replaced. */
-    fun save(prefs: SharedPreferences, p: Preset): List<Preset> {
-        val list = load(prefs).filterNot { it.name.equals(p.name, ignoreCase = true) } + p
-        store(prefs, list)
-        return list
-    }
+    fun save(p: Preset): List<Preset> = Core.orElse(emptyList()) { list(Core.rows("presets.save", p.args())) }
 
-    fun delete(prefs: SharedPreferences, name: String): List<Preset> {
-        val list = load(prefs).filterNot { it.name.equals(name, ignoreCase = true) }
-        store(prefs, list)
-        return list
-    }
+    fun delete(name: String): List<Preset> =
+        Core.orElse(emptyList()) { list(Core.rows("presets.delete", JSONObject().put("name", name))) }
 
     /** The options last used on [site] (see [siteOf]), or null. */
-    fun site(prefs: SharedPreferences, site: String): Preset? =
-        if (site.isEmpty()) null else prefs.getString(SITE + site, null)?.let { Preset.fromJson(it) }
+    fun site(site: String): Preset? =
+        if (site.isEmpty()) null else Core.orElse<Preset?>(null) { Core.obj("presets.site", JSONObject().put("site", site))?.let { Preset.of(it) } }
 
-    fun saveSite(prefs: SharedPreferences, site: String, p: Preset) {
-        if (site.isNotEmpty()) prefs.edit().putString(SITE + site, p.toJson()).apply()
+    fun saveSite(site: String, p: Preset) {
+        if (site.isNotEmpty()) runCatching { Core.call("presets.saveSite", p.args().put("site", site)) }
     }
 }

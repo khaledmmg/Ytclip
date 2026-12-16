@@ -131,6 +131,8 @@
     <string name="engine_version">版本 %1$s  ·  点击立即更新</string>
     <string name="err_attempt">第 %1$s 次尝试：%2$s</string>
     <string name="err_cannot_trim">无法裁剪：媒体时长未知或结束时间无效</string>
+    <string name="err_core_failed">Rust 核心没有响应：%1$s</string>
+    <string name="err_core_missing">Rust 核心不可用</string>
     <string name="err_create_file">无法创建文件</string>
     <string name="err_no_details">未返回视频详情</string>
     <string name="err_no_media_for_clip">未为该片段生成媒体文件</string>

@@ -131,6 +131,8 @@
     <string name="engine_version">Version %1$s  ·  touchez pour mettre à jour maintenant</string>
     <string name="err_attempt">Tentative %1$s : %2$s</string>
     <string name="err_cannot_trim">Impossible de couper car la durée du média est inconnue ou l\'heure de fin n\'est pas valide</string>
+    <string name="err_core_failed">Le cœur Rust n\'a pas répondu : %1$s</string>
+    <string name="err_core_missing">Le cœur Rust n\'est pas disponible</string>
     <string name="err_create_file">Impossible de créer le fichier</string>
     <string name="err_no_details">Aucun détail de la vidéo n\'a été renvoyé</string>
     <string name="err_no_media_for_clip">Aucun fichier multimédia n\'a été produit pour l\'extrait</string>
