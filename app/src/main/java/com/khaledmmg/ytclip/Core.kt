@@ -48,42 +48,6 @@ internal object Core {
     @Volatile
     private var app: Context? = null
 
-    /** The texts of the app in the user's language, by resource name: what the core shows or logs. */
-    private val TEXTS: List<Pair<String, Int>> = listOf(
-        "connection_lost_retrying" to R.string.connection_lost_retrying,
-        "err_attempt" to R.string.err_attempt,
-        "err_cannot_trim" to R.string.err_cannot_trim,
-        "err_no_details" to R.string.err_no_details,
-        "err_no_media_for_clip" to R.string.err_no_media_for_clip,
-        "err_no_output" to R.string.err_no_output,
-        "err_no_subtitles" to R.string.err_no_subtitles,
-        "err_not_a_playlist" to R.string.err_not_a_playlist,
-        "err_not_settings_file" to R.string.err_not_settings_file,
-        "err_not_ytclip_settings" to R.string.err_not_ytclip_settings,
-        "err_playlist" to R.string.err_playlist,
-        "err_settings_from_newer" to R.string.err_settings_from_newer,
-        "err_unknown" to R.string.err_unknown,
-        "no_history_to_export" to R.string.no_history_to_export,
-        "note_no_subtitles" to R.string.note_no_subtitles,
-        "note_source_audio" to R.string.note_source_audio,
-        "notif_saved" to R.string.notif_saved,
-        "phase_compatibility" to R.string.phase_compatibility,
-        "phase_converting_audio" to R.string.phase_converting_audio,
-        "phase_cover_art" to R.string.phase_cover_art,
-        "phase_cutting" to R.string.phase_cutting,
-        "phase_merging" to R.string.phase_merging,
-        "phase_retrying" to R.string.phase_retrying,
-        "phase_slow_connection" to R.string.phase_slow_connection,
-        "phase_starting" to R.string.phase_starting,
-        "phase_subtitles" to R.string.phase_subtitles,
-        "phase_tags" to R.string.phase_tags,
-        "playlist" to R.string.playlist,
-        "reading_video_details" to R.string.reading_video_details,
-        "waiting_for_wifi" to R.string.waiting_for_wifi,
-        "waiting_metered" to R.string.waiting_metered,
-        "waiting_schedule" to R.string.waiting_schedule,
-    )
-
     /** The extensions a finished download may hold; Android's file types for them go to the core. */
     private val EXTENSIONS = listOf(
         "mp4", "mkv", "webm", "mov", "m4a", "mp3", "opus", "ogg", "aac", "flac", "wav",
@@ -117,7 +81,7 @@ internal object Core {
         val app = ctx.applicationContext
         this.app = app
         val texts = JSONObject()
-        for ((name, id) in TEXTS) texts.put(name, app.getString(id))
+        for ((name, id) in Res.strings) texts.put(name, app.getString(id)) // every text: the screens name theirs
         val types = MimeTypeMap.getSingleton()
         val mimes = JSONObject()
         for (ext in EXTENSIONS) types.getMimeTypeFromExtension(ext)?.let { mimes.put(ext, it) }

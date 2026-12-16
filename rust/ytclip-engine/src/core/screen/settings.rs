@@ -250,7 +250,7 @@ impl Core {
                     .i("ms", 12)
                     .i("me", 12)
                     .show(any)
-                    .kid(N::new("col").kids(kids).done())
+                    .kid(N::new("col").i("h", -2).kids(kids).done())
                     .done(),
             );
         }
@@ -264,13 +264,16 @@ impl Core {
                     .s("hint", self.s("search_settings"))
                     .s("val", query)
                     .s("ime", "search")
+                    .i("ms", 12)
+                    .i("me", 12)
+                    .i("mt", 8)
                     .done(),
             )
             .kid(
                 N::new("scroll")
                     .i("h", 0)
                     .d("weight", 1.0)
-                    .kid(N::new("col").id("settingsBox").kids(top).done())
+                    .kid(N::new("col").id("settingsBox").i("h", -2).kids(top).done())
                     .done(),
             )
             .done()

@@ -12,8 +12,9 @@ Tables (tab-separated, one entry per line, plain text):
                                        Portuguese   Russian   Urdu
 
 The script escapes the values for Android (& < > ' " and a literal %), checks that every language uses the
-same %1$s placeholders as the English text, and checks that every R.string / @string reference in the sources
-exists. Edit the tables, not the XML files. Write \\n for a line break inside a value.
+same %1$s placeholders as the English text, and checks that every reference in the sources exists: R.string
+and @string in Kotlin and XML, self.s("name") and self.f("name", …) in the Rust core. Edit the tables, not
+the XML files. Write \\n for a line break inside a value.
 
 A literal percent is doubled for Android, so a string that contains one has to be read with
 getString(id, args...) (String.format turns %% back into %).
@@ -39,6 +40,8 @@ PLACEHOLDER = re.compile(r"%(\d+)\$s")
 LONE_PERCENT = re.compile(r"%(?!%)(?!\d+\$s)")
 KOTLIN_REFERENCE = re.compile(r"R\.string\.([A-Za-z0-9_]+)")
 XML_REFERENCE = re.compile(r"@string/([A-Za-z0-9_]+)")
+# The Rust core shows its texts by name: `self.s("name")` and `self.f("name", arguments)`.
+RUST_REFERENCE = re.compile(r'self\.s\("([A-Za-z0-9_]+)"\)|self\.f\("([A-Za-z0-9_]+)",')
 
 # The languages, in the order of the columns after English: (column heading, Android resource folder).
 LANGUAGES = [
@@ -116,9 +119,10 @@ def referenced_names():
     names = set()
     for path in JAVA.rglob("*.kt"):
         names |= set(KOTLIN_REFERENCE.findall(path.read_text(encoding="utf-8")))
-    for folder in ("layout", "menu", "xml"):
-        for path in (RES / folder).glob("*.xml"):
-            names |= set(XML_REFERENCE.findall(path.read_text(encoding="utf-8")))
+    for path in RES.rglob("*.xml"):
+        names |= set(XML_REFERENCE.findall(path.read_text(encoding="utf-8")))
+    for path in (ROOT / "rust/ytclip-engine/src").rglob("*.rs"):
+        names |= {name for found in RUST_REFERENCE.findall(path.read_text(encoding="utf-8")) for name in found if name}
     names |= set(XML_REFERENCE.findall((ROOT / "app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")))
     return names
 

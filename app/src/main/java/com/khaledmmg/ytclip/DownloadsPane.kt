@@ -175,7 +175,7 @@ internal fun MainActivity.refreshTasks() {
     val empty = if (showQueue) n == 0 else items.isEmpty()
     ui.emptyBox.visibility = if (empty) View.VISIBLE else View.GONE
     ui.emptyView.text = if (showQueue) getString(R.string.empty_queue) else getString(R.string.empty_files)
-    if (n > 0) ui.nav.getOrCreateBadge(R.id.nav_downloads).number = n else ui.nav.removeBadge(R.id.nav_downloads)
+    if (treeReady()) tree.badge(n) // the core puts the number on the bar
 }
 
 internal fun MainActivity.loadFiles() {

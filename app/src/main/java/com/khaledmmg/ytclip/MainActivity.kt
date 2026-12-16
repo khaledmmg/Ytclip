@@ -25,8 +25,6 @@ import android.util.LruCache
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -46,6 +44,7 @@ import java.io.File
 class MainActivity : AppCompatActivity() {
 
     internal lateinit var ui: ActivityMainBinding
+    internal lateinit var tree: Renderer
     internal val W = ViewGroup.LayoutParams.WRAP_CONTENT
     internal var items = listOf<Item>()
     internal var showQueue = true
@@ -67,10 +66,6 @@ class MainActivity : AppCompatActivity() {
     private var startTab = 0
     private var pasteRequest = false
     private var pasteAudio = false
-    internal var group: LinearLayout? = null
-    internal var groupRows = mutableListOf<Pair<View, String>>()       // rows of the settings group being built
-    internal val settingGroups = mutableListOf<SettingGroup>()         // every settings group, for the search box
-    internal var settingsTitle: View? = null
     internal val suggestRun = Runnable { fetchSuggestions(ui.searchBox.text.toString().trim()) }
     internal val previews = HashMap<String, Triple<String, Bitmap?, String>>()
     internal val lens = HashMap<String, Int>()
@@ -95,7 +90,6 @@ class MainActivity : AppCompatActivity() {
     private var lastClip = ""
     private var lastClipTs = -1L
     internal var sheetGen = 0
-    internal val refreshers = mutableListOf<() -> Unit>()
     internal val thumbCache = LruCache<Uri, Bitmap>(60)
     internal val urlThumbs = LruCache<String, Bitmap>(40)
 
@@ -119,11 +113,6 @@ class MainActivity : AppCompatActivity() {
     )
     /** The tabs of the browser: the built-in sites followed by the ones the user added. */
     internal var sites = defaultSites
-    internal val bgPreview = listOf(0xFF0F0F10, 0xFF000000, 0xFF080C1C, 0xFFF5F5F7).map { it.toInt() }
-    internal val accents = listOf(
-        0xFFFFD60A, 0xFF2F80FF, 0xFF00E676, 0xFFFF3B3B, 0xFF8B5CFF,
-        0xFFFF7A00, 0xFFFF2E88, 0xFF00D9FF, 0xFFB6FF00, 0xFFE040FB
-    ).map { it.toInt() }
     internal val ytRe = Regex("""(youtube\.com/(watch|shorts)|youtu\.be/)""")
 
     internal val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -135,40 +124,6 @@ class MainActivity : AppCompatActivity() {
                     else say(getString(R.string.not_a_cookies_file))
                 }
                 .onFailure { say(getString(R.string.couldn_t_import, it.message)) }
-        }
-    }
-    internal val saveSettings = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) runCatching { SettingsBackup.write(this, uri) }
-            .onSuccess { say(getString(R.string.saved_settings, it.toString())) }
-            .onFailure { say(getString(R.string.couldn_t_save, msgOf(it, getString(R.string.err_unknown)))) }
-    }
-    internal val loadSettings = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) runCatching { SettingsBackup.read(this, uri) }
-            .onSuccess { say(getString(R.string.restored_settings, it.toString())); recreate() }
-            .onFailure { say(getString(R.string.couldn_t_restore, msgOf(it, getString(R.string.err_unknown)))) }
-    }
-    /** Picks a text file and offers every link in it as a batch. */
-    internal val pickLinks = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@registerForActivityResult
-        lifecycleScope.launch {
-            val size = withContext(Dispatchers.IO) {
-                runCatching { contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } }.getOrNull() ?: -1L
-            }
-            val text = withContext(Dispatchers.IO) {
-                if (size > 5L * 1024 * 1024) "" else // a huge file is certainly not a list of links
-                    runCatching { contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull().orEmpty()
-            }
-            val urls = allUrls(text).take(200)
-            if (urls.isNotEmpty()) batchDialog(urls)
-            else say(getString(if (size > 5L * 1024 * 1024) R.string.file_too_large else R.string.no_links_in_file))
-        }
-    }
-    internal val saveHistory = registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-        if (uri == null) return@registerForActivityResult
-        lifecycleScope.launch {
-            withContext(Dispatchers.IO) { runCatching { exportHistory(uri) } }
-                .onSuccess { say(getString(R.string.history_exported, it.toString())) }
-                .onFailure { say(getString(R.string.couldn_t_save, msgOf(it, getString(R.string.err_unknown)))) }
         }
     }
     internal val prefetch = Runnable {
@@ -205,26 +160,14 @@ class MainActivity : AppCompatActivity() {
         handleShare(intent)
         sites = defaultSites + CustomSites.load()
         showQueue = prefs.getBoolean("showQueue", true)
-        setupBrowse(); setupSheet(); buildTrimTools(); setupDownloads(); setupSettings()
+        setupBrowse(); setupSheet(); buildTrimTools(); setupDownloads(); setupTree()
 
-        ui.nav.setOnItemSelectedListener { item ->
-            val target = when (item.itemId) {
-                R.id.nav_downloads -> ui.downloadsPane
-                R.id.nav_settings -> ui.settingsPane
-                else -> ui.browsePane
-            }
-            listOf(ui.browsePane, ui.downloadsPane, ui.settingsPane).forEach { if (it !== target) it.visibility = View.GONE }
-            if (target.visibility != View.VISIBLE) fadeIn(target)
-            if (item.itemId == R.id.nav_downloads) { refreshTasks(); loadFiles() }
-            if (item.itemId == R.id.nav_settings) refreshSettings()
-            true
-        }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
                     ui.sheet.visibility == View.VISIBLE -> hideSheet()
                     selected.isNotEmpty() -> clearSelection()
-                    ui.nav.selectedItemId != R.id.nav_browse -> ui.nav.selectedItemId = R.id.nav_browse
+                    tree.back() -> Unit // the core went back to the first tab
                     ui.web.visibility == View.VISIBLE && ui.web.canGoBack() -> ui.web.goBack()
                     ui.web.visibility == View.VISIBLE -> ui.tabs.getTabAt(0)?.select()
                     else -> finish()
@@ -239,7 +182,7 @@ class MainActivity : AppCompatActivity() {
             setSpan(ForegroundColorSpan(MaterialColors.getColor(ui.root, androidx.appcompat.R.attr.colorPrimary)), 0, 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         fadeIn(ui.homePane)
-        if (startTab != 0) { ui.nav.selectedItemId = startTab; startTab = 0 }
+        if (startTab != 0) { tree.select(startTab); startTab = 0 }
         startSpeedMeter()
         DL.boot(this) { err ->
             if (err != null) say(getString(R.string.startup_failed, err))
@@ -267,7 +210,7 @@ class MainActivity : AppCompatActivity() {
             if (pasteRequest && hasWindowFocus()) doPaste()
             if (pasteAudio && hasWindowFocus()) doPasteAudio()
         }
-        if (startTab != 0) { ui.nav.selectedItemId = startTab; startTab = 0 }
+        if (startTab != 0) { tree.select(startTab); startTab = 0 }
     }
 
     /** Links that came from Share or from opening a link with YtClip: one opens the sheet, several open the batch dialog. */
@@ -295,7 +238,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         // opening the app resets Android's foreground-service timer, so downloads stopped by the background limit continue
         if (DL.ready) DL.onAppForeground()
-        refreshSettings() // rows such as the background permission may have changed while the app was away
+        tree.refresh() // rows such as the background permission may have changed while the app was away
     }
 
     override fun onDestroy() {
@@ -309,7 +252,7 @@ class MainActivity : AppCompatActivity() {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus && pasteRequest && DL.ready) { doPaste(); return }
         if (hasFocus && pasteAudio && DL.ready) { doPasteAudio(); return }
-        if (!hasFocus || !DL.ready || ui.nav.selectedItemId != R.id.nav_browse || ui.sheet.visibility == View.VISIBLE) return
+        if (!hasFocus || !DL.ready || tree.tab() != R.id.nav_browse || ui.sheet.visibility == View.VISIBLE) return
         if (!prefs.getBoolean("clipwatch", true)) return // optional: Settings > Optional features
         // Read the clipboard only when its content changed since the last look (Android shows a toast on every read).
         val desc = (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).primaryClipDescription ?: return
@@ -373,6 +316,7 @@ class MainActivity : AppCompatActivity() {
     // =====================  shared state checks  =====================
 
     internal fun uiReady() = ::ui.isInitialized
+    internal fun treeReady() = ::tree.isInitialized
     internal fun typeFieldsReady() = ::typeFields.isInitialized
     internal fun adaptersReady() = ::taskAdapter.isInitialized
 }

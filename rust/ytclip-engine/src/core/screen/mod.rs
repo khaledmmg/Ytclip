@@ -20,16 +20,18 @@
 //!
 //! Properties every element may have: `id` (its name in an event), `show` (false hides it), `tap`
 //! and `long` (send an event), `val` (a value that goes with the event), `toggle` (a tap switches
-//! the switch or the box inside), `w`, `h`, `weight`, `pad`, `mt`, `mb`, `ms`, `me`, `gravity` (of
-//! what is inside), `lg` (where it sits in its parent), `bg`, `fg`, `alpha` and `fx` (`fade` when it
-//! appears).
+//! the switch inside, which has the id `toggle`), `pad` (`[start, top, end, bottom]`), `mt`, `mb`,
+//! `ms`, `me` (margins), `gravity` (of what is inside), `lg` (where it sits in its parent), `bg`
+//! (a colour, or `selectable` for the ripple of a row), `fg`, `alpha` and `fx` (`fade` when it
+//! appears). Sizes are in dp: `w` and `h` take `-1` for as large as the parent, `-2` for as small
+//! as the content and `0` to share what is left with the other children (`weight`).
 //!
 //! The commands of a screen (`ui`):
 //!
 //! | op | what it carries |
 //! |---|---|
 //! | `render` | nothing: the window as it is |
-//! | `event` | `id`, `ev` (`tap`, `long`, `change`, `submit`) and `v`, the value |
+//! | `event` | `id`, `ev` (`tap`, `long`, `change`, `submit`, and `badge` for the number on a tab) and `v`, the value |
 //! | `back` | nothing: the back button |
 //! | `dialog` | `id`, `which` (a button, `item`, `check` or `ok`), `i`, `v`, `text`, `h`, `m` |
 //! | `result` | `id`, `ok` and what an effect found out |
