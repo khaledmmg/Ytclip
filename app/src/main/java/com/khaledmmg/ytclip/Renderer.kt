@@ -80,6 +80,9 @@ internal class Renderer(private val host: MainActivity) {
     /** The layout params a view was given when it was made, before the tree changed them. */
     private val defaults = WeakHashMap<View, ViewGroup.LayoutParams>()
 
+    /** What a view answered by itself when it was made: a switch and a text field take a tap on their own. */
+    private val own = WeakHashMap<View, Pair<Boolean, Boolean>>()
+
     /** The names of the ids, to tell the core which tab was tapped. */
     private val names: Map<Int, String> = Res.ids.entries.associate { it.value to it.key }
 
@@ -345,6 +348,7 @@ internal class Renderer(private val host: MainActivity) {
         view.tag = key
         val id = node.optString("id", "")
         if (id.isNotEmpty()) Res.ids[id]?.let { view.id = it }
+        own[view] = view.isClickable to view.isLongClickable
         return view
     }
 
@@ -460,23 +464,25 @@ internal class Renderer(private val host: MainActivity) {
         }
     }
 
-    /** What a tap and a long press on [view] do. */
+    /**
+     * What a tap and a long press on [view] do. A view that does nothing itself lets the tap through
+     * to its parent: `setOnClickListener(null)` makes a view clickable, and a clickable view takes
+     * the tap although it has nothing to do with it (the title of a row would swallow the tap on the row).
+     */
     private fun touch(view: View, node: JSONObject, id: String) {
         val value = node.opt("val")
         val toggle = node.optString("toggle", "")
-        when {
-            toggle.isNotEmpty() -> view.setOnClickListener { (find(view, toggle) as? MaterialSwitch)?.toggle() }
-            node.optBoolean("tap", false) -> view.setOnClickListener { event(id, "tap", value) }
-            else -> view.setOnClickListener(null)
+        val tap: View.OnClickListener? = when {
+            toggle.isNotEmpty() -> View.OnClickListener { (find(view, toggle) as? MaterialSwitch)?.toggle() }
+            node.optBoolean("tap", false) -> View.OnClickListener { event(id, "tap", value) }
+            else -> null
         }
-        if (node.optBoolean("long", false)) {
-            view.setOnLongClickListener {
-                event(id, "long", value)
-                true
-            }
-        } else {
-            view.setOnLongClickListener(null)
-        }
+        val long = node.optBoolean("long", false)
+        val was = own[view]
+        view.setOnClickListener(tap)
+        view.isClickable = tap != null || was?.first == true
+        view.setOnLongClickListener(if (long) View.OnLongClickListener { event(id, "long", value); true } else null)
+        view.isLongClickable = long || was?.second == true
     }
 
     /** The view of the element [id] inside [view], or null. */

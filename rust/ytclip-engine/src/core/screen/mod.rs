@@ -20,7 +20,7 @@
 //!
 //! Properties every element may have: `id` (its name in an event), `show` (false hides it), `tap`
 //! and `long` (send an event), `val` (a value that goes with the event), `toggle` (a tap switches
-//! the switch inside, which has the id `toggle`), `pad` (`[start, top, end, bottom]`), `mt`, `mb`,
+//! the switch inside whose id is the value of `toggle`), `pad` (`[start, top, end, bottom]`), `mt`, `mb`,
 //! `ms`, `me` (margins), `gravity` (of what is inside), `lg` (where it sits in its parent), `bg`
 //! (a colour, or `selectable` for the ripple of a row), `fg`, `alpha` and `fx` (`fade` when it
 //! appears). Sizes are in dp: `w` and `h` take `-1` for as large as the parent, `-2` for as small
