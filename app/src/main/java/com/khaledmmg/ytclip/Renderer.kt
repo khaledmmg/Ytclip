@@ -461,8 +461,6 @@ internal class Renderer(private val host: MainActivity) {
             if (desc.isNotEmpty()) contentDescription = desc
             if (node.has("size")) setTextSize(TypedValue.COMPLEX_UNIT_SP, node.getDouble("size").toFloat())
             isAllCaps = false
-            val inset = if (borderless) 0 else host.dp(6)
-            setInsets(inset, inset, inset, inset)
             minWidth = 0
             minimumWidth = 0
             minHeight = 0
