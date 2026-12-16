@@ -12,7 +12,6 @@ package com.khaledmmg.ytclip
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.util.TypedValue
 import android.view.View
@@ -32,7 +31,6 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.chip.Chip
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -43,52 +41,9 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * The Browse tab: the built-in browser, search suggestions, recent searches, the theme picker,
- * custom sites, incognito mode, the link grabber and the Google account dialogs.
+ * The Browse tab: the built-in browser, search suggestions, recent searches, custom sites,
+ * incognito mode, the link grabber and the Google account dialogs.
  */
-
-// =====================  theme picker  =====================
-
-internal fun MainActivity.themeDialog() {
-    val onSurface = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, 0)
-    val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), dp(8)) }
-    var dlg: androidx.appcompat.app.AlertDialog? = null
-    fun choose(key: String, i: Int) { prefs.edit().putInt(key, i).apply(); dlg?.dismiss(); recreate() }
-    fun label(t: String) = TextView(this).apply { text = t; alpha = 0.7f; setPadding(0, dp(14), 0, dp(6)) }
-    fun dot(color: Int, selected: Boolean, tap: () -> Unit) = View(this).apply {
-        background = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(color)
-            setStroke(dp(if (selected) 3 else 1), if (selected) onSurface else 0x66888888)
-        }
-        layoutParams = LinearLayout.LayoutParams(dp(40), dp(40)).apply { setMargins(dp(5), dp(5), dp(5), dp(5)) }
-        setOnClickListener { tap() }
-    }
-    box.addView(label(getString(R.string.background_theme_label)))
-    val bgRow = LinearLayout(this)
-    bgPreview.forEachIndexed { i, c -> bgRow.addView(dot(c, prefs.getInt("bg", DEFAULT_MODE) == i) { choose("bg", i) }) }
-    bgRow.addView(dot(0xFF8E8E93.toInt(), prefs.getInt("bg", DEFAULT_MODE) == 4) { choose("bg", 4) }.also { v ->
-        (v.background as GradientDrawable).apply {
-            orientation = GradientDrawable.Orientation.LEFT_RIGHT
-            setColors(intArrayOf(0xFF0F0F10.toInt(), 0xFF0F0F10.toInt(), 0xFFF5F5F7.toInt(), 0xFFF5F5F7.toInt()), floatArrayOf(0f, 0.5f, 0.5f, 1f))
-        }
-    })
-    box.addView(bgRow)
-    box.addView(label(getString(R.string.accent_color)))
-    for (r in 0..1) {
-        val row = LinearLayout(this)
-        for (k in 0..4) {
-            val i = r * 5 + k
-            row.addView(dot(accents[i], prefs.getInt("accent", DEFAULT_ACCENT) == i) { choose("accent", i) })
-        }
-        box.addView(row)
-    }
-    box.addView(MaterialSwitch(this).apply {
-        text = getString(R.string.animations); isChecked = anim()
-        setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("anim", c).apply() }
-    })
-    dlg = MaterialAlertDialogBuilder(this).setTitle(getString(R.string.theme)).setView(box).setPositiveButton(getString(R.string.done), null).show()
-}
 
 // =====================  BROWSE  =====================
 
@@ -112,7 +67,7 @@ internal fun MainActivity.setupBrowse() {
     ui.dlFab.setOnClickListener { openSheet(browseUrl) }
     ui.grabFab.setOnClickListener { grabLinks() }
     ui.accountBtn.setOnClickListener { accountDialog() }
-    ui.themeBtn.setOnClickListener { themeDialog() }
+    ui.themeBtn.setOnClickListener { tree.tap("row_theme") }
     ui.incognitoBtn.setOnClickListener { setIncognito(!incognito) }
 
     // reading the cookies starts the browser engine: do it after the first frame, not while the app opens
@@ -214,7 +169,7 @@ internal fun MainActivity.showSite(pos: Int) {
 
 internal fun MainActivity.goWeb(tab: Int, url: String?) {
     pendingUrl = url
-    ui.nav.selectedItemId = R.id.nav_browse
+    tree.select(R.id.nav_browse)
     if (ui.tabs.selectedTabPosition == tab) showSite(tab) else ui.tabs.getTabAt(tab)?.select()
 }
 

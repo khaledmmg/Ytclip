@@ -218,6 +218,7 @@ object DL {
                 // from here on the core starts the queued downloads; without it the start-up has failed
                 Core.call("engine.ready", JSONObject().put("turboOk", turboOk).put("ffmpegOk", ffmpegOk), settings = false)
                 ready = true
+                Log.i("YtClip", "engine ready") // the install test waits for this line
                 change()
                 pump()
                 bgTasks()
@@ -227,6 +228,7 @@ object DL {
                 // An Error must not take the app down with it: a class that failed to initialise, a library
                 // that is not there. The start-up is reported as failed and the app stays usable.
                 err = msgOf(e, msgOf(e.cause ?: e, app.getString(R.string.err_unknown)))
+                runCatching { Log.e("YtClip", "engine start failed", e) }
             }
             starting = false
             val cbs = waiting.toList()

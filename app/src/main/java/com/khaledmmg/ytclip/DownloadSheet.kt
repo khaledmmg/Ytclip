@@ -379,7 +379,7 @@ internal fun MainActivity.enqueueFromSheet(force: Boolean = false, audioOnly: Bo
     DL.add(t)
     maybeAskBackground()
     Snackbar.make(ui.root, getString(R.string.added_to_downloads), Snackbar.LENGTH_LONG)
-        .setAction(getString(R.string.view)) { ui.nav.selectedItemId = R.id.nav_downloads }.show()
+        .setAction(getString(R.string.view)) { tree.select(R.id.nav_downloads) }.show()
 }
 
 internal fun MainActivity.vTitle(h: Int) = when (h) {
@@ -714,7 +714,7 @@ internal fun MainActivity.quickAdd(urls: List<String>, titles: List<String> = em
     maybeAskBackground()
     ui.root.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
     Snackbar.make(ui.root, if (urls.size == 1) getString(R.string.added_to_downloads) else getString(R.string.added_n_downloads, urls.size.toString()), Snackbar.LENGTH_LONG)
-        .setAction(getString(R.string.view)) { ui.nav.selectedItemId = R.id.nav_downloads }.show()
+        .setAction(getString(R.string.view)) { tree.select(R.id.nav_downloads) }.show()
 }
 
 internal fun MainActivity.batchDialog(urls: List<String>) {

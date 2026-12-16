@@ -3,11 +3,15 @@
 
     python3 tools/ci_failure_notes.py build-tests.log [more logs...]
 
-Every log is searched for the part that explains the failure: Gradle's "What went wrong" block, failed
-tasks, compiler and lint errors (with the lines that say where they are), the failed tests of a test
-runner (the name, the place and what the assertion found), and the failed rows of the APK report
-(apk-report.md). At most ten annotations are written, so the reason shows on the run page and through
-the API without opening the log. The script always exits with 0: it only reports.
+Every log is searched for the part that explains the failure: the reason tools/ci.sh itself gave
+(reason.txt, with the step it stopped in), Gradle's "What went wrong" block, failed tasks, compiler
+and lint errors (with the lines that say where they are), the failed tests of a test runner (the name,
+the place and what the assertion found), and the failed rows of the APK report (apk-report.md). At most
+ten annotations are written, so the reason shows on the run page and through the API without opening
+the log. The warnings of a compiler come after its errors, so that the lines that explain a failure
+are not pushed out by them; warnings alone are not a failure and are not written. When no log names an
+error, the end of the newest log is written, which is where a tool says what it could not do. The
+script always exits with 0: it only reports.
 """
 # Copyright (C) 2026 khaledmmg
 #
@@ -21,8 +25,9 @@ import sys
 from pathlib import Path
 
 MAX_NOTES = 10
-MAX_LENGTH = 3000
-MAX_ERROR_LINES = 12
+MAX_LENGTH = 12000
+MAX_ERROR_LINES = 40
+TAIL_LINES = 25             # the end of the newest log, when no log names an error
 MAX_BLOCK_LINES = 6          # a compiler diagnostic: the error, its place and the line it points at
 
 TASK_FAILED = re.compile(r"^> Task .* FAILED$")
@@ -54,9 +59,11 @@ def what_went_wrong(lines):
 
 
 def error_entries(lines):
-    """The parts that name an error, without duplicates and in the order they appear. A compiler
-    diagnostic keeps the lines under it that say where it is."""
+    """The parts that name an error, without duplicates and in the order they appear, and the warnings
+    of the compilers (`w: ...`). A compiler diagnostic keeps the lines under it that say where it is.
+    The warnings are listed after everything that names an error."""
     out = []
+    warnings = []
     i = 0
     while i < len(lines):
         s = lines[i].strip()
@@ -71,12 +78,15 @@ def error_entries(lines):
                 out.append(entry)
             i = j
             continue
-        if (TASK_FAILED.match(s) or COMPILER_LINE.match(s) or ERROR_LINE.search(s)
-                or REPORT_ROW.match(s) or REPORT_SUMMARY.search(s) or s.startswith("FAILURE:")):
+        if (TASK_FAILED.match(s) or ERROR_LINE.search(s) or REPORT_ROW.match(s)
+                or REPORT_SUMMARY.search(s) or s.startswith("FAILURE:") or s.startswith("e: ")):
             if s not in out:
                 out.append(s)
+        elif COMPILER_LINE.match(s):
+            if s not in warnings:
+                warnings.append(s)
         i += 1
-    return out
+    return out, warnings
 
 
 def failed_tests(lines):
@@ -117,6 +127,27 @@ def failed_tests(lines):
     return out
 
 
+def reason_note(path):
+    """The reason tools/ci.sh itself gave for stopping, with the step it stopped in (steps.log)."""
+    text = path.read_text(encoding="utf-8", errors="replace").strip()
+    steps = path.with_name("steps.log")
+    if steps.is_file():
+        done = steps.read_text(encoding="utf-8", errors="replace").strip().splitlines()
+        if done:
+            text = "step: %s\n%s" % (done[-1].strip(), text)
+    return [("tools/ci.sh failed", text)] if text else []
+
+
+def tail_note(paths):
+    """The end of the newest log: what a tool printed last, when nothing in the logs names an error."""
+    if not paths:
+        return []
+    newest = max(paths, key=lambda p: p.stat().st_mtime)
+    lines = [ANSI.sub("", line) for line in newest.read_text(encoding="utf-8", errors="replace").splitlines()]
+    text = "\n".join(lines[-TAIL_LINES:]).strip()
+    return [("The end of %s" % newest.name, text)] if text else []
+
+
 def notes_for(path):
     lines = [ANSI.sub("", line) for line in path.read_text(encoding="utf-8", errors="replace").splitlines()]
     out = []
@@ -126,18 +157,20 @@ def notes_for(path):
     tests = failed_tests(lines)
     if tests:
         out.append(("Failed tests in %s" % path.name, "\n".join(tests[:MAX_ERROR_LINES])))
-    errors = error_entries(lines)
+    errors, warnings = error_entries(lines)
     if errors:
-        out.append(("Errors in %s" % path.name, "\n".join(errors[:MAX_ERROR_LINES])))
+        out.append(("Errors in %s" % path.name, "\n".join((errors + warnings)[:MAX_ERROR_LINES])))
     return out
 
 
 def main():
     notes = []
-    for name in sys.argv[1:]:
-        path = Path(name)
+    paths = [Path(name) for name in sys.argv[1:]]
+    for path in paths:
         if path.is_file():
-            notes += notes_for(path)
+            notes += reason_note(path) if path.name == "reason.txt" else notes_for(path)
+    if not notes:
+        notes = tail_note([path for path in paths if path.is_file()])
     if not notes:
         print("ci_failure_notes: no log with a failure was given")
         return

@@ -32,7 +32,7 @@ for arg in "$@"; do
         --publish) publish=true; release=true ;;
         --prerelease) prerelease=true ;;
         -h|--help) sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        *) echo "tools/ci.sh: unknown option '$arg' (try --help)" >&2; exit 2 ;;
+        *) die "unknown option '$arg' (try --help)" ;;
     esac
 done
 
@@ -50,12 +50,19 @@ note() { # a message for the run page in CI, plain text elsewhere
     if [ "${GITHUB_ACTIONS:-}" = true ]; then echo "::$1::$2"; else echo "$2"; fi
 }
 
+# Stops with a reason of its own. The reason is kept, so that it shows on the run page in CI as well.
+die() {
+    echo "tools/ci.sh: $*" >&2
+    printf '%s\n' "$*" > "$logs/reason.txt"
+    exit 1
+}
+
 on_exit() {
     local status=$?
     if [ "$status" -ne 0 ]; then
         echo "tools/ci.sh: failed in step: $(tail -n 1 "$logs/steps.log")" >&2
         if [ "${GITHUB_ACTIONS:-}" = true ]; then
-            python3 tools/ci_failure_notes.py "$logs"/*.log "$logs/apk-report.md" || true
+            python3 tools/ci_failure_notes.py "$logs/reason.txt" "$logs"/*.log "$logs/apk-report.md" || true
         fi
     fi
 }
@@ -87,6 +94,9 @@ gradle() { # gradle <log file> <task...>
 step "String resources are up to date"
 python3 tools/gen_strings.py --check 2>&1 | tee "$logs/strings.log"
 
+step "Resources the screens name are up to date"
+python3 tools/gen_res.py --check 2>&1 | tee "$logs/res.log"
+
 step "Rust engine for this machine"
 cargo build --release --manifest-path rust/ytclip-engine/Cargo.toml 2>&1 | tee "$logs/cargo-host.log"
 host_lib=rust/ytclip-engine/target/release/libytclip_engine.so
@@ -94,8 +104,7 @@ if [ ! -f "$host_lib" ]; then
     host_lib=rust/ytclip-engine/target/release/libytclip_engine.dylib
 fi
 if [ ! -f "$host_lib" ]; then
-    echo "tools/ci.sh: the Rust engine for this machine was not built, so EngineParityTest would be skipped" >&2
-    exit 1
+    die "the Rust engine for this machine was not built, so EngineParityTest would be skipped"
 fi
 
 step "Rust unit tests (the engine and the app logic in core/)"
@@ -103,8 +112,7 @@ cargo test --release --manifest-path rust/ytclip-engine/Cargo.toml 2>&1 | tee "$
 
 step "Rust engine for the phone ($abis)"
 if ! cargo ndk --version >/dev/null 2>&1; then
-    echo "tools/ci.sh: cargo-ndk is missing: cargo install cargo-ndk --locked" >&2
-    exit 1
+    die "cargo-ndk is missing: cargo install cargo-ndk --locked"
 fi
 # 16 KB pages: phones with Android 15 or newer may run arm64 code on 16 KB pages, which a library linked
 # for 4 KB pages cannot be loaded on.
@@ -116,7 +124,7 @@ for abi in ${abis//,/ }; do
         arm64-v8a) export CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS="$page" ;;
         armeabi-v7a) export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_RUSTFLAGS="$page" ;;
         x86_64) export CARGO_TARGET_X86_64_LINUX_ANDROID_RUSTFLAGS="$page" ;;
-        *) echo "tools/ci.sh: unknown ABI '$abi' (arm64-v8a, armeabi-v7a or x86_64)" >&2; exit 2 ;;
+        *) die "unknown ABI '$abi' (arm64-v8a, armeabi-v7a or x86_64)" ;;
     esac
 done
 # cargo-ndk reads the manifest from the directory it is started in, so it runs inside the crate.
@@ -176,8 +184,7 @@ if [ "$release" = true ]; then
     if [ "$publish" = true ]; then
         step "Publish GitHub release v$version"
         if gh release view "v$version" >/dev/null 2>&1; then
-            echo "tools/ci.sh: release v$version already exists. Bump versionName in app/build.gradle.kts first." >&2
-            exit 1
+            die "release v$version already exists. Bump versionName in app/build.gradle.kts first."
         fi
         # The notes say what a user needs when an install fails: the size and the SHA-256 of the file, and
         # what to do when the phone calls the package invalid. A download that was damaged on the way keeps

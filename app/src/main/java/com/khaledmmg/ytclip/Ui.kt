@@ -56,7 +56,8 @@ internal fun MainActivity.hideSheet() {
     }.start()
 }
 
-internal fun MainActivity.refreshSettings() { refreshers.forEach { it() } }
+/** Asks the core for the screens as they are now: what the device reports may have changed. */
+internal fun MainActivity.refreshSettings() { if (treeReady()) tree.refresh() }
 
 internal fun MainActivity.shareText(text: String) {
     runCatching {
