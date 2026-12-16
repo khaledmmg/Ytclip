@@ -7,7 +7,8 @@ Every log is searched for the part that explains the failure: Gradle's "What wen
 tasks, compiler and lint errors (with the lines that say where they are), the failed tests of a test
 runner (the name, the place and what the assertion found), and the failed rows of the APK report
 (apk-report.md). At most ten annotations are written, so the reason shows on the run page and through
-the API without opening the log. The script always exits with 0: it only reports.
+the API without opening the log. The warnings of a compiler come after its errors, so that the lines
+that explain a failure are not pushed out by them. The script always exits with 0: it only reports.
 """
 # Copyright (C) 2026 khaledmmg
 #
@@ -21,8 +22,8 @@ import sys
 from pathlib import Path
 
 MAX_NOTES = 10
-MAX_LENGTH = 3000
-MAX_ERROR_LINES = 12
+MAX_LENGTH = 12000
+MAX_ERROR_LINES = 40
 MAX_BLOCK_LINES = 6          # a compiler diagnostic: the error, its place and the line it points at
 
 TASK_FAILED = re.compile(r"^> Task .* FAILED$")
@@ -55,8 +56,10 @@ def what_went_wrong(lines):
 
 def error_entries(lines):
     """The parts that name an error, without duplicates and in the order they appear. A compiler
-    diagnostic keeps the lines under it that say where it is."""
+    diagnostic keeps the lines under it that say where it is. The warnings of a compiler (`w: ...`)
+    are listed after everything that names an error."""
     out = []
+    warnings = []
     i = 0
     while i < len(lines):
         s = lines[i].strip()
@@ -71,11 +74,15 @@ def error_entries(lines):
                 out.append(entry)
             i = j
             continue
-        if (TASK_FAILED.match(s) or COMPILER_LINE.match(s) or ERROR_LINE.search(s)
-                or REPORT_ROW.match(s) or REPORT_SUMMARY.search(s) or s.startswith("FAILURE:")):
+        if (TASK_FAILED.match(s) or ERROR_LINE.search(s) or REPORT_ROW.match(s)
+                or REPORT_SUMMARY.search(s) or s.startswith("FAILURE:") or s.startswith("e: ")):
             if s not in out:
                 out.append(s)
+        elif COMPILER_LINE.match(s):
+            if s not in warnings:
+                warnings.append(s)
         i += 1
+    out.extend(warnings)
     return out
 
 

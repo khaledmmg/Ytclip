@@ -223,7 +223,7 @@ impl Core {
         Ok(Json::Null)
     }
 
-    pub(crate) fn history_all_cmd(&mut self) -> Result<Json, String> {
+    pub(crate) fn history_all_cmd(&self) -> Result<Json, String> {
         Ok(Json::Arr(self.history_load().iter().map(HistItem::to_json).collect()))
     }
 

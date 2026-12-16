@@ -23,6 +23,7 @@ mod model;
 mod qualities;
 mod queue;
 mod request;
+mod screen;
 mod selftest;
 mod store;
 
@@ -172,6 +173,8 @@ pub(crate) struct Core {
     pub(crate) seq: u64,
     pub(crate) now: i64,
     pub(crate) off: i32,
+    /// What the screens remember: the open tab, what is typed in the search boxes …
+    pub(crate) ui: screen::Screen,
 }
 
 impl Core {
@@ -197,6 +200,7 @@ impl Core {
             seq: 0,
             now: 0,
             off: 0,
+            ui: screen::Screen::default(),
         }
     }
 
@@ -327,6 +331,7 @@ impl Core {
             }
             "done.seed" => self.done_seed_cmd(),
             "selftest" => Ok(selftest::run()),
+            "ui" => self.ui_cmd(a),
             // ---- the engine and the browser ----
             "engine.ready" => {
                 self.turbo_ok = a.opt_bool("turboOk", false);

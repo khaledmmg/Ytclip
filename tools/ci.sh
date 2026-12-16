@@ -87,6 +87,9 @@ gradle() { # gradle <log file> <task...>
 step "String resources are up to date"
 python3 tools/gen_strings.py --check 2>&1 | tee "$logs/strings.log"
 
+step "Resources the screens name are up to date"
+python3 tools/gen_res.py --check 2>&1 | tee "$logs/res.log"
+
 step "Rust engine for this machine"
 cargo build --release --manifest-path rust/ytclip-engine/Cargo.toml 2>&1 | tee "$logs/cargo-host.log"
 host_lib=rust/ytclip-engine/target/release/libytclip_engine.so
