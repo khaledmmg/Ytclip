@@ -515,13 +515,14 @@ tap_view() {
     return 1
 }
 
-# What is on the screen, one line per view that has a name, a text or a description.
+# What is on the screen, one line per view that has a name, a text or a description; $1 is how many
+# lines at most (70 by default).
 screen_dump() {
     if [ ! -s "$dir/ui.xml" ]; then
         echo "no dump: $(tr '\n' ' ' < "$dir/uiautomator.txt" 2>/dev/null || true)"
         return 0
     fi
-    python3 - "$dir/ui.xml" <<'PY' || true
+    python3 - "$dir/ui.xml" "${1:-70}" <<'PY' || true
 import sys
 import xml.etree.ElementTree as ET
 try:
@@ -529,6 +530,7 @@ try:
 except Exception as problem:
     print("unreadable dump:", problem)
     sys.exit(0)
+most = int(sys.argv[2])
 shown = 0
 for node in root.iter("node"):
     name = node.get("resource-id", "").rsplit("/", 1)[-1]
@@ -537,7 +539,7 @@ for node in root.iter("node"):
     if not (name or text or desc):
         continue
     shown += 1
-    if shown > 70:
+    if shown > most:
         print("...")
         break
     print("%s | %s | %s | %s" % (name, text[:40], desc[:30], node.get("bounds", "")))
@@ -667,14 +669,24 @@ alive "the Downloads tab"
 # goes on (the place it shows moves), the pause button stops it, the speed button and a tap on the
 # picture do what they say, and Back closes it.
 
-# What the player wrote to the log of the device, what the media service says about it, and what the
-# media classes of the device complained about.
+# What the player wrote to the log of the device: the last $1 lines that mention it (24 by default),
+# without the time and the process the log puts in front of each. An annotation holds 4096 characters
+# at most, so what is long is cut and what does not belong together is kept apart.
 player_log() {
-    adb logcat -d -s YtClip:I 2>/dev/null | tr -d '\r' | grep -i "player" | tail -n 24 | cut -c1-200
+    adb logcat -d -s YtClip:I 2>/dev/null | tr -d '\r' | grep -i "player" | tail -n "${1:-24}" |
+        sed -E 's/^[0-9-]+ [0-9:.]+ +[0-9]+ +[0-9]+ I YtClip +: //' | cut -c1-150
+}
+
+# What the app complained about, what the media service says about the player and what the media
+# classes of the device wrote.
+player_media() {
+    echo "--- what the app complained about:"
+    adb logcat -d -s YtClip:E 2>/dev/null | tr -d '\r' | tail -n 8 |
+        sed -E 's/^[0-9-]+ [0-9:.]+ +[0-9]+ +[0-9]+ E YtClip +: //' | cut -c1-200
     echo "--- the media service:"
-    adb shell dumpsys media.player 2>/dev/null | tr -d '\r' | grep -A 14 "pid(" | head -n 18 | cut -c1-200
+    adb shell dumpsys media.player 2>/dev/null | tr -d '\r' | grep -A 14 "pid(" | head -n 12 | cut -c1-180
     echo "--- the media classes:"
-    adb logcat -d -t 3000 2>/dev/null | tr -d '\r' | grep -E "NuPlayer|MediaPlayer|MediaCodec|ACodec|CCodec|BufferQueue|SurfaceView" | tail -n 12 | cut -c1-200
+    adb logcat -d -t 3000 2>/dev/null | tr -d '\r' | grep -E "NuPlayer|MediaPlayer|MediaCodec|ACodec|CCodec|BufferQueue|SurfaceView" | tail -n 8 | cut -c1-180
 }
 
 need "$ID/tabDone" "The Downloaded tab of the Downloads tab"
@@ -698,10 +710,12 @@ for look in $(seq 1 10); do
     if [ -n "$now" ] && [ "$now" != "$first" ]; then moved=1; break; fi
 done
 if [ -z "$moved" ]; then
+    annotate notice "install test: what the player wrote" "$(player_log 60)"
+    annotate notice "install test: what the media service says" "$(player_media)"
+    annotate notice "install test: what the screen shows" "$(screen_dump)"
     fail "The player does not play the file." "the clip: $clip
 the place it shows, once a second: $places
-$(player_log)
-$(screen_dump)"
+$(screen_dump 14)"
 fi
 need "$ID/playerPlay" "The play button of the player"
 sleep 1
@@ -711,9 +725,11 @@ sleep 2
 dump_ui || true
 second=$(text_of "$ID/playerPos")
 if [ -z "$first" ] || [ "$first" != "$second" ]; then
+    annotate notice "install test: what the player wrote" "$(player_log 60)"
+    annotate notice "install test: what the media service says" "$(player_media)"
+    annotate notice "install test: what the screen shows" "$(screen_dump)"
     fail "The player goes on after its pause button was tapped." "the place it shows: '$first', then '$second'
-$(player_log)
-$(screen_dump)"
+$(screen_dump 14)"
 fi
 need "$ID/playerSpeed" "The speed button of the player"
 shown_text "1.25×" "The speed 1.25× of the player"

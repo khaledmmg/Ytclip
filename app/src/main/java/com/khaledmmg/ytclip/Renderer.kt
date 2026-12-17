@@ -116,6 +116,9 @@ internal class Renderer(private val host: MainActivity) {
     /** While a tree is applied, a view that changes does not send an event. */
     private var quiet = 0
 
+    /** How often the player told the core where it is; every fourth time is written to the log. */
+    private var told = 0
+
     /** What changed, newest first, as the changelog shows it. */
     private val changelog: JSONArray by lazy {
         JSONArray(
@@ -197,6 +200,7 @@ internal class Renderer(private val host: MainActivity) {
             answer
         } catch (e: Core.Failure) {
             Log.e("YtClip", "the core did not answer: ${e.reason}")
+            if (args.optString("id", "") == "video") Log.i("YtClip", "player: the core did not answer: ${e.reason}")
             host.say(e.reason)
             JSONObject()
         }
@@ -235,7 +239,28 @@ internal class Renderer(private val host: MainActivity) {
         }
         val args = JSONObject().put("op", "event").put("id", id).put("ev", ev)
         if (value != null && value !== JSONObject.NULL) args.put("v", value)
-        show(ask(args))
+        val answer = ask(args)
+        if (id == "video" && told++ % 4 == 0) {
+            // What the player says and what the core made of it, so that a place that does not move
+            // can be told from a player that does not say where it is.
+            val at = (value as? JSONObject)?.optLong("pos", -1) ?: -1
+            val root = answer.optJSONObject("v")?.optJSONObject("root")
+            Log.i("YtClip", "player: told the core $ev at $at ms; it says ${textIn(root, "playerPos") ?: "nothing"}")
+        }
+        show(answer)
+    }
+
+    /** The text of the element with the id [id] in a tree of the core; null when it is not there. */
+    private fun textIn(node: JSONObject?, id: String): String? {
+        if (node == null) return null
+        if (node.optString("id", "") == id) return node.optString("text", "")
+        textIn(node.optJSONObject("overlay"), id)?.let { return it }
+        val kids = node.optJSONArray("kids") ?: return null
+        for (i in 0 until kids.length()) {
+            val found = textIn(kids.optJSONObject(i), id)
+            if (found != null) return found
+        }
+        return null
     }
 
     /** Tells the core what was chosen in the dialog [id]: a button, an item, a box, the time. */
@@ -513,7 +538,14 @@ internal class Renderer(private val host: MainActivity) {
         }
         touch(view, node, id)
         when (kind) {
-            "text" -> text(view as TextView, node)
+            "text" -> {
+                if (id == "playerPos") {
+                    val was = (view as TextView).text.toString()
+                    val now = node.optString("text", "")
+                    if (was != now) Log.i("YtClip", "player: the place on the screen goes from $was to $now")
+                }
+                text(view as TextView, node)
+            }
             "input" -> input(view as EditText, node, id)
             "switch" -> switch(view as MaterialSwitch, node, id)
             "dot" -> dot(view, node)
