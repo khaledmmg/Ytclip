@@ -82,6 +82,7 @@ class MainActivity : AppCompatActivity() {
     internal var wantKey = "" // the quality the user (or a preset) asked for; the closest offered one is selected
     internal var infoJob: Deferred<File>? = null   // the read of the video's details, shared with the download
     internal var metaReady = false                 // the quick list from YouTube's player API is on screen
+    internal var infoFailed = false                // every read failed: the sheet says why and stops counting
     internal var listRank = 0                      // how much the list on screen can be trusted (see rankOf)
     internal var thumbUrl = ""                     // best thumbnail address found for the open sheet
     internal lateinit var typeFields: List<EditText>

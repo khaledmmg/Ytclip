@@ -152,14 +152,14 @@ internal fun MainActivity.openSheet(l: String) {
     renderPresets()
     fillFields(); refreshTrimUi(); showSheet()
 
-    metaReady = false
+    metaReady = false; infoFailed = false
     loadFastMeta(l, g)
     loadInfo(l, g)
     val t0 = System.currentTimeMillis()
     lifecycleScope.launch {
-        while (g == gen && infoFile == null && !metaReady && ui.sheet.visibility == View.VISIBLE) {
+        while (g == gen && infoFile == null && !metaReady && !infoFailed && ui.sheet.visibility == View.VISIBLE) {
             delay(1000)
-            if (infoFile != null || metaReady) break
+            if (infoFile != null || metaReady || infoFailed) break
             val secs = ((System.currentTimeMillis() - t0) / 1000).toInt()
             val len = if (duration > 0) getString(R.string.length_x, fmt(duration)) + "  ·  " else ""
             // after twenty seconds the sizes are what such a video usually takes: say so and stop counting
@@ -634,6 +634,8 @@ internal fun MainActivity.loadInfo(l: String, g: Int) {
             Log.i("YtClip", "sheet: the complete read failed after ${System.currentTimeMillis() - t1} ms: ${fr.exceptionOrNull()?.message}")
             if (infoJob === full) infoJob = null
             if (!metaReady) {
+                // nothing is read and nothing is being read any more: the reason stays on the screen
+                infoFailed = true
                 val why = fr.exceptionOrNull()?.let { msgOf(it, getString(R.string.err_unknown)) } ?: getString(R.string.err_unknown)
                 ui.metaView.text = getString(R.string.couldn_t_read_details, why)
             }
