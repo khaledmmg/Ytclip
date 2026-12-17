@@ -247,17 +247,20 @@ for t in tracks:
             scale = struct.unpack(">I", data[a + 12:a + 16])[0]
         else:
             scale = struct.unpack(">I", data[a + 20:a + 24])[0]
-    # the decode times of the samples, and the offsets that turn them into presentation times
+    # the decode times of the samples, and the offsets that turn them into presentation times: an
+    # entry of such a table is a count of samples and the time of each of them, and a file whose
+    # pictures do not come at the same distance has several entries
     dts = []
     for a in t.get("stts", []):
-        n, d = struct.unpack(">II", data[a + 8:a + 16])
-        dts += [d] * min(n, 100000)
-    # an entry of the offsets is a count of samples and the offset of each of them
+        for i in range(min(struct.unpack(">I", data[a + 4:a + 8])[0], 100000)):
+            n, d = struct.unpack(">II", data[a + 8 + 8 * i:a + 16 + 8 * i])
+            dts += [d] * min(n, 100000)
     offs = []
     for a in t.get("ctts", []):
-        n = struct.unpack(">I", data[a + 8:a + 12])[0]
-        o = struct.unpack(">I" if data[a] == 0 else ">i", data[a + 12:a + 16])[0]
-        offs += [o] * min(n, 100000)
+        for i in range(min(struct.unpack(">I", data[a + 4:a + 8])[0], 100000)):
+            n = struct.unpack(">I", data[a + 8 + 8 * i:a + 12 + 8 * i])[0]
+            o = struct.unpack(">I" if data[a] == 0 else ">i", data[a + 12 + 8 * i:a + 16 + 8 * i])[0]
+            offs += [o] * min(n, 100000)
     if not dts or not scale:
         continue
     at = 0
@@ -386,11 +389,16 @@ alive() {
     fi
 }
 
-# Writes what is on the screen to $dir/ui.xml; returns 1 when that does not work. A dump that failed
-# leaves no file behind, so that nobody reads what was on the screen before.
+# Writes what is on the screen to $dir/ui.xml; returns 1 when that does not work. uiautomator ends
+# as it began even when it has dumped nothing: it gives up when the screen does not come to rest
+# for a second within ten ("ERROR: could not get idle state."), and the file on the device would
+# then still be the one of an earlier dump. The file is therefore removed first, and the dump only
+# counts when uiautomator says that it has written it.
 dump_ui() {
     rm -f "$dir/ui.xml"
+    adb shell rm -f /sdcard/ytclip-ui.xml >/dev/null 2>&1 || true
     adb shell uiautomator dump /sdcard/ytclip-ui.xml > "$dir/uiautomator.txt" 2>&1 || return 1
+    grep -q "dumped to: /sdcard/ytclip-ui.xml" "$dir/uiautomator.txt" || return 1
     adb shell cat /sdcard/ytclip-ui.xml 2>/dev/null | tr -d '\r' > "$dir/ui.xml" || return 1
     [ -s "$dir/ui.xml" ]
 }
@@ -569,11 +577,21 @@ shown_view() {
     fail "$3 is not on the screen." "$(${4:-true})$(screen_dump)"
 }
 
-# Fails when the view whose attribute $1 is $2 is on the screen; $3 says what it is.
+# Fails when the view whose attribute $1 is $2 is on the screen; $3 says what it is. The screen has
+# to be looked at for that: a dump that does not work is tried again, and one that never works
+# fails the test, because what has not been seen is not gone.
 absent_view() {
-    if dump_ui && [ -n "$(middle_of "$1" "$2")" ]; then
-        fail "$3 is still on the screen." "$(screen_dump)"
-    fi
+    local try
+    for try in 1 2 3 4; do
+        if dump_ui; then
+            if [ -n "$(middle_of "$1" "$2")" ]; then
+                fail "$3 is still on the screen." "$(screen_dump)"
+            fi
+            return 0
+        fi
+        sleep 2
+    done
+    fail "$3 could not be looked at." "uiautomator: $(tr '\n' ' ' < "$dir/uiautomator.txt" 2>/dev/null || true)"
 }
 
 shown() { shown_view resource-id "$1" "$2"; }
@@ -666,8 +684,9 @@ sleep 3
 alive "the Downloads tab"
 
 # The player, which the core puts over the screens: it opens for a file of the library, the picture
-# goes on (the place it shows moves), the pause button stops it, the speed button and a tap on the
-# picture do what they say, and Back closes it.
+# goes on (the place it shows moves), the pause button stops it, the play button starts it again,
+# the speed button and a tap on the picture do what they say, and Back closes it. A file that plays
+# cannot be dumped (see below), so what the screen shows is read while the player is paused.
 
 # What the player wrote to the log of the device: the last $1 lines that mention it (24 by default),
 # without the time and the process the log puts in front of each. An annotation holds 4096 characters
@@ -689,47 +708,157 @@ player_media() {
     adb logcat -d -t 3000 2>/dev/null | tr -d '\r' | grep -E "NuPlayer|MediaPlayer|MediaCodec|ACodec|CCodec|BufferQueue|SurfaceView" | tail -n 8 | cut -c1-180
 }
 
+# The three notices that tell why a step of the player failed.
+player_report() {
+    annotate notice "install test: what the player wrote" "$(player_log 60)"
+    annotate notice "install test: what the media service says" "$(player_media)"
+    annotate notice "install test: what the screen shows" "$(screen_dump)"
+}
+
+# Fails when the last dump of the screen did not work (it left no file behind); $1 says what was
+# done last.
+need_dump() {
+    if [ ! -s "$dir/ui.xml" ]; then
+        player_report
+        fail "The player cannot be looked at $1." \
+            "uiautomator: $(tr '\n' ' ' < "$dir/uiautomator.txt" 2>/dev/null || true)"
+    fi
+}
+
+# How many lines the player has written to the log that begin with $1 ("player: $1").
+player_lines() {
+    adb logcat -d -s YtClip:I 2>/dev/null | tr -d '\r' | grep -c "player: $1" || true
+}
+
+# The place "m:ss" that the player shows, in seconds; -1 when it is not such a place.
+seconds() {
+    local m=${1%%:*} s=${1##*:}
+    case "$m$s" in
+        "" | *[!0-9]*) echo -1 ;;
+        *) echo $((10#$m * 60 + 10#$s)) ;;
+    esac
+}
+
+# The middle of the view whose resource-id is $1, as "x y", from what the activity itself reports
+# (dumpsys activity top); nothing when the view is not there. This works at any time, also while
+# the player plays: uiautomator then waits in vain for the screen to come to rest. The places that
+# dumpsys writes are those of a view within its parent, so the places of the parents are added up.
+live_middle() {
+    adb shell "dumpsys activity top | sed -n '/View Hierarchy:/,\$p'" 2>/dev/null | tr -d '\r' |
+        python3 -c '
+import re, sys
+name = sys.argv[1].rsplit("/", 1)[-1]
+place = {}
+for line in sys.stdin:
+    text = line.lstrip(" ")
+    depth = (len(line) - len(text)) // 2
+    if "View Hierarchy:" in text:
+        place = {}
+        continue
+    found = re.search(r"\{[0-9a-f]+ \S+ \S+ (-?\d+),(-?\d+)-(-?\d+),(-?\d+)\b", text)
+    if not found:
+        continue
+    left, top, right, bottom = map(int, found.groups())
+    up = (0, 0)
+    for above in range(depth - 1, -1, -1):
+        if above in place:
+            up = place[above]
+            break
+    place[depth] = (up[0] + left, up[1] + top)
+    if re.search(r"[:/]" + re.escape(name) + r"(\s|\})", text):
+        print(up[0] + (left + right) // 2, up[1] + (top + bottom) // 2)
+        break
+' "$1"
+}
+
 need "$ID/tabDone" "The Downloaded tab of the Downloads tab"
 sleep 2
 shown_text "ytclip-test" "The clip of the test in the library"
 # One tap on the row of the file opens the player. The row is found by the id of its title: the
 # player shows the same title, and a second tap would land on the picture and hide the controls.
 need "$ID/title" "The clip of the test in the library"
-shown_view resource-id "$ID/player" "The player after a tap on a file of the library" player_log
-shown_view resource-id "$ID/playerControls" "The controls of the player" player_log
-# The place it shows has to move while the file plays: it is looked at every second for ten seconds.
-first=""
-moved=""
-places=""
-for look in $(seq 1 10); do
+# The player says in its log when the file is ready, and it plays at once then. A file that plays
+# cannot be dumped: the player moves the place it shows and its bar twice a second, and uiautomator
+# gives up when the screen does not come to rest for a second within ten (it then says "ERROR:
+# could not get idle state."). The app is therefore left alone for three seconds, and its pause
+# button is then tapped where the activity itself says that it is.
+for look in $(seq 1 20); do
+    if [ "$(player_lines "prepared")" -gt 0 ]; then break; fi
     sleep 1
-    dump_ui || true
-    now=$(text_of "$ID/playerPos")
-    places="$places ${now:-?}"
-    if [ -z "$first" ]; then first=$now; fi
-    if [ -n "$now" ] && [ "$now" != "$first" ]; then moved=1; break; fi
 done
-if [ -z "$moved" ]; then
-    annotate notice "install test: what the player wrote" "$(player_log 60)"
-    annotate notice "install test: what the media service says" "$(player_media)"
-    annotate notice "install test: what the screen shows" "$(screen_dump)"
-    fail "The player does not play the file." "the clip: $clip
-the place it shows, once a second: $places
+sleep 3
+at=$(live_middle "$ID/playerPlay" || true)
+if [ -z "$at" ]; then
+    player_report
+    fail "The player did not open for the file of the library." "the clip: $clip
 $(screen_dump 14)"
 fi
-need "$ID/playerPlay" "The play button of the player"
+adb shell input tap $at
 sleep 1
-dump_ui || true
+if ! dump_ui; then
+    # the tap can be lost while it plays: it is tried again
+    for try in 1 2; do
+        adb shell input tap $at
+        sleep 1
+        if dump_ui; then break; fi
+    done
+fi
+need_dump "after its pause button was tapped"
+shown_view resource-id "$ID/player" "The player after a tap on a file of the library" player_log
+shown_view resource-id "$ID/playerControls" "The controls of the player" player_log
+# Where it is now that it has been paused. It has to be past the start: nothing was tapped that
+# could have moved it there.
 first=$(text_of "$ID/playerPos")
+length=$(text_of "$ID/playerLen")
+if [ "$(seconds "$first")" -lt 1 ]; then
+    player_report
+    fail "The player does not play the file." "the clip: $clip
+the place it shows: '${first:-nothing}' of '${length:-?}'"
+fi
+# Paused: the place stays the same for two seconds.
 sleep 2
 dump_ui || true
+need_dump "while it is paused"
 second=$(text_of "$ID/playerPos")
-if [ -z "$first" ] || [ "$first" != "$second" ]; then
-    annotate notice "install test: what the player wrote" "$(player_log 60)"
-    annotate notice "install test: what the media service says" "$(player_media)"
-    annotate notice "install test: what the screen shows" "$(screen_dump)"
-    fail "The player goes on after its pause button was tapped." "the place it shows: '$first', then '$second'
-$(screen_dump 14)"
+if [ "$first" != "$second" ]; then
+    player_report
+    fail "The player goes on after its pause button was tapped." "the place it shows: '$first', then '${second:-nothing}'"
+fi
+# The same button starts it again. The player writes to the log where it is while it plays; a tap
+# can be lost, so it is repeated until a new line of a playing player is there (three taps at most).
+at=$(middle_of "$ID/playerPlay" resource-id)
+if [ -z "$at" ]; then
+    player_report
+    fail "The play button of the player is not on the screen." "$(screen_dump 14)"
+fi
+playing=""
+for try in 1 2 3; do
+    lines=$(player_lines "at")
+    adb shell input tap $at
+    for look in 1 2 3 4; do
+        sleep 1
+        if [ "$(player_lines "at")" -gt "$lines" ]; then playing=1; break 2; fi
+    done
+done
+if [ -z "$playing" ]; then
+    player_report
+    fail "The player does not play on after its play button was tapped." "the place it shows: '$first' when it was paused
+$(player_log 12)"
+fi
+# And the same button stops it again. The tap can be lost while it plays, so it is repeated until
+# the screen can be dumped; the place it shows has to be further than before.
+sleep 1
+for try in 1 2 3; do
+    adb shell input tap $at
+    sleep 1
+    if dump_ui; then break; fi
+done
+need_dump "after it played on and was paused again"
+third=$(text_of "$ID/playerPos")
+if [ "$(seconds "$third")" -le "$(seconds "$first")" ]; then
+    player_report
+    fail "The player does not play on after its play button was tapped." \
+        "the place it shows: '$first' when it was paused, '${third:-nothing}' after it played on"
 fi
 need "$ID/playerSpeed" "The speed button of the player"
 shown_text "1.25×" "The speed 1.25× of the player"
