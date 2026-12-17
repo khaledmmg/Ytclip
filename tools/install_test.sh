@@ -339,6 +339,7 @@ if command -v ffmpeg >/dev/null 2>&1; then
 else
     say "The runner has no ffmpeg: the player gets the recording."
 fi
+annotate notice "install test: the clip of the test" "${made:+made with ffmpeg}${made:-recorded}: $clip (seconds, pictures, pictures that begin a new one, its timeline, tracks and kinds, first picture, last picture, where an edit list starts it)"
 adb shell rm -f /sdcard/Movies/ytclip-test.mp4 >/dev/null 2>&1 || true
 inserted=$(adb shell content insert --uri content://media/external/video/media \
     --bind relative_path:s:Movies/YtClip/ --bind _display_name:s:ytclip-test.mp4 \
@@ -669,10 +670,13 @@ tap_until resource-id "$ID/trimSwitch" resource-id "$ID/trimBox" shown \
 tap_until resource-id "$ID/subsSwitch" resource-id "$ID/subsBox" shown \
     "The subtitle switch of the download sheet does not show its settings." 3
 alive "the download sheet"
-# What the sheet found out about the video: how long the player API and each yt-dlp read took. It is
-# a notice, not a check (the site may refuse a runner), so a slow sheet can be seen without the log.
+# What the sheet found out about the video: how long the player API and each yt-dlp read took, and
+# what it says under the title. It is a notice, not a check (the site may refuse a runner), so a
+# slow sheet can be seen without the log.
 sleep 8
-annotate notice "install test: what the sheet read" "$(adb logcat -d -s YtClip:I 2>/dev/null | tr -d '\r' | grep -E "meta:|sheet:" | tail -n 14 | cut -c1-220)"
+dump_ui || true
+annotate notice "install test: what the sheet read" "the sheet says: $(text_of "$ID/metaView")
+$(adb logcat -d -s YtClip:I 2>/dev/null | tr -d '\r' | grep -E "meta:|sheet:" | tail -n 14 | cut -c1-220)"
 # Back closes the sheet.
 adb shell input keyevent KEYCODE_BACK
 sleep 2
@@ -860,8 +864,17 @@ if [ "$(seconds "$third")" -le "$(seconds "$first")" ]; then
     fail "The player does not play on after its play button was tapped." \
         "the place it shows: '$first' when it was paused, '${third:-nothing}' after it played on"
 fi
-need "$ID/playerSpeed" "The speed button of the player"
-shown_text "1.25×" "The speed 1.25× of the player"
+# The speed button: one tap makes it 1.25×. A tap can be lost, so it is looked at and repeated.
+speed=""
+for try in 1 2 3; do
+    need "$ID/playerSpeed" "The speed button of the player"
+    sleep 1
+    if dump_ui && [ -n "$(middle_of "1.25×" text)" ]; then speed=1; break; fi
+done
+if [ -z "$speed" ]; then
+    player_report
+    fail "The speed button of the player does not show 1.25×." "$(screen_dump 14)"
+fi
 tap_until resource-id "$ID/video" resource-id "$ID/playerControls" gone \
     "A tap on the picture does not hide the controls of the player."
 tap_until resource-id "$ID/video" resource-id "$ID/playerControls" shown \
