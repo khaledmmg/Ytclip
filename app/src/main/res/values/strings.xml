@@ -98,6 +98,7 @@
     <string name="detail_tags">Tags</string>
     <string name="detail_type">Type</string>
     <string name="details">Details</string>
+    <string name="details_taking_long">No answer from the site yet. Check your connection — you can still try Download.</string>
     <string name="dismiss">Dismiss</string>
     <string name="don_t_record_downloads">Don\'t record downloads</string>
     <string name="done">Done</string>
@@ -409,6 +410,7 @@
     <string name="site_invalid">That is not a valid site name or address.</string>
     <string name="site_name">Name</string>
     <string name="site_removed">Removed %1$s</string>
+    <string name="sizes_are_estimates">Sizes are estimates</string>
     <string name="skip_certificate_checks">Skip certificate checks</string>
     <string name="skip_sponsors">Skip sponsor segments (SponsorBlock)</string>
     <string name="slower_but_cuts_exactly">Slower, but cuts exactly at your times</string>

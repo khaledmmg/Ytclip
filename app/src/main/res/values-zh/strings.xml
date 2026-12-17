@@ -94,6 +94,7 @@
     <string name="detail_tags">标签</string>
     <string name="detail_type">类型</string>
     <string name="details">详情</string>
+    <string name="details_taking_long">网站尚未响应。请检查网络连接——你仍可以尝试下载。</string>
     <string name="dismiss">忽略</string>
     <string name="don_t_record_downloads">不记录下载</string>
     <string name="done">完成</string>
@@ -405,6 +406,7 @@
     <string name="site_invalid">这不是有效的网站名称或地址。</string>
     <string name="site_name">名称</string>
     <string name="site_removed">已移除 %1$s</string>
+    <string name="sizes_are_estimates">大小为估算值</string>
     <string name="skip_certificate_checks">跳过证书验证</string>
     <string name="skip_sponsors">跳过赞助片段（SponsorBlock）</string>
     <string name="slower_but_cuts_exactly">较慢，但会按你的时间点精确剪切</string>

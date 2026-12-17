@@ -94,6 +94,7 @@
     <string name="detail_tags">الوسوم</string>
     <string name="detail_type">النوع</string>
     <string name="details">التفاصيل</string>
+    <string name="details_taking_long">لا إجابة من الموقع بعد. تحقق من اتصالك — لا يزال بإمكانك تجربة التنزيل.</string>
     <string name="dismiss">تجاهل</string>
     <string name="don_t_record_downloads">عدم تسجيل التنزيلات</string>
     <string name="done">تم</string>
@@ -405,6 +406,7 @@
     <string name="site_invalid">اسم الموقع أو عنوانه غير صالح.</string>
     <string name="site_name">الاسم</string>
     <string name="site_removed">تمت إزالة %1$s</string>
+    <string name="sizes_are_estimates">الأحجام تقديرية</string>
     <string name="skip_certificate_checks">تخطّي التحقق من الشهادات</string>
     <string name="skip_sponsors">تخطّي المقاطع الإعلانية (SponsorBlock)</string>
     <string name="slower_but_cuts_exactly">أبطأ، لكنه يقص عند الأوقات التي تحددها بدقة</string>

@@ -94,6 +94,7 @@
     <string name="detail_tags">ٹیگز</string>
     <string name="detail_type">قسم</string>
     <string name="details">تفصیلات</string>
+    <string name="details_taking_long">سائٹ سے ابھی تک کوئی جواب نہیں۔ اپنا کنکشن چیک کریں — آپ پھر بھی ڈاؤن لوڈ کی کوشش کر سکتے ہیں۔</string>
     <string name="dismiss">نظر انداز کریں</string>
     <string name="don_t_record_downloads">ڈاؤن لوڈز ریکارڈ نہ کریں</string>
     <string name="done">ہو گیا</string>
@@ -405,6 +406,7 @@
     <string name="site_invalid">یہ درست سائٹ کا نام یا پتہ نہیں ہے۔</string>
     <string name="site_name">نام</string>
     <string name="site_removed">%1$s ہٹایا گیا</string>
+    <string name="sizes_are_estimates">سائز اندازاً ہیں</string>
     <string name="skip_certificate_checks">سرٹیفکیٹ کی جانچ چھوڑیں</string>
     <string name="skip_sponsors">سپانسر شدہ حصے چھوڑیں (SponsorBlock)</string>
     <string name="slower_but_cuts_exactly">سست، لیکن آپ کے اوقات پر بالکل درست کاٹتا ہے</string>

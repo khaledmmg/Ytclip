@@ -300,11 +300,7 @@ internal fun MainActivity.showRows(rows: List<String>, clearable: Boolean = fals
 internal fun MainActivity.fetchSuggestions(q: String) {
     if (!ui.searchBox.hasFocus() || ui.homePane.visibility != View.VISIBLE) { ui.suggestBox.visibility = View.GONE; return }
     if (q.startsWith("http")) { // a link is being pasted/typed: start reading it now so the sheet opens instantly
-        val l = extractUrl(q)
-        if (DL.ready && ytRe.containsMatchIn(l)) {
-            DL.info(l)
-            Thread { runCatching { FastMeta.get(l) } }.start()
-        }
+        warm(extractUrl(q))
         showRows(emptyList()); return
     }
     if (q.isEmpty()) { showRows(if (incognito) emptyList() else recents(), true); return }

@@ -14,8 +14,10 @@ use crate::port;
 /// How long the details of a video stay good.
 const CACHE_MS: i64 = 20 * 60_000;
 
-/// One player client: the values of its headers and the `context.client` object of the request.
+/// One player client: its name in yt-dlp, the values of its headers and the `context.client`
+/// object of the request.
 struct Client {
+    name: &'static str,
     id: &'static str,
     version: &'static str,
     body: &'static str,
@@ -26,18 +28,21 @@ struct Client {
 /// solving and no PO token, and they list every stream. Android VR is kept as a last resort.
 const CLIENTS: [Client; 3] = [
     Client {
+        name: "visionos",
         id: "101",
         version: "1.02",
         body: r#"{"clientName":"VISIONOS","clientVersion":"1.02","deviceMake":"Apple","deviceModel":"RealityDevice17,1","osName":"visionOS","osVersion":"26.5.23O471","hl":"en","gl":"US"}"#,
         ua: "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
     },
     Client {
+        name: "tv_samsung",
         id: "7",
         version: "5.20260707",
         body: r#"{"clientName":"TVHTML5","clientVersion":"5.20260707","deviceMake":"Samsung","deviceModel":"UKS9800","osName":"Tizen","osVersion":"2.4.0","hl":"en","gl":"US"}"#,
         ua: "Mozilla/5.0 (SMART-TV; Linux; Tizen 2.4.0) AppleWebKit/538.1 (KHTML, like Gecko) Version/2.4.0 TV Safari/538.1",
     },
     Client {
+        name: "android_vr",
         id: "28",
         version: "1.60.19",
         body: r#"{"clientName":"ANDROID_VR","clientVersion":"1.60.19","deviceMake":"Oculus","deviceModel":"Quest 3","androidSdkVersion":32,"osName":"Android","osVersion":"12L","hl":"en","gl":"US"}"#,
@@ -52,6 +57,7 @@ pub(crate) fn clients_json() -> Json {
             .iter()
             .map(|c| {
                 jx::obj(vec![
+                    ("name", jx::s(c.name)),
                     ("id", jx::s(c.id)),
                     ("version", jx::s(c.version)),
                     ("body", jx::s(c.body)),
@@ -255,6 +261,8 @@ mod tests {
         assert_eq!(clients.len(), 3);
         let ids: Vec<String> = clients.items().iter().map(|c| c.opt_string("id", "")).collect();
         assert_eq!(ids, vec!["101", "7", "28"]);
+        let names: Vec<String> = clients.items().iter().map(|c| c.opt_string("name", "")).collect();
+        assert_eq!(names, vec!["visionos", "tv_samsung", "android_vr"]);
         assert_eq!(clients.items()[0].opt_string("version", ""), "1.02");
         assert_eq!(clients.items()[1].opt_string("version", ""), "5.20260707");
         assert_eq!(clients.items()[2].opt_string("version", ""), "1.60.19");

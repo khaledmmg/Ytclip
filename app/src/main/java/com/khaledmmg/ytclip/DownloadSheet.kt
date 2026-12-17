@@ -22,6 +22,7 @@ import android.os.StatFs
 import android.text.InputFilter
 import android.text.InputType
 import android.text.TextUtils
+import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -39,9 +40,11 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.radiobutton.MaterialRadioButton
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -53,12 +56,13 @@ import java.util.UUID
 /**
  * One row of the quality list.
  * A row without [fid] stands for a standard height (the best stream for it); a row with [fid] is one exact
- * stream of the video ([fidAudio]: that stream already carries sound).
+ * stream of the video ([fidAudio]: that stream already carries sound). [est]: the size is what such a video
+ * usually takes, not what was read from it.
  */
 internal class QOpt(
     val key: String, val title: String, val desc: String, val size: Long, val audio: Boolean,
     val h: Int, val afmt: String, val abr: String, val section: String,
-    val fid: String = "", val fidAudio: Boolean = false
+    val fid: String = "", val fidAudio: Boolean = false, val est: Boolean = false
 )
 
 /** The views of one quality row, so a tap only updates what changed. */
@@ -116,8 +120,9 @@ internal fun MainActivity.setupSheet() {
 }
 
 /**
- * Instant preview (title + thumbnail + length) comes from YouTube's public pages in about a second,
- * while yt-dlp reads the formats in the background (shared with the prefetcher and the download).
+ * The sheet opens at once with the usual qualities. Title, thumbnail and length come from YouTube's
+ * public pages in about a second, the list with the real sizes from its player API; when that has
+ * no answer, yt-dlp reads the video (see loadInfo). Nothing here waits for the network.
  */
 internal fun MainActivity.openSheet(l: String) {
     if (l.isEmpty()) return
@@ -125,7 +130,7 @@ internal fun MainActivity.openSheet(l: String) {
     if (Regex("""[?&]list=""").containsMatchIn(l) && !Regex("""[?&]v=|youtu\.be/""").containsMatchIn(l)) return openPlaylist(l)
     if (!prefs.getBoolean("ask", true)) return quickAdd(listOf(l))
     val g = ++gen
-    link = l; duration = 0; infoFile = null; thumbUrl = ""; metaRich = false
+    link = l; duration = 0; infoFile = null; infoJob = null; thumbUrl = ""; listRank = 0
     ui.titleView.text = getString(R.string.loading)
     ui.metaView.text = getString(R.string.reading_video_details)
     ui.thumb.setImageDrawable(null)
@@ -147,51 +152,41 @@ internal fun MainActivity.openSheet(l: String) {
     renderPresets()
     fillFields(); refreshTrimUi(); showSheet()
 
-    val job = DL.info(l)
-    infoJob = job
     metaReady = false
     loadFastMeta(l, g)
+    loadInfo(l, g)
     val t0 = System.currentTimeMillis()
     lifecycleScope.launch {
         while (g == gen && infoFile == null && !metaReady && ui.sheet.visibility == View.VISIBLE) {
             delay(1000)
-            if (infoFile == null && !metaReady) ui.metaView.text = (if (duration > 0) getString(R.string.length_x, fmt(duration)) + "  ·  " else "") +
-                getString(R.string.reading_formats, ((System.currentTimeMillis() - t0) / 1000).toString())
+            if (infoFile != null || metaReady) break
+            val secs = ((System.currentTimeMillis() - t0) / 1000).toInt()
+            val len = if (duration > 0) getString(R.string.length_x, fmt(duration)) + "  ·  " else ""
+            // after twenty seconds the sizes are what such a video usually takes: say so and stop counting
+            ui.metaView.text = when {
+                secs < 20 -> len + getString(R.string.reading_formats, secs.toString())
+                duration > 0 -> len + getString(R.string.sizes_are_estimates)
+                else -> getString(R.string.details_taking_long)
+            }
         }
     }
     lifecycleScope.launch {
         val q = previews[l] ?: withContext(Dispatchers.IO) { quickPreview(l) }?.also { previews[l] = it }
         if (q != null && g == gen) {
-            if (infoFile == null) ui.titleView.text = q.first
+            if (infoFile == null && !metaReady) ui.titleView.text = q.first
             if (thumbUrl.isEmpty()) thumbUrl = q.third
             q.second?.let { if (ui.thumb.drawable == null) ui.thumb.setImageBitmap(it) }
+        } else if (g == gen && ui.thumb.drawable == null) {
+            // no answer from the public page: the address of a YouTube picture is known without asking anyone
+            val bmp = withContext(Dispatchers.IO) { bitmap(youTubeThumb(l)) }
+            if (bmp != null && g == gen && ui.thumb.drawable == null) ui.thumb.setImageBitmap(bmp)
         }
     }
     lifecycleScope.launch {
         delay(1500) // the fast read usually answers first; only scrape the page for the length when it did not
         if (g != gen || duration > 1) return@launch
         val len = lens[l] ?: withContext(Dispatchers.IO) { lengthOf(l) }.also { if (it > 1) lens[l] = it }
-        if (len > 1 && g == gen && duration == 0) { duration = len; onDurationKnown(); if (!metaReady && infoFile == null) buildQuality(null) }
-    }
-    lifecycleScope.launch {
-        try {
-            val f = job.await()
-            if (g != gen) return@launch
-            infoFile = f
-            val j = withContext(Dispatchers.IO) { JSONObject(f.readText()) }
-            val d = j.optInt("duration", 0)
-            if (d > 1) { duration = d; onDurationKnown() }
-            j.optString("title").takeIf { it.isNotEmpty() }?.let { ui.titleView.text = it }
-            ui.metaView.text = if (duration > 0) getString(R.string.length_x, fmt(duration)) else getString(R.string.live_or_unknown_length)
-            if (!metaRich) buildQuality(j) // the quick list was poor: the complete one replaces it
-            val tu = j.optString("thumbnail")
-            if (tu.isNotEmpty()) thumbUrl = tu
-            if (ui.thumb.drawable == null && tu.isNotEmpty()) {
-                withContext(Dispatchers.IO) { bitmap(tu) }?.let { ui.thumb.setImageBitmap(it) }
-            }
-        } catch (e: Exception) {
-            if (g == gen && !metaReady) ui.metaView.text = getString(R.string.couldn_t_read_details, msgOf(e, getString(R.string.err_unknown)))
-        }
+        if (len > 1 && g == gen && duration == 0) { duration = len; onDurationKnown(); buildQuality(null) }
     }
 }
 
@@ -235,7 +230,8 @@ internal fun MainActivity.lengthOf(l: String): Int {
 
 /** Downloads a picture; [maxWidth] > 0 shrinks it while decoding, so a list of thumbnails stays light. */
 internal fun MainActivity.bitmap(u: String, maxWidth: Int = 0): Bitmap? = runCatching {
-    URL(u).openStream().use { input ->
+    val c = URL(u).openConnection().apply { connectTimeout = 6000; readTimeout = 8000 }
+    c.getInputStream().use { input ->
         if (maxWidth <= 0) return@runCatching BitmapFactory.decodeStream(input)
         val bytes = input.readBytes()
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -366,8 +362,18 @@ internal fun MainActivity.enqueueFromSheet(force: Boolean = false, audioOnly: Bo
     val dir = File(DL.tasksRoot(), UUID.randomUUID().toString()).apply { mkdirs() }
     val bmp = (ui.thumb.drawable as? BitmapDrawable)?.bitmap
     val ready = infoFile?.takeIf { it.exists() }
-    // Reuse a finished read; otherwise wait for the read already running (the video is never read twice).
-    val t = DL.Task(DL.nextId++, link, ui.titleView.text.toString(), bmp, o, if (ready == null) infoJob else null, ready, dir)
+    // Reuse a finished read; otherwise wait for the read that is running, or start the quick one when
+    // the list came from the player API (the video is never read twice).
+    val job = if (ready == null) {
+        val read = infoJob ?: DL.quickInfo(link)
+        DL.scope.async(Dispatchers.IO) {
+            val f = runCatching { read.await() }.getOrNull()
+            // the quick read lists one player's streams: when the exact stream that was chosen is not
+            // among them, or it failed, the complete read looks for it
+            if (f != null && (q.fid.isEmpty() || lists(f, q.fid))) f else DL.info(link).await()
+        }
+    } else null
+    val t = DL.Task(DL.nextId++, link, ui.titleView.text.toString(), bmp, o, job, ready, dir)
     t.thumbUrl = thumbUrl.ifEmpty { youTubeThumb(link) }
     t.duration = duration
     t.est = est
@@ -403,9 +409,17 @@ internal fun MainActivity.prefChoice(): QOpt = when (prefs.getInt("quality", 0).
     else -> vq(2160)
 }
 
-/** Builds the list from the streams the video really has (or a default list while loading). */
+/**
+ * Builds the list from the streams the video really has (or a default list with estimated sizes while
+ * nothing is read). A list that is not better than the one on screen is left alone, so a late answer
+ * never takes the sheet back to an emptier list.
+ */
 internal fun MainActivity.buildQuality(j: JSONObject?) {
-    val all = Qualities.streams(j?.optJSONArray("formats"), duration)
+    val formats = j?.optJSONArray("formats")
+    val rank = rankOf(formats)
+    if (rank < listRank || (rank == listRank && rank > 0)) return
+    listRank = rank
+    val all = Qualities.streams(formats, duration)
     val videos = all.filter { it.hasVideo }
     val audios = all.filter { it.hasAudio && !it.hasVideo }
     // streaming (m3u8) and "Premium" variants are not what a standard row downloads: they are left out of its size
@@ -417,10 +431,14 @@ internal fun MainActivity.buildQuality(j: JSONObject?) {
         val best = Qualities.pick(clean, h)
         var size = if (best == null) 0L else best.size + if (best.hasAudio) 0L else audioSize
         if (size > 0 && duration > 0) size = minOf(size, duration * (capMbps[h] ?: 80) * 125_000L) // sanity cap
+        // nothing read yet: what such a video usually takes, so the list is not without sizes
+        val est = best == null && duration > 1
+        if (est) size = duration.toLong() * ((estKbps[h] ?: 17000) + 128) * 125L
         val (t, d) = vTitle(h)
-        list += QOpt("v$h", t, d, size, false, h, "m4a", "", getString(R.string.section_video))
+        list += QOpt("v$h", t, d, size, false, h, "m4a", "", getString(R.string.section_video), est = est)
     }
-    list += QOpt("a_m4a", getString(R.string.q_audio_m4a), getString(R.string.q_audio_m4a_desc), audioSize, true, 0, "m4a", "", getString(R.string.section_audio))
+    val m4a = if (audioSize > 0) audioSize else duration * 16_000L
+    list += QOpt("a_m4a", getString(R.string.q_audio_m4a), getString(R.string.q_audio_m4a_desc), m4a, true, 0, "m4a", "", getString(R.string.section_audio), est = audioSize <= 0)
     list += QOpt("a_mp3_128", getString(R.string.q_mp3_128), getString(R.string.q_mp3_128_desc), duration * 16000L, true, 0, "mp3", "128K", getString(R.string.section_audio))
     list += QOpt("a_mp3_320", getString(R.string.q_mp3_320), getString(R.string.q_mp3_320_desc), duration * 40000L, true, 0, "mp3", "320K", getString(R.string.section_audio))
     // every stream the video really has, so any quality can be chosen
@@ -526,7 +544,7 @@ internal fun MainActivity.clipFraction(): Double {
 internal fun MainActivity.refreshSizes() {
     if (!uiReady()) return
     val f = clipFraction()
-    for (r in qualityRows) r.size.text = if (r.q.size > 0) (if (f < 0.999) "≈ " else "") + fmtSize((r.q.size * f).toLong()) else "—"
+    for (r in qualityRows) r.size.text = if (r.q.size > 0) (if (r.q.est || f < 0.999) "≈ " else "") + fmtSize((r.q.size * f).toLong()) else "—"
     val q = qOpts.firstOrNull { it.key == selKey }
     ui.sizeNote.text = when {
         q == null || q.size <= 0 -> ""
@@ -535,27 +553,110 @@ internal fun MainActivity.refreshSizes() {
     }
 }
 
+/** Whether the read in [f] lists the stream [fid]. */
+private fun lists(f: File, fid: String): Boolean = runCatching {
+    val formats = JSONObject(f.readText()).optJSONArray("formats") ?: return@runCatching false
+    (0 until formats.length()).any { formats.optJSONObject(it)?.optString("format_id") == fid }
+}.getOrDefault(false)
+
+/**
+ * How much a format list can be trusted: 0 nothing read yet, 1 a list with too little in it,
+ * 2 several heights and sound.
+ */
+internal fun MainActivity.rankOf(formats: JSONArray?): Int {
+    if (formats == null || formats.length() == 0) return 0
+    val all = Qualities.streams(formats, duration)
+    val videos = all.filter { it.hasVideo }
+    val audios = all.filter { it.hasAudio && !it.hasVideo }
+    return if (audios.isNotEmpty() && videos.map { it.res }.distinct().size >= 3) 2 else 1
+}
+
 /**
  * Fast path (about a second): YouTube's player API gives the length, title and every quality with exact sizes.
- * When it has no answer, the list is filled by the yt-dlp read that is running anyway (see openSheet).
+ * The first answer that has a list is shown at once; the merged list follows when it is better.
  */
 internal fun MainActivity.loadFastMeta(l: String, g: Int) {
     lifecycleScope.launch {
-        val m = withContext(Dispatchers.IO) { runCatching { FastMeta.get(l) }.getOrNull() }
+        val m = withContext(Dispatchers.IO) {
+            runCatching { FastMeta.get(l) { first -> lifecycleScope.launch { if (g == gen) showMeta(first, g) } } }.getOrNull()
+        }
         if (g != gen || m == null) return@launch
-        metaReady = true
-        metaRich = m.rich
-        m.title.takeIf { it.isNotEmpty() }?.let { ui.titleView.text = it }
-        if (m.duration > 1) { duration = m.duration; onDurationKnown() }
-        ui.metaView.text = if (duration > 0) getString(R.string.length_x, fmt(duration)) else getString(R.string.live_or_unknown_length)
-        buildQuality(JSONObject().put("formats", m.formats))
-        if (m.thumb.isNotEmpty()) {
-            thumbUrl = m.thumb
-            if (ui.thumb.drawable == null) {
-                withContext(Dispatchers.IO) { bitmap(m.thumb) }?.let { if (g == gen) ui.thumb.setImageBitmap(it) }
+        showMeta(m, g)
+    }
+}
+
+/** The list from YouTube's player API is on screen. */
+internal fun MainActivity.showMeta(m: FastMeta.Meta, g: Int) {
+    metaReady = true
+    m.title.takeIf { it.isNotEmpty() }?.let { ui.titleView.text = it }
+    if (m.duration > 1) { duration = m.duration; onDurationKnown() }
+    ui.metaView.text = if (duration > 0) getString(R.string.length_x, fmt(duration)) else getString(R.string.live_or_unknown_length)
+    buildQuality(JSONObject().put("formats", m.formats))
+    if (m.thumb.isNotEmpty()) {
+        thumbUrl = m.thumb
+        if (ui.thumb.drawable == null) lifecycleScope.launch {
+            val bmp = withContext(Dispatchers.IO) { bitmap(m.thumb) }
+            if (bmp != null && g == gen) ui.thumb.setImageBitmap(bmp)
+        }
+    }
+}
+
+/**
+ * yt-dlp reads the video when the player API has not answered in two and a half seconds: the quick
+ * read first (one client, a few seconds), the complete one only when that gave nothing good.
+ */
+internal fun MainActivity.loadInfo(l: String, g: Int) {
+    lifecycleScope.launch {
+        delay(2500)
+        if (g != gen || listRank >= 2) return@launch
+        val t0 = System.currentTimeMillis()
+        val quick = DL.quickInfo(l).also { infoJob = it }
+        val qr = runCatching { quick.await() }
+        if (g != gen) return@launch
+        val qf = qr.getOrNull()
+        if (qf != null) {
+            Log.i("YtClip", "sheet: the quick read answered in ${System.currentTimeMillis() - t0} ms")
+            if (showInfo(qf, g)) return@launch
+        } else {
+            Log.i("YtClip", "sheet: the quick read failed after ${System.currentTimeMillis() - t0} ms: ${qr.exceptionOrNull()?.message}")
+            if (infoJob === quick) infoJob = null
+        }
+        if (listRank >= 2) return@launch // the player API answered while yt-dlp was reading
+        val t1 = System.currentTimeMillis()
+        val full = DL.info(l).also { infoJob = it }
+        val fr = runCatching { full.await() }
+        if (g != gen) return@launch
+        val ff = fr.getOrNull()
+        if (ff != null) {
+            Log.i("YtClip", "sheet: the complete read answered in ${System.currentTimeMillis() - t1} ms")
+            showInfo(ff, g)
+        } else {
+            Log.i("YtClip", "sheet: the complete read failed after ${System.currentTimeMillis() - t1} ms: ${fr.exceptionOrNull()?.message}")
+            if (infoJob === full) infoJob = null
+            if (!metaReady) {
+                val why = fr.exceptionOrNull()?.let { msgOf(it, getString(R.string.err_unknown)) } ?: getString(R.string.err_unknown)
+                ui.metaView.text = getString(R.string.couldn_t_read_details, why)
             }
         }
     }
+}
+
+/** The list yt-dlp read is on screen; true when it lists several heights and sound. */
+internal suspend fun MainActivity.showInfo(f: File, g: Int): Boolean {
+    val j = withContext(Dispatchers.IO) { runCatching { JSONObject(f.readText()) }.getOrNull() } ?: return false
+    infoFile = f
+    val d = j.optInt("duration", 0)
+    if (d > 1) { duration = d; onDurationKnown() }
+    j.optString("title").takeIf { it.isNotEmpty() }?.let { ui.titleView.text = it }
+    ui.metaView.text = if (duration > 0) getString(R.string.length_x, fmt(duration)) else getString(R.string.live_or_unknown_length)
+    buildQuality(j)
+    val tu = j.optString("thumbnail")
+    if (tu.isNotEmpty()) thumbUrl = tu
+    if (ui.thumb.drawable == null && tu.isNotEmpty()) lifecycleScope.launch {
+        val bmp = withContext(Dispatchers.IO) { bitmap(tu) }
+        if (bmp != null && g == gen) ui.thumb.setImageBitmap(bmp)
+    }
+    return listRank >= 2
 }
 
 internal fun MainActivity.onDurationKnown() {

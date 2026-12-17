@@ -94,6 +94,7 @@
     <string name="detail_tags">Tags</string>
     <string name="detail_type">Type</string>
     <string name="details">Détails</string>
+    <string name="details_taking_long">Le site n\'a pas encore répondu. Vérifiez votre connexion : vous pouvez quand même essayer de télécharger.</string>
     <string name="dismiss">Ignorer</string>
     <string name="don_t_record_downloads">Ne pas enregistrer les téléchargements</string>
     <string name="done">Terminé</string>
@@ -405,6 +406,7 @@
     <string name="site_invalid">Ce nom ou cette adresse de site n\'est pas valide.</string>
     <string name="site_name">Nom</string>
     <string name="site_removed">%1$s supprimé</string>
+    <string name="sizes_are_estimates">Les tailles sont des estimations</string>
     <string name="skip_certificate_checks">Ignorer la vérification des certificats</string>
     <string name="skip_sponsors">Ignorer les segments sponsorisés (SponsorBlock)</string>
     <string name="slower_but_cuts_exactly">Plus lent, mais coupe exactement aux moments choisis</string>
