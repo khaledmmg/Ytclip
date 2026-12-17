@@ -20,6 +20,7 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.text.InputType
 import android.text.TextUtils
+import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.Menu
@@ -195,6 +196,7 @@ internal class Renderer(private val host: MainActivity) {
             }
             answer
         } catch (e: Core.Failure) {
+            Log.e("YtClip", "the core did not answer: ${e.reason}")
             host.say(e.reason)
             JSONObject()
         }
@@ -227,7 +229,10 @@ internal class Renderer(private val host: MainActivity) {
 
     /** Tells the core what the user did with the element [id]. */
     private fun event(id: String, ev: String, value: Any? = null) {
-        if (quiet > 0) return
+        if (quiet > 0) {
+            if (id == "video") Log.i("YtClip", "player: said nothing ($ev): a screen is being drawn")
+            return
+        }
         val args = JSONObject().put("op", "event").put("id", id).put("ev", ev)
         if (value != null && value !== JSONObject.NULL) args.put("v", value)
         show(ask(args))

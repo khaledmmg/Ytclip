@@ -55,6 +55,7 @@ internal class PlayerView(
     private var fixed = 0 to 0      // the size the surface was given for the picture
     private var lastAt = -1         // where the last look found the picture
     private var still = 0           // how many looks in a row found it where the one before did
+    private var looks = 0           // how many looks there were
 
     private val update = object : Runnable {
         override fun run() {
@@ -65,6 +66,7 @@ internal class PlayerView(
             if (runs) {
                 if (at == lastAt) still++ else { still = 0; lastAt = at }
                 if (still == 4) log("stuck at $at ms")
+                if (looks++ % 4 == 0) log("at $at ms, playing, ${runCatching { p.duration }.getOrDefault(-1)} ms long")
                 send("state", state())
             } else if (lastAt != -2) {
                 lastAt = -2
@@ -128,7 +130,11 @@ internal class PlayerView(
      * what it found out late must not reach the file that is played now.
      */
     private fun send(ev: String, v: JSONObject) {
-        if (isAttachedToWindow) report(id, ev, v) else log("said nothing (${ev}): not in the window")
+        if (!isAttachedToWindow) {
+            log("said nothing (${ev}): not in the window")
+            return
+        }
+        runCatching { report(id, ev, v) }.onFailure { log("could not say $ev: ${it.javaClass.simpleName}: ${it.message}") }
     }
 
     /** Opens the file on the (new) surface. */
@@ -147,7 +153,7 @@ internal class PlayerView(
             }
             p.setOnPreparedListener { if (p === mp) prepared(p) }
             p.setOnSeekCompleteListener { if (p === mp) send("state", state()) }
-            p.setOnCompletionListener { if (p === mp) post { log("ended"); send("state", state(ended = true)) } }
+            p.setOnCompletionListener { if (p === mp) post { log("ended at ${runCatching { p.currentPosition }.getOrDefault(-1)} ms"); send("state", state(ended = true)) } }
             p.setOnErrorListener { _, what, extra ->
                 if (p === mp) post { log("error $what/$extra"); send("state", JSONObject().put("error", "player")) }
                 true

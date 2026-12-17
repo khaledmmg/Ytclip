@@ -177,8 +177,11 @@ echo "== A file for the library"
 # A clip that is too short, or that holds only a few pictures (a screen that does not change gives the
 # recorder nothing to take), is no file to judge a player with: it is taken again.
 
-# What a clip holds: its length in seconds, how many pictures it has, and how many of them begin a new
-# picture (the others only change the one before).
+# What a clip holds: its length in seconds, how many pictures it has, how many of them begin a new
+# picture (the others only change the one before), what its timeline adds up to, how many tracks it
+# has and of what kind (v for pictures, a for sound), where its first and its last picture lie on
+# that timeline, and where an edit list says they start. A recording whose pictures all lie in the
+# first moments would play, but the player could not say where it is.
 clip_info() {
     python3 - "$1" <<'PY' || true
 import struct, sys
@@ -200,12 +203,20 @@ def boxes(start, end):
         pos += size
 
 found = {}
+tracks = []
+track = None
 def walk(start, end):
+    global track
     for kind, a, b in boxes(start, end):
-        if kind in ("moov", "trak", "mdia", "minf", "stbl"):
+        if kind == "trak":
+            track = {}
+            tracks.append(track)
+            walk(a, b)
+            track = None
+        elif kind in ("moov", "mdia", "minf", "stbl", "edts"):
             walk(a, b)
         else:
-            found.setdefault(kind, []).append(a)
+            (found if track is None else track).setdefault(kind, []).append(a)
 walk(0, len(data))
 seconds = 0
 for a in found.get("mvhd", []):
@@ -215,9 +226,50 @@ for a in found.get("mvhd", []):
         scale, length = struct.unpack(">IQ", data[a + 20:a + 32])
     if scale:
         seconds = max(seconds, length // scale)
-pictures = max([struct.unpack(">I", data[a + 8:a + 12])[0] for a in found.get("stsz", [])] or [0])
-begins = max([struct.unpack(">I", data[a + 4:a + 8])[0] for a in found.get("stss", [])] or [0])
-print(seconds, pictures, begins)
+def entries(where, kind, at):
+    return max([struct.unpack(">I", data[a + at:a + at + 4])[0] for a in where.get(kind, [])] or [0])
+pictures = max([entries(t, "stsz", 8) for t in tracks] or [0])
+begins = max([entries(t, "stss", 4) for t in tracks] or [0])
+
+def seconds_of(ticks, scale):
+    return round(ticks / scale, 2) if scale else 0
+
+timeline = 0
+first = last = edit = 0
+kinds = ""
+for t in tracks:
+    kinds += "".join(data[a + 8:a + 12].decode("latin1")[0] if data[a + 8:a + 12] in (b"vide", b"soun") else "?" for a in t.get("hdlr", []))
+    if entries(t, "stsz", 8) < pictures:
+        continue
+    scale = 0
+    for a in t.get("mdhd", []):
+        if data[a] == 0:
+            scale = struct.unpack(">I", data[a + 12:a + 16])[0]
+        else:
+            scale = struct.unpack(">I", data[a + 20:a + 24])[0]
+    # the decode times of the samples, and the offsets that turn them into presentation times
+    dts = []
+    for a in t.get("stts", []):
+        n, d = struct.unpack(">II", data[a + 8:a + 16])
+        dts += [d] * min(n, 100000)
+    # an entry of the offsets is a count of samples and the offset of each of them
+    offs = []
+    for a in t.get("ctts", []):
+        n = struct.unpack(">I", data[a + 8:a + 12])[0]
+        o = struct.unpack(">I" if data[a] == 0 else ">i", data[a + 12:a + 16])[0]
+        offs += [o] * min(n, 100000)
+    if not dts or not scale:
+        continue
+    at = 0
+    pts = []
+    for i, d in enumerate(dts):
+        pts.append(at + (offs[i] if i < len(offs) else 0))
+        at += d
+    for a in t.get("elst", []):
+        # an entry is a duration and the time of the track it starts at (signed)
+        edit = struct.unpack(">i", data[a + 12:a + 16])[0] if data[a] == 0 else struct.unpack(">q", data[a + 16:a + 24])[0]
+    timeline, first, last, edit = seconds_of(at, scale), seconds_of(pts[0], scale), seconds_of(pts[-1], scale), seconds_of(edit, scale)
+print(seconds, pictures, begins, timeline, len(tracks), kinds or "-", first, last, edit)
 PY
 }
 
@@ -250,7 +302,7 @@ for attempt in 1 2 3; do
     adb shell am start -n com.khaledmmg.ytclip/.MainActivity >/dev/null 2>&1 || true
     if adb pull "$rec" "$dir/ytclip-record.mp4" >/dev/null 2>&1 && [ -s "$dir/ytclip-record.mp4" ]; then
         info=$(clip_info "$dir/ytclip-record.mp4")
-        say "The clip recorded (attempt $attempt): $info (seconds, pictures, pictures that begin a new one)"
+        say "The clip recorded (attempt $attempt): $info (seconds, pictures, pictures that begin a new one, its timeline, tracks and kinds, first picture, last picture, where an edit list starts it)"
         secs=""
         pics=""
         read -r secs pics begins <<<"$info" || true
@@ -572,6 +624,10 @@ tap_until resource-id "$ID/trimSwitch" resource-id "$ID/trimBox" shown \
 tap_until resource-id "$ID/subsSwitch" resource-id "$ID/subsBox" shown \
     "The subtitle switch of the download sheet does not show its settings." 3
 alive "the download sheet"
+# What the sheet found out about the video: how long the player API and each yt-dlp read took. It is
+# a notice, not a check (the site may refuse a runner), so a slow sheet can be seen without the log.
+sleep 8
+annotate notice "install test: what the sheet read" "$(adb logcat -d -s YtClip:I 2>/dev/null | tr -d '\r' | grep -E "meta:|sheet:" | tail -n 14 | cut -c1-220)"
 # Back closes the sheet.
 adb shell input keyevent KEYCODE_BACK
 sleep 2
@@ -589,7 +645,7 @@ alive "the Downloads tab"
 # What the player wrote to the log of the device, what the media service says about it, and what the
 # media classes of the device complained about.
 player_log() {
-    adb logcat -d -s YtClip:I 2>/dev/null | tr -d '\r' | grep -i "player" | tail -n 12 | cut -c1-200
+    adb logcat -d -s YtClip:I 2>/dev/null | tr -d '\r' | grep -i "player" | tail -n 24 | cut -c1-200
     echo "--- the media service:"
     adb shell dumpsys media.player 2>/dev/null | tr -d '\r' | grep -A 14 "pid(" | head -n 18 | cut -c1-200
     echo "--- the media classes:"
