@@ -107,6 +107,9 @@ internal class Renderer(private val host: MainActivity) {
     /** The bars that are being slid by the user: the tree must not put their value back meanwhile. */
     private val sliding = WeakHashMap<SeekBar, Boolean>()
 
+    /** The picture each button shows, to change it only when the tree asks for another one. */
+    private val icons = WeakHashMap<View, Int>()
+
     /** The tab the old layout shows, to do what that tab needs when it opens. */
     private var legacyTab = ""
 
@@ -477,36 +480,55 @@ internal class Renderer(private val host: MainActivity) {
     }
 
     /**
-     * A button: its text, its icon or both. The icon is drawn in the colour of the text (`fg`), or
-     * in the colour of the theme when the button has no text. A `button` without a `tap` is drawn
-     * but does nothing, so a bar that should not answer the first time can be drawn with the buttons
-     * it will show.
+     * A new view for a button: a picture when it has no text, a button of the theme when it has.
+     * A `button` without a `tap` is drawn but does nothing, so a bar that should not answer the
+     * first time can be drawn with the buttons it will show.
      */
     private fun button(node: JSONObject): View {
-        val label = node.optString("text", "")
-        val icon = Res.drawables[node.optString("icon", "")] ?: 0
-        val desc = node.optString("desc", "")
-        val borderless = node.optString("bg", "") == "borderless"
-        if (label.isEmpty()) {
+        if (node.optString("text", "").isEmpty()) {
             return ImageButton(host).apply {
-                setImageResource(icon)
                 scaleType = ImageView.ScaleType.CENTER_INSIDE
-                if (desc.isNotEmpty()) contentDescription = desc
-                if (node.has("fg")) imageTintList = ColorStateList.valueOf(color(node.get("fg")))
+                showButton(this, node)
             }
         }
         // The text button of the theme (no background) or the filled button of the theme.
-        val style = if (borderless) androidx.appcompat.R.attr.borderlessButtonStyle else 0
+        val style = if (node.optString("bg", "") == "borderless") androidx.appcompat.R.attr.borderlessButtonStyle else 0
         return MaterialButton(host, null, style).apply {
-            text = label
-            if (icon != 0) setIconResource(icon)
-            if (desc.isNotEmpty()) contentDescription = desc
-            if (node.has("size")) setTextSize(TypedValue.COMPLEX_UNIT_SP, node.getDouble("size").toFloat())
             isAllCaps = false
             minWidth = 0
             minimumWidth = 0
             minHeight = 0
             minimumHeight = 0
+            showButton(this, node)
+        }
+    }
+
+    /**
+     * Makes the button [view] show what [node] says: its text, its icon or both, and what it is
+     * called. The icon is drawn in the colour of the text (`fg`), or in the colour of the theme when
+     * the button has no text. The tree is applied again whenever the node changes, so a button
+     * whose text or picture changes (the speed of the player, play and pause) follows the tree.
+     */
+    private fun showButton(view: View, node: JSONObject) {
+        val label = node.optString("text", "")
+        val icon = Res.drawables[node.optString("icon", "")] ?: 0
+        val desc = node.optString("desc", "")
+        val shown = icons[view] ?: 0
+        if (view is ImageButton) {
+            if (shown != icon) {
+                view.setImageResource(icon)
+                icons[view] = icon
+            }
+            view.contentDescription = if (desc.isEmpty()) null else desc
+            if (node.has("fg")) view.imageTintList = ColorStateList.valueOf(color(node.get("fg")))
+        } else if (view is MaterialButton) {
+            if (view.text.toString() != label) view.text = label
+            if (shown != icon) {
+                if (icon == 0) view.setIcon(null) else view.setIconResource(icon)
+                icons[view] = icon
+            }
+            if (desc.isNotEmpty()) view.contentDescription = desc
+            if (node.has("size")) view.setTextSize(TypedValue.COMPLEX_UNIT_SP, node.getDouble("size").toFloat())
         }
     }
 
@@ -538,6 +560,7 @@ internal class Renderer(private val host: MainActivity) {
         }
         touch(view, node, id)
         when (kind) {
+            "button" -> showButton(view, node)
             "text" -> {
                 if (id == "playerPos") {
                     val was = (view as TextView).text.toString()
