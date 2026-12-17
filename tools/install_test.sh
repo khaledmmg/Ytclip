@@ -315,11 +315,36 @@ if [ -z "$clip" ]; then
     fail "The emulator did not record a clip that is long enough for the test." "the last clip: ${info:-none}
 $(adb shell ls -l "$rec" 2>&1 | tr -d '\r' || true)"
 fi
+# When the runner has ffmpeg, the player gets a clip made with it instead of the recording: a test
+# pattern of fifteen pictures a second, a new picture every second, twenty seconds long and without
+# sound. Its pictures lie where they say they do, which a recording of the emulator's screen need not.
+made=""
+if command -v ffmpeg >/dev/null 2>&1; then
+    if ffmpeg -hide_banner -loglevel error -y -f lavfi -i "testsrc=size=320x240:rate=15:duration=20" \
+        -c:v libx264 -preset veryfast -profile:v baseline -pix_fmt yuv420p -g 15 -bf 0 -movflags +faststart \
+        "$dir/ytclip-made.mp4" >/dev/null 2>&1 && [ -s "$dir/ytclip-made.mp4" ]; then
+        made="$dir/ytclip-made.mp4"
+        info=$(clip_info "$made")
+        say "The clip made with ffmpeg: $info (seconds, pictures, pictures that begin a new one, its timeline, tracks and kinds, first picture, last picture, where an edit list starts it)"
+        secs=""
+        pics=""
+        read -r secs pics begins <<<"$info" || true
+        if [ "${secs:-0}" -ge 12 ] && [ "${pics:-0}" -ge 60 ]; then clip=$info; else made=""; fi
+    else
+        say "ffmpeg made no clip: the player gets the recording."
+    fi
+else
+    say "The runner has no ffmpeg: the player gets the recording."
+fi
 adb shell rm -f /sdcard/Movies/ytclip-test.mp4 >/dev/null 2>&1 || true
 inserted=$(adb shell content insert --uri content://media/external/video/media \
     --bind relative_path:s:Movies/YtClip/ --bind _display_name:s:ytclip-test.mp4 \
     --bind mime_type:s:video/mp4 --bind owner_package_name:s:com.khaledmmg.ytclip 2>&1 | tr -d '\r' || true)
-adb shell "cat $rec > /sdcard/Movies/YtClip/ytclip-test.mp4" >/dev/null 2>&1 || true
+if [ -n "$made" ]; then
+    adb push "$made" /sdcard/Movies/YtClip/ytclip-test.mp4 >/dev/null 2>&1 || true
+else
+    adb shell "cat $rec > /sdcard/Movies/YtClip/ytclip-test.mp4" >/dev/null 2>&1 || true
+fi
 adb shell content call --uri content://media/external --method scan_file \
     --arg /sdcard/Movies/YtClip/ytclip-test.mp4 >/dev/null 2>&1 || true
 sleep 2
