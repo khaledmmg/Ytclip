@@ -252,15 +252,9 @@ internal fun MainActivity.fileMenu(f: Item) {
         }.show()
 }
 
-/** Plays a file in the app's own player; another app is used when this device cannot play it. */
+/** Plays a file in the app's own player, which the core puts over the screens. */
 internal fun MainActivity.playFile(f: Item) {
-    runCatching {
-        startActivity(
-            Intent(this, PlayerActivity::class.java).setData(f.uri)
-                .putExtra(PlayerActivity.EXTRA_TITLE, f.name.substringBeforeLast('.'))
-                .putExtra(PlayerActivity.EXTRA_MIME, f.mime)
-        )
-    }.onFailure { openUri(f.uri, f.mime) }
+    tree.play(f.uri.toString(), f.name.substringBeforeLast('.'), f.mime)
 }
 
 /** Name, type, size, length, resolution, bitrate, date, folder and the tags inside the file. */

@@ -94,6 +94,7 @@
     <string name="detail_tags">टैग</string>
     <string name="detail_type">प्रकार</string>
     <string name="details">विवरण</string>
+    <string name="details_taking_long">साइट से अभी तक कोई जवाब नहीं। अपना कनेक्शन जाँचें — आप फिर भी डाउनलोड की कोशिश कर सकते हैं।</string>
     <string name="dismiss">खारिज करें</string>
     <string name="don_t_record_downloads">डाउनलोड रिकॉर्ड न करें</string>
     <string name="done">पूर्ण</string>
@@ -405,6 +406,7 @@
     <string name="site_invalid">यह मान्य साइट नाम या पता नहीं है।</string>
     <string name="site_name">नाम</string>
     <string name="site_removed">%1$s हटाया गया</string>
+    <string name="sizes_are_estimates">आकार अनुमानित हैं</string>
     <string name="skip_certificate_checks">प्रमाणपत्र जाँच छोड़ें</string>
     <string name="skip_sponsors">प्रायोजित हिस्से छोड़ें (SponsorBlock)</string>
     <string name="slower_but_cuts_exactly">धीमा, लेकिन आपके समय पर सटीक काटता है</string>

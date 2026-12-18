@@ -94,6 +94,7 @@
     <string name="detail_tags">Etiquetas</string>
     <string name="detail_type">Tipo</string>
     <string name="details">Detalles</string>
+    <string name="details_taking_long">El sitio aún no ha respondido. Comprueba tu conexión: aun así puedes probar a descargar.</string>
     <string name="dismiss">Descartar</string>
     <string name="don_t_record_downloads">No registrar las descargas</string>
     <string name="done">Hecho</string>
@@ -405,6 +406,7 @@
     <string name="site_invalid">Ese no es un nombre o una dirección de sitio válidos.</string>
     <string name="site_name">Nombre</string>
     <string name="site_removed">Se eliminó %1$s</string>
+    <string name="sizes_are_estimates">Los tamaños son estimaciones</string>
     <string name="skip_certificate_checks">Omitir la comprobación de certificados</string>
     <string name="skip_sponsors">Omitir segmentos patrocinados (SponsorBlock)</string>
     <string name="slower_but_cuts_exactly">Más lento, pero corta exactamente en tus tiempos</string>

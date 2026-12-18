@@ -121,7 +121,7 @@ El tema, el color de acento y las animaciones se eligen con el botón de la pale
 - **Mantén el motor actualizado** (Ajustes → Motor de descarga). Las versiones recientes de yt-dlp también corrigen un problema de seguridad relacionado con aria2c.
 
 ### Cómo funciona
-La interfaz (`MainActivity` y sus archivos de funciones) se comunica con `DL`, un motor para todo el proceso que gestiona la cola, la caché de metadatos, los reintentos, las cookies y el guardado en MediaStore. `DL` ejecuta **youtubedl-android** (yt-dlp + Python + QuickJS) con **FFmpeg** y **aria2c**, y mantiene vivo un servicio en primer plano mientras hay descargas. Como el motor vive durante todo el proceso, girar el teléfono o cambiar el tema nunca interrumpe una descarga. La lista de calidades se lee directamente de la API del reproductor de YouTube, con los mismos clientes de reproductor que yt-dlp usa por defecto, y una única lectura de yt-dlp, compartida por el panel y la descarga, proporciona los flujos exactos.
+La interfaz (`MainActivity` y sus archivos de funciones) se comunica con `DL`, un motor para todo el proceso que gestiona la cola, la caché de metadatos, los reintentos, las cookies y el guardado en MediaStore. `DL` ejecuta **youtubedl-android** (yt-dlp + Python + QuickJS) con **FFmpeg** y **aria2c**, y mantiene vivo un servicio en primer plano mientras hay descargas. Como el motor vive durante todo el proceso, girar el teléfono o cambiar el tema nunca interrumpe una descarga. La lista de calidades se lee directamente de la API del reproductor de YouTube, con los mismos clientes de reproductor que yt-dlp usa por defecto, y una única lectura de yt-dlp, compartida por el panel y la descarga, proporciona los flujos exactos. La pestaña de ajustes y el reproductor integrado los describe el núcleo de Rust como un árbol de elementos y los dibuja `Renderer.kt`; cada toque vuelve al núcleo.
 
 ```
 app/src/main/java/com/khaledmmg/ytclip/
@@ -129,9 +129,10 @@ app/src/main/java/com/khaledmmg/ytclip/
   BrowseTab.kt         navegador, sugerencias de búsqueda, diálogos de tema y cuenta
   DownloadSheet.kt     lista de calidades, herramientas de recorte, subtítulos, ajustes predefinidos, listas de reproducción
   DownloadsPane.kt     listas de cola y biblioteca (RecyclerView + DiffUtil), acciones de archivo, medidor de velocidad
-  SettingsPane.kt      pantalla de ajustes y sus diálogos
-  PlayerActivity.kt    reproductor integrado (MediaPlayer + SurfaceView)
-  Done.kt, Sites.kt, Stats.kt   memoria de vídeos descargados, sitios personalizados, estadísticas y exportación CSV
+  Renderer.kt          dibuja las pantallas y el reproductor que describe el núcleo de Rust
+  PlayerView.kt        la imagen del reproductor integrado (MediaPlayer + SurfaceView)
+  Core.kt, Res.kt      el puente con el núcleo de Rust; los recursos que nombra (los escribe tools/gen_res.py)
+  Done.kt, Sites.kt    memoria de vídeos descargados, sitios personalizados
   Ui.kt                pequeños ayudantes de interfaz
   Downloader.kt        objeto DL: control de la cola, servicio en primer plano, cookies, arranque y actualización del motor
   QueueStore.kt        guardado y restauración de la cola, limpieza de restos
@@ -141,13 +142,17 @@ app/src/main/java/com/khaledmmg/ytclip/
   MediaStoreSave.kt    escritura del archivo terminado en Movies/ o Music/
   Notifier.kt          notificaciones de progreso y de «guardado»
   KeepAliveService.kt  servicio en primer plano
-  Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
+  ResumeJob.kt         vuelve a arrancar el motor cuando el proceso fue eliminado o el teléfono se reinició
+  Background.kt        exención de la optimización de batería
+  Presets.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
 app/src/test/          pruebas unitarias de los ayudantes puros (se ejecutan con ./gradlew testDebugUnitTest)
 app/src/engine/        el motor: Rust a través de JNI, con la referencia de Kotlin como alternativa
 tools/verify_apk.py    comprobaciones del APK que ejecuta tools/ci.sh
 tools/ci.sh           el único comando que ejecuta CI: comprobaciones, motor de Rust, APK de depuración o de versión
 tools/gen_strings.py   escribe values/strings.xml y values-<idioma>/strings.xml (diez idiomas) desde tools/strings/*.tsv
-rust/ytclip-engine/    el puerto en Rust de la referencia y su puente JNI
+tools/gen_res.py       escribe Res.kt y res/values/ids.xml a partir de los ids y textos que usa el núcleo de Rust
+tools/install_test.sh  instala el APK en un emulador o dispositivo y comprueba que sus pantallas se abren
+rust/ytclip-engine/    el puerto en Rust de la referencia y su puente JNI; core/screen/ describe las pantallas
 ```
 
 ### Privacidad
@@ -172,6 +177,10 @@ YtClip no está afiliado, respaldado ni patrocinado por YouTube ni por ningún o
 YtClip es software libre bajo la [Licencia Pública General de GNU v3.0](LICENSE). Las licencias de los componentes incluidos se enumeran en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ### Registro de cambios (recientes)
+- **13.3** — el reproductor integrado lo describe el núcleo de Rust igual que la pestaña de ajustes y lo dibuja el mismo renderizador sobre las demás pantallas (reproducir y pausar, la posición, la velocidad, los controles, pantalla completa, compartir); al salir de la aplicación el archivo se pausa y al volver continúa, y Atrás cierra primero el reproductor. La ventana de descarga muestra las calidades enseguida: la lista viene de la API del reproductor de YouTube, con los tamaños reales en cuanto se leen, y solo se pregunta a yt-dlp cuando esa no ha respondido.
+- **13.2** — la pestaña de ajustes y la barra con las tres pestañas las describe el núcleo de Rust como un árbol de elementos y las dibuja `Renderer.kt`; cada toque vuelve al núcleo; la prueba de instalación recorre las pantallas en un emulador.
+- **13.1** — toda regla que no es una pantalla vive en el núcleo de Rust: la cola y su archivo, los preajustes, el historial, el registro, la lista de archivos terminados, los sitios personalizados, la copia de seguridad de los ajustes y las estadísticas; Ajustes → Acerca de muestra lo que la autocomprobación del núcleo encontró al iniciar.
+- **13** — la lógica empieza a pasar a Rust: el nuevo núcleo responde a un comando JSON cada vez, leído y escrito con el lector y el escritor JSON propios de Android.
 - **12.1** — se corrige el fallo al iniciar la aplicación en la versión de lanzamiento (el reductor había eliminado código que el descargador necesita para descomprimir sus archivos); ahora los ajustes muestran el resultado de la autocomprobación del motor Rust.
 - **12.0** — versión de mantenimiento: el motor Rust integrado se reconstruyó con la biblioteca jni 0.22 más reciente; no cambia nada en pantalla.
 - **11.1** — todas las calidades aparecen en pocos segundos (la lista rápida usa ahora los mismos clientes de reproductor de YouTube que yt-dlp usa por defecto, y desaparece la segunda lectura, más lenta); miniaturas en la cola y en la biblioteca; nuevo icono de la aplicación; la interfaz está traducida a los diez idiomas más hablados (inglés, chino, hindi, español, árabe, francés, bengalí, portugués, ruso y urdu).

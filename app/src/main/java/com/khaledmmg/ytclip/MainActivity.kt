@@ -40,6 +40,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 class MainActivity : AppCompatActivity() {
 
@@ -67,19 +68,22 @@ class MainActivity : AppCompatActivity() {
     private var pasteRequest = false
     private var pasteAudio = false
     internal val suggestRun = Runnable { fetchSuggestions(ui.searchBox.text.toString().trim()) }
-    internal val previews = HashMap<String, Triple<String, Bitmap?, String>>()
-    internal val lens = HashMap<String, Int>()
+    internal val previews = ConcurrentHashMap<String, Triple<String, Bitmap?, String>>()
+    internal val lens = ConcurrentHashMap<String, Int>()
     internal var allItems = listOf<Item>()
     internal val qualityRows = ArrayList<QRow>()
     internal var fmtH = mapOf<String, Int>()                         // stream key ("f137") -> its height
     internal var filling = false
     internal val capMbps = mapOf(144 to 1, 240 to 2, 360 to 3, 480 to 5, 720 to 10, 1080 to 20, 1440 to 40, 2160 to 80)
+    // what a video of each height usually takes, in kbit/s: the sizes shown before anything is read
+    internal val estKbps = mapOf(144 to 110, 240 to 260, 360 to 620, 480 to 1050, 720 to 2100, 1080 to 4200, 1440 to 8500, 2160 to 17000)
     internal var qOpts = listOf<QOpt>()
     internal var selKey = ""
     internal var wantKey = "" // the quality the user (or a preset) asked for; the closest offered one is selected
     internal var infoJob: Deferred<File>? = null   // the read of the video's details, shared with the download
     internal var metaReady = false                 // the quick list from YouTube's player API is on screen
-    internal var metaRich = false                  // … and it lists several heights
+    internal var infoFailed = false                // every read failed: the sheet says why and stops counting
+    internal var listRank = 0                      // how much the list on screen can be trusted (see rankOf)
     internal var thumbUrl = ""                     // best thumbnail address found for the open sheet
     internal lateinit var typeFields: List<EditText>
 
@@ -126,12 +130,26 @@ class MainActivity : AppCompatActivity() {
                 .onFailure { say(getString(R.string.couldn_t_import, it.message)) }
         }
     }
-    internal val prefetch = Runnable {
-        if (DL.ready && ytRe.containsMatchIn(browseUrl)) {
-            DL.info(browseUrl)
-            Thread { runCatching { FastMeta.get(browseUrl) } }.start()
-        }
+    private val warmed = java.util.Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
+    /**
+     * Reads what the sheet shows first, before it is opened: the title and the thumbnail from
+     * YouTube's public pages, and the list with the real sizes from its player API. When that has
+     * no answer, yt-dlp reads the video with one client (a few seconds), so the sheet opens with
+     * its list ready. The complete read, which takes a minute, is left to the sheet, which starts
+     * it only when the list is poor.
+     */
+    internal fun warm(l: String) {
+        // the same video is read once, however often the page is opened or the link pasted again
+        if (!DL.ready || !ytRe.containsMatchIn(l) || !warmed.add(l)) return
+        Thread { runCatching { quickPreview(l) }.getOrNull()?.let { previews[l] = it } }.start()
+        Thread {
+            if (runCatching { FastMeta.get(l) }.getOrNull() == null) {
+                runCatching { lengthOf(l) }.getOrNull()?.takeIf { it > 1 }?.let { lens[l] = it }
+                runCatching { DL.quickInfo(l) }
+            }
+        }.start()
     }
+    internal val prefetch = Runnable { warm(browseUrl) }
 
     // =====================  lifecycle  =====================
 
@@ -165,6 +183,7 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
+                    tree.playerOpen -> tree.back() // the player lies over the screens: it closes first
                     ui.sheet.visibility == View.VISIBLE -> hideSheet()
                     selected.isNotEmpty() -> clearSelection()
                     tree.back() -> Unit // the core went back to the first tab
@@ -239,6 +258,12 @@ class MainActivity : AppCompatActivity() {
         // opening the app resets Android's foreground-service timer, so downloads stopped by the background limit continue
         if (DL.ready) DL.onAppForeground()
         tree.refresh() // rows such as the background permission may have changed while the app was away
+        if (tree.playerOpen) tree.playerResume() // a file that was playing when the app left goes on
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (treeReady() && tree.playerOpen) tree.playerPause()
     }
 
     override fun onDestroy() {
