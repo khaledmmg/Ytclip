@@ -665,18 +665,23 @@ adb shell am start -W -n com.khaledmmg.ytclip/.MainActivity -a android.intent.ac
     -d "https://www.youtube.com/watch?v=jNQXAC9IVRw" >/dev/null 2>&1 || true
 sleep 6
 shown "$ID/sheetClose" "The close button of the download sheet"
+# What the sheet found out about the video: how long the player API and each yt-dlp read took, and
+# what it says under the title. It is a notice, not a check (the site may refuse a runner), so a
+# slow sheet can be seen without the log. It is taken while the sheet is still at the top, where
+# the title stands, and when the reads are over (twenty seconds at most).
+for look in $(seq 1 20); do
+    if adb logcat -d -s YtClip:I 2>/dev/null | tr -d '\r' | grep -q "sheet: the complete read"; then break; fi
+    sleep 1
+done
+sleep 1
+dump_ui || true
+annotate notice "install test: what the sheet read" "the sheet says: $(text_of "$ID/metaView")
+$(adb logcat -d -s YtClip:I 2>/dev/null | tr -d '\r' | grep -E "meta:|sheet:" | tail -n 14 | cut -c1-220)"
 tap_until resource-id "$ID/trimSwitch" resource-id "$ID/trimBox" shown \
     "The trim switch of the download sheet does not show its settings." 6
 tap_until resource-id "$ID/subsSwitch" resource-id "$ID/subsBox" shown \
     "The subtitle switch of the download sheet does not show its settings." 3
 alive "the download sheet"
-# What the sheet found out about the video: how long the player API and each yt-dlp read took, and
-# what it says under the title. It is a notice, not a check (the site may refuse a runner), so a
-# slow sheet can be seen without the log.
-sleep 8
-dump_ui || true
-annotate notice "install test: what the sheet read" "the sheet says: $(text_of "$ID/metaView")
-$(adb logcat -d -s YtClip:I 2>/dev/null | tr -d '\r' | grep -E "meta:|sheet:" | tail -n 14 | cut -c1-220)"
 # Back closes the sheet.
 adb shell input keyevent KEYCODE_BACK
 sleep 2
