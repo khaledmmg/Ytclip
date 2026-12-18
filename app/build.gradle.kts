@@ -125,5 +125,5 @@ dependencies {
     implementation("androidx.recyclerview:recyclerview:1.4.0")
     testImplementation("junit:junit:4.13.2")
     // The unit tests read JSON. android.jar only has stubs that throw "Stub!", so the reference implementation is used.
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
 }
