@@ -37,6 +37,7 @@
     <item name="selDeleteBtn" type="id" />
     <item name="selShareBtn" type="id" />
     <item name="sortBtn" type="id" />
+    <item name="speedCard" type="id" />
     <item name="speedGraph" type="id" />
     <item name="speedSub" type="id" />
     <item name="speedValue" type="id" />

@@ -617,6 +617,7 @@ internal object Res {
         "settingsPane" to R.id.settingsPane,
         "settingsSearch" to R.id.settingsSearch,
         "sortBtn" to R.id.sortBtn,
+        "speedCard" to R.id.speedCard,
         "speedGraph" to R.id.speedGraph,
         "speedSub" to R.id.speedSub,
         "speedValue" to R.id.speedValue,

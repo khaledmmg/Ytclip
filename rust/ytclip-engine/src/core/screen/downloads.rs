@@ -144,6 +144,7 @@ impl Core {
         let avg = if m.cnt > 0 { m.sum / m.cnt } else { 0 };
         kids.push(
             N::new("card")
+                .id("speedCard")
                 .s("style", "filled")
                 .i("ms", 12)
                 .i("me", 12)
@@ -1705,7 +1706,7 @@ mod tests {
         c.0.tasks[0].bps = 2_000_000;
         // the card is there as soon as a download runs; the first half second fills it in
         let p0 = pane(&mut c);
-        assert_eq!(find(&p0, "speedValue").map(|t| t.opt_bool("show", true)), Some(true));
+        assert_eq!(find(&p0, "speedCard").map(|t| t.opt_bool("show", true)), Some(true));
         assert_eq!(find(&p0, "speedValue").map(|t| t.opt_string("text", "")), Some("0 B/s".to_string()));
         event(&mut c, "meter", "tick", "null");
         let p1 = pane(&mut c);
@@ -1721,11 +1722,11 @@ mod tests {
         // nothing runs any more: the meter goes back to nothing
         c.0.tasks[0].st = St::Paused;
         let p3 = pane(&mut c);
-        assert_eq!(find(&p3, "speedValue").map(|t| t.opt_bool("show", true)), Some(false));
+        assert_eq!(find(&p3, "speedCard").map(|t| t.opt_bool("show", true)), Some(false));
         // the library does not show it
         c.0.tasks[0].st = St::Running;
         event(&mut c, "tabDone", "tap", "null");
-        assert_eq!(find(&pane(&mut c), "speedValue").map(|t| t.opt_bool("show", true)), Some(false));
+        assert_eq!(find(&pane(&mut c), "speedCard").map(|t| t.opt_bool("show", true)), Some(false));
     }
 
     #[test]

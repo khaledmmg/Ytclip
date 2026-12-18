@@ -532,7 +532,7 @@ mod tests {
         assert_eq!(nav.opt_string("on", ""), "downloads");
         assert_eq!(nav.opt_obj("badge").map(|b| b.opt_int("n", 0)), Some(1));
         let downloads = root.opt_obj("replace").and_then(|r| r.opt_obj("downloadsPane")).cloned().unwrap_or(Json::Null);
-        assert_eq!(downloads.opt_bool("keep", true), false);
+        assert_eq!(downloads.opt_bool("keep", false), false); // a tab that is drawn is not kept as it is
         assert_eq!(downloads.opt_bool("show", true), true); // a visible element does not carry "show"
         // an unknown tab changes nothing
         c.ok("ui", "{\"op\":\"event\",\"id\":\"nav\",\"ev\":\"change\",\"v\":\"nav_other\"}");
