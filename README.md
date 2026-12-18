@@ -199,6 +199,10 @@ YtClip is free software under the [GNU General Public License v3.0](LICENSE). Th
 are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ### Changelog (recent)
+- **13.3** — the in-app player is described by the Rust core like the Settings tab and drawn by the same renderer over the other screens (play and pause, the place, the speed, the controls, fullscreen, share); leaving the app pauses the file and coming back goes on, and Back closes the player first. The download sheet shows the qualities at once: the list comes from YouTube's player API, with the real sizes as soon as they are read, and yt-dlp is only asked when that has not answered.
+- **13.2** — the Settings tab and the bar with the three tabs are described by the Rust core as a tree of elements and drawn by `Renderer.kt`; every tap goes back to the core; the install test walks through the screens on an emulator.
+- **13.1** — every rule that is not a screen lives in the Rust core: the queue and its file, presets, history, log, the list of finished files, custom sites, the settings backup and the statistics; Settings → About shows what the self-test of the core found at start-up.
+- **13** — the logic starts to move to Rust: the new core answers one JSON command at a time, read and written with Android's own JSON reader and writer.
 - **12.1** — fixes the start-up crash of the release build (the shrinker removed code the downloader needs to unpack its files); Settings now shows the result of the Rust engine's self-test.
 - **12.0** — maintenance release: the built-in Rust engine was rebuilt on the newer jni 0.22 library; nothing changes on screen.
 - **11.1** — every quality appears within a few seconds (the quick list now uses the same YouTube player clients as yt-dlp's defaults, and the second, slower read is gone); thumbnails in the queue and in the library; new app icon; the interface is translated into the ten most spoken languages (English, Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Russian, Urdu).
