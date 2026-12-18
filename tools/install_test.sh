@@ -896,11 +896,34 @@ sleep 2
 absent "$ID/player" "The player"
 step "The player opens for a file of the library, plays it, pauses and closes."
 
+# What the device says when a tab did not open: the window that has the focus, and the views the
+# activity has at the end of its tree (one that lies over the bar stands here, with its flags).
+device_says() {
+    echo "--- the window with the focus:"
+    adb shell dumpsys window 2>/dev/null | tr -d '\r' | grep -E "mCurrentFocus|mFocusedApp" | head -n 4 | cut -c1-220
+    echo "--- the last views of the activity (dumpsys activity top):"
+    adb shell "dumpsys activity top | sed -n '/View Hierarchy:/,\$p'" 2>/dev/null | tr -d '\r' | tail -n 34 | cut -c1-150
+}
+
 # The Settings tab is drawn from what the core answers: its rows are there, a row opens its dialog,
-# and the search box hides the rows whose title does not contain what is typed.
-need "$ID/nav_settings" "The Settings tab"
-sleep 3
-shown "$ID/settingsSearch" "The search box of the Settings tab"
+# and the search box hides the rows whose title does not contain what is typed. A tap can be lost
+# (the run of 18 December lost the first one after the player had closed), so the tab is looked at
+# and the tap repeated; how many taps it took is written down.
+opened=""
+for try in 1 2 3; do
+    need "$ID/nav_settings" "The Settings tab"
+    sleep 2
+    if dump_ui && [ -n "$(middle_of "$ID/settingsSearch" resource-id)" ]; then opened=$try; break; fi
+done
+if [ -z "$opened" ]; then
+    annotate notice "install test: what the device says" "$(device_says)"
+    fail "The search box of the Settings tab is not on the screen." \
+        "--- what the app wrote:
+$(adb logcat -d -s YtClip:I YtClip:E 2>/dev/null | tr -d '\r' | tail -n 12 | cut -c1-200)
+--- the screen:
+$(screen_dump 50)"
+fi
+[ "$opened" = 1 ] || annotate notice "install test: the Settings tab" "the tab opened after $opened taps on it"
 # The pane the core describes takes the place of the old one, above the bar.
 if dump_ui && [ "$(below "$ID/nav" "$ID/settingsPane")" = "no" ]; then
     fail "The bar is not below the Settings tab." "$(screen_dump)"
