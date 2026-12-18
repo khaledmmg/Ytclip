@@ -875,6 +875,12 @@ if [ -z "$speed" ]; then
     player_report
     fail "The speed button of the player does not show 1.25×." "$(screen_dump 14)"
 fi
+# The speed was changed while the file is paused: it stays where it is.
+fourth=$(text_of "$ID/playerPos")
+if [ "$fourth" != "$third" ]; then
+    player_report
+    fail "The player went on when its speed was changed while it is paused." "the place it shows: '$third' before, '${fourth:-nothing}' after"
+fi
 tap_until resource-id "$ID/video" resource-id "$ID/playerControls" gone \
     "A tap on the picture does not hide the controls of the player."
 tap_until resource-id "$ID/video" resource-id "$ID/playerControls" shown \
