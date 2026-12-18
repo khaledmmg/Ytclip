@@ -13,7 +13,8 @@
 //! | `col`, `row`, `frame`, `scroll`, `hscroll` | containers |
 //! | `card` | a Material card (`style`: filled, outlined, plain) |
 //! | `text` | a text (`text`, or `parts` for coloured or localised pieces) |
-//! | `input`, `switch` | things to change |
+//! | `input`, `switch`, `check`, `chip` | things to change |
+//! | `bar`, `image`, `graph`, `list` | a bar that fills up, a picture, a graph of values, a list of rows |
 //! | `dot`, `divider` | small things |
 //! | `button`, `seek` | a button (a text, an icon or both) and a bar to slide |
 //! | `player` | a picture that plays a file (`src`, `pos`, `rev`, `playing`, `speed`) |
@@ -21,8 +22,9 @@
 //! | `overlay` | what lies over the screens (the player) |
 //! | `legacy` | (while the screens move) the old layout with some of its views replaced |
 //!
-//! Properties every element may have: `id` (its name in an event), `show` (false hides it), `tap`
-//! and `long` (send an event), `val` (a value that goes with the event), `toggle` (a tap switches
+//! Properties every element may have: `id` (its name in an event), `key` (what tells two rows of
+//! a list apart), `show` (false hides it), `keep` (true leaves the view as it is), `tap` and
+//! `long` (send an event), `val` (a value that goes with the event), `toggle` (a tap switches
 //! the switch inside whose id is the value of `toggle`), `pad` (`[start, top, end, bottom]`), `mt`, `mb`,
 //! `ms`, `me` (margins), `gravity` (of what is inside), `lg` (where it sits in its parent), `bg`
 //! (a colour, or `selectable` for the ripple of a row), `fg`, `alpha` and `fx` (`fade` when it
@@ -34,7 +36,7 @@
 //! | op | what it carries |
 //! |---|---|
 //! | `render` | nothing: the window as it is |
-//! | `event` | `id`, `ev` (`tap`, `long`, `change`, `submit`, and `badge` for the number on a tab) and `v`, the value |
+//! | `event` | `id`, `ev` (`tap`, `long`, `change`, `submit`) and `v`, the value |
 //! | `back` | nothing: the back button (closes the player, then leaves a tab) |
 //! | (player) | `id` `player`: `open` (with `v`: `uri`, `title`, `mime`), `close`, `pause`, `resume`; `id` `video`: `state` (with `v`: `ready`, `playing`, `pos`, `dur`, `w`, `h`, `ended`, `error`); `id` `playerSeek`: `change` and `commit` (with `v`, a place in milliseconds) |
 //! | `dialog` | `id`, `which` (a button, `item`, `check` or `ok`), `i`, `v`, `text`, `h`, `m` |
@@ -43,6 +45,7 @@
 //! Every command may carry `facts`: what the Kotlin side knows and the core cannot find out
 //! itself (the engine version, whether the app may run in the background …).
 
+mod downloads;
 mod player;
 mod settings;
 
@@ -224,8 +227,8 @@ pub(crate) struct Screen {
     pub(crate) settings_query: String,
     /// The line under the search box of the Browse tab.
     pub(crate) hint: String,
-    /// The number on the Downloads tab of the bar.
-    pub(crate) badge: i32,
+    /// What the Downloads tab remembers: the files of the library, the ones that are picked …
+    pub(crate) dl: downloads::Downloads,
     /// The boxes ticked in the SponsorBlock dialog while it is open.
     pub(crate) sb_checked: Vec<bool>,
     /// The file that is being played, when one is open.
@@ -240,7 +243,7 @@ impl Default for Screen {
             tab: "browse".to_string(),
             settings_query: String::new(),
             hint: String::new(),
-            badge: 0,
+            dl: downloads::Downloads::default(),
             sb_checked: Vec::new(),
             player: player::Player::default(),
             facts: Json::Obj(Vec::new()),
@@ -258,7 +261,13 @@ impl Core {
         }
         let mut handled = true;
         match a.opt_string("op", "render").as_str() {
-            "render" => {}
+            "render" => {
+                // The screens are drawn again because something the core cannot see changed (a
+                // download moved on): a speed meter of downloads that do not run any more starts over.
+                if !self.tasks.iter().any(|t| t.st == crate::core::model::St::Running) {
+                    self.meter_reset();
+                }
+            }
             "event" => handled = self.ui_event(a),
             "back" => handled = self.ui_back(),
             "dialog" => handled = self.ui_dialog(a),
@@ -271,17 +280,20 @@ impl Core {
         ]))
     }
 
-    /// The window: while the screens move, the old layout with the Settings tab and the bar at
-    /// the bottom replaced by what the core describes, and the player over it when a file is open.
+    /// The window: while the screens move, the old layout with the Downloads tab, the Settings
+    /// tab and the bar at the bottom replaced by what the core describes, and the player over it
+    /// when a file is open.
     fn ui_root(&mut self) -> Json {
         let tab = self.ui.tab.clone();
-        let panes = jx::obj(vec![
-            ("browsePane", jx::b(tab == "browse")),
-            ("downloadsPane", jx::b(tab == "downloads")),
-        ]);
+        let panes = jx::obj(vec![("browsePane", jx::b(tab == "browse"))]);
         let nav = self.nav_node();
+        let downloads = self.downloads_pane();
         let settings = self.settings_pane();
-        let replace = jx::obj(vec![("nav", nav), ("settingsPane", settings)]);
+        let replace = jx::obj(vec![
+            ("nav", nav),
+            ("downloadsPane", downloads),
+            ("settingsPane", settings),
+        ]);
         let mut root = N::new("legacy").j("panes", panes).j("replace", replace);
         if let Some(overlay) = self.player_overlay() {
             root = root.j("overlay", overlay);
@@ -296,10 +308,12 @@ impl Core {
             nav_item("nav_settings", self.s("nav_settings"), "ic_settings"),
         ];
         let mut nav = N::new("nav").id("nav").j("items", Json::Arr(items)).s("on", self.ui.tab.clone());
-        if self.ui.badge > 0 {
+        // the number on the Downloads tab is the number of downloads in the queue
+        let left = self.tasks.len() as i32;
+        if left > 0 {
             nav = nav.j(
                 "badge",
-                jx::obj(vec![("id", jx::s("nav_downloads")), ("n", jx::i(self.ui.badge))]),
+                jx::obj(vec![("id", jx::s("nav_downloads")), ("n", jx::i(left))]),
             );
         }
         nav.done()
@@ -308,34 +322,41 @@ impl Core {
     fn ui_event(&mut self, a: &Json) -> bool {
         let id = a.opt_string("id", "");
         let ev = a.opt_string("ev", "tap");
-        // While a file is played it lies over the screens and takes every event. Only the number
-        // on a tab may still change: a download that finishes does not know about the player.
-        if id == "player" || (self.ui.player.open && !(id == "nav" && ev == "badge")) {
+        // While a file is played it lies over the screens and takes every event.
+        if id == "player" || self.ui.player.open {
             return self.player_event(&id, &ev, a);
         }
         if id == "nav" {
-            match ev.as_str() {
-                "change" => {
-                    let tab = a.opt_string("v", "");
-                    let tab = tab.strip_prefix("nav_").unwrap_or(tab.as_str());
-                    if matches!(tab, "browse" | "downloads" | "settings") {
-                        self.ui.tab = tab.to_string();
+            if ev == "change" {
+                let tab = a.opt_string("v", "");
+                let tab = tab.strip_prefix("nav_").unwrap_or(tab.as_str());
+                if matches!(tab, "browse" | "downloads" | "settings") {
+                    if tab == "downloads" && self.ui.tab != "downloads" {
+                        // the tab opens: its speed meter starts over and the library is read
+                        self.meter_reset();
+                        self.ask_files();
                     }
+                    self.ui.tab = tab.to_string();
                 }
-                "badge" => self.ui.badge = a.opt_int("v", 0),
-                _ => {}
             }
             return true;
+        }
+        if self.ui.tab == "downloads" {
+            return self.downloads_event(&id, &ev, a);
         }
         self.settings_event(&id, &ev, a)
     }
 
-    /// Back: the player closes first, then a tab other than Browse goes back to the Browse tab.
-    /// Nothing else answers it yet (the old screens do), so the Kotlin side goes on with what it
-    /// did before.
+    /// Back: the player closes first, then the files picked in the library are let go, then a tab
+    /// other than Browse goes back to the Browse tab. Nothing else answers it yet (the old screens
+    /// do), so the Kotlin side goes on with what it did before.
     fn ui_back(&mut self) -> bool {
         if self.ui.player.open {
             self.player_close();
+            return true;
+        }
+        if self.ui.tab == "downloads" && !self.ui.dl.selected.is_empty() {
+            self.ui.dl.selected.clear();
             return true;
         }
         if self.ui.tab == "browse" {
@@ -347,12 +368,12 @@ impl Core {
 
     fn ui_dialog(&mut self, a: &Json) -> bool {
         let id = a.opt_string("id", "");
-        self.settings_dialog(&id, a)
+        self.downloads_dialog(&id, a) || self.settings_dialog(&id, a)
     }
 
     fn ui_result(&mut self, a: &Json) -> bool {
         let id = a.opt_string("id", "");
-        self.settings_result(&id, a)
+        self.downloads_result(&id, a) || self.settings_result(&id, a)
     }
 
     // ---- what the screens say and do ----
@@ -486,7 +507,10 @@ mod tests {
         let root = window(&mut c, "{}");
         assert_eq!(root.opt_string("t", ""), "legacy");
         assert_eq!(root.opt_obj("panes").map(|p| p.opt_bool("browsePane", false)), Some(true));
-        assert_eq!(root.opt_obj("panes").map(|p| p.opt_bool("downloadsPane", true)), Some(false));
+        // the Downloads tab is not open: what is there is left as it is
+        let downloads = root.opt_obj("replace").and_then(|r| r.opt_obj("downloadsPane")).cloned().unwrap_or(Json::Null);
+        assert_eq!(downloads.opt_bool("keep", false), true);
+        assert_eq!(downloads.opt_bool("show", true), false);
         let nav = root.opt_obj("replace").and_then(|r| r.opt_obj("nav")).cloned().unwrap_or(Json::Null);
         assert_eq!(nav.opt_string("on", ""), "browse");
         assert_eq!(nav.opt_arr("items").map(|i| i.len()), Some(3));
@@ -499,14 +523,17 @@ mod tests {
         assert_eq!(settings.opt_bool("show", true), true); // a visible element does not carry "show"
         assert_eq!(root.opt_obj("panes").map(|p| p.opt_bool("browsePane", true)), Some(false));
 
-        // the Downloads tab keeps its number
-        c.ok("ui", "{\"op\":\"event\",\"id\":\"nav\",\"ev\":\"badge\",\"v\":3}");
-        c.ok("ui", "{\"op\":\"event\",\"id\":\"nav\",\"ev\":\"change\",\"v\":\"nav_downloads\"}");
+        // the number on the Downloads tab is the number of downloads in the queue
+        c.ok("queue.add", "{\"id\":7,\"link\":\"https://site/v\",\"title\":\"T\",\"dir\":\"/tmp/t7\"}");
+        let fx = c.effects("ui", "{\"op\":\"event\",\"id\":\"nav\",\"ev\":\"change\",\"v\":\"nav_downloads\"}");
+        assert_eq!(fx.iter().any(|e| e.opt_string("do", "") == "files"), true); // the library is read
         let root = window(&mut c, "{}");
         let nav = root.opt_obj("replace").and_then(|r| r.opt_obj("nav")).cloned().unwrap_or(Json::Null);
         assert_eq!(nav.opt_string("on", ""), "downloads");
-        assert_eq!(nav.opt_obj("badge").map(|b| b.opt_int("n", 0)), Some(3));
-        assert_eq!(root.opt_obj("panes").map(|p| p.opt_bool("downloadsPane", false)), Some(true));
+        assert_eq!(nav.opt_obj("badge").map(|b| b.opt_int("n", 0)), Some(1));
+        let downloads = root.opt_obj("replace").and_then(|r| r.opt_obj("downloadsPane")).cloned().unwrap_or(Json::Null);
+        assert_eq!(downloads.opt_bool("keep", true), false);
+        assert_eq!(downloads.opt_bool("show", true), true); // a visible element does not carry "show"
         // an unknown tab changes nothing
         c.ok("ui", "{\"op\":\"event\",\"id\":\"nav\",\"ev\":\"change\",\"v\":\"nav_other\"}");
         assert_eq!(c.0.ui.tab, "downloads");

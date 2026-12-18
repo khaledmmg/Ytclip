@@ -119,14 +119,14 @@ YTCLIP_ABIS=arm64-v8a,x86_64 tools/ci.sh
 - **请保持引擎更新**（设置 → 下载引擎）。较新的 yt-dlp 版本还修复了一个与 aria2c 相关的安全问题。
 
 ### 工作原理
-界面（`MainActivity` 及其功能文件）与 `DL` 通信；`DL` 是一个贯穿整个进程的引擎，负责队列、元数据缓存、重试、Cookie 和 MediaStore 保存。`DL` 运行 **youtubedl-android**（yt-dlp + Python + QuickJS）以及 **FFmpeg** 和 **aria2c**，并在有下载时保持前台服务运行。由于引擎在整个进程生命周期内存在，旋转手机或更改主题绝不会中断下载。画质列表直接通过 YouTube 播放器 API 读取，使用与 yt-dlp 默认相同的播放器客户端；面板和下载共用的一次 yt-dlp 读取则提供精确的流。 设置标签页和内置播放器由 Rust 核心描述为元素树，并由 `Renderer.kt` 绘制；每次点击都会返回核心。
+界面（`MainActivity` 及其功能文件）与 `DL` 通信；`DL` 是一个贯穿整个进程的引擎，负责队列、元数据缓存、重试、Cookie 和 MediaStore 保存。`DL` 运行 **youtubedl-android**（yt-dlp + Python + QuickJS）以及 **FFmpeg** 和 **aria2c**，并在有下载时保持前台服务运行。由于引擎在整个进程生命周期内存在，旋转手机或更改主题绝不会中断下载。画质列表直接通过 YouTube 播放器 API 读取，使用与 yt-dlp 默认相同的播放器客户端；面板和下载共用的一次 yt-dlp 读取则提供精确的流。 设置标签页、下载标签页和内置播放器由 Rust 核心描述为元素树，并由 `Renderer.kt` 绘制；每次点击都会返回核心。
 
 ```
 app/src/main/java/com/khaledmmg/ytclip/
   MainActivity.kt      生命周期、导航、剪贴板、崩溃报告
   BrowseTab.kt         浏览器、搜索建议、主题和账号对话框
   DownloadSheet.kt     画质列表、剪辑工具、字幕、预设、播放列表
-  DownloadsPane.kt     队列和媒体库列表（RecyclerView + DiffUtil）、文件操作、速度表
+  DownloadsPane.kt     下载标签页从设备读取的内容：媒体库的文件、它们的图片和详情
   Renderer.kt          绘制 Rust 核心所描述的界面和播放器
   PlayerView.kt        内置播放器的画面（MediaPlayer + SurfaceView）
   Core.kt, Res.kt      连接 Rust 核心的桥；它所命名的资源（由 tools/gen_res.py 写入）

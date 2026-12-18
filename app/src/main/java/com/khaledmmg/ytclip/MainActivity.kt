@@ -15,7 +15,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.SpannableString
@@ -47,9 +46,6 @@ class MainActivity : AppCompatActivity() {
     internal lateinit var ui: ActivityMainBinding
     internal lateinit var tree: Renderer
     internal val W = ViewGroup.LayoutParams.WRAP_CONTENT
-    internal var items = listOf<Item>()
-    internal var showQueue = true
-    internal val selected = mutableSetOf<Uri>() // files picked in the library (multi-select)
     internal var incognito = false              // browser incognito mode; never saved, so it is off at every start
 
     // download-sheet state
@@ -61,16 +57,12 @@ class MainActivity : AppCompatActivity() {
     internal var infoFile: File? = null
     internal var customSub = ""
     private var night = false
-    internal var peakBps = 0L
-    internal var sumBps = 0L
-    internal var cntBps = 0
     private var startTab = 0
     private var pasteRequest = false
     private var pasteAudio = false
     internal val suggestRun = Runnable { fetchSuggestions(ui.searchBox.text.toString().trim()) }
     internal val previews = ConcurrentHashMap<String, Triple<String, Bitmap?, String>>()
     internal val lens = ConcurrentHashMap<String, Int>()
-    internal var allItems = listOf<Item>()
     internal val qualityRows = ArrayList<QRow>()
     internal var fmtH = mapOf<String, Int>()                         // stream key ("f137") -> its height
     internal var filling = false
@@ -94,7 +86,6 @@ class MainActivity : AppCompatActivity() {
     private var lastClip = ""
     private var lastClipTs = -1L
     internal var sheetGen = 0
-    internal val thumbCache = LruCache<Uri, Bitmap>(60)
     internal val urlThumbs = LruCache<String, Bitmap>(40)
 
     /** Loads a thumbnail from the web off the main thread; [done] runs on the main thread (null when it failed). */
@@ -106,9 +97,6 @@ class MainActivity : AppCompatActivity() {
             done(bmp)
         }
     }
-    internal lateinit var taskAdapter: TaskAdapter
-    internal lateinit var fileAdapter: FileAdapter
-    internal var taskRows = listOf<TaskRow>()
     internal val prefs by lazy { getSharedPreferences("ytclip", MODE_PRIVATE) }
 
     internal val defaultSites = listOf(
@@ -177,24 +165,22 @@ class MainActivity : AppCompatActivity() {
         setContentView(ui.root)
         handleShare(intent)
         sites = defaultSites + CustomSites.load()
-        showQueue = prefs.getBoolean("showQueue", true)
-        setupBrowse(); setupSheet(); buildTrimTools(); setupDownloads(); setupTree()
+        setupBrowse(); setupSheet(); buildTrimTools(); setupTree()
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
                     tree.playerOpen -> tree.back() // the player lies over the screens: it closes first
                     ui.sheet.visibility == View.VISIBLE -> hideSheet()
-                    selected.isNotEmpty() -> clearSelection()
-                    tree.back() -> Unit // the core went back to the first tab
+                    tree.back() -> Unit // the core went back: the picked files, then the first tab
                     ui.web.visibility == View.VISIBLE && ui.web.canGoBack() -> ui.web.goBack()
                     ui.web.visibility == View.VISIBLE -> ui.tabs.getTabAt(0)?.select()
                     else -> finish()
                 }
             }
         })
-        DL.onChange = { refreshTasks() }
-        DL.onSaved = { loadFiles() }
+        DL.onChange = { tree.refreshSoon() } // a download moved on: the core draws the screens again
+        DL.onSaved = { tree.filesNow() }     // a file was saved: the library is read again
         DL.onStatus = { say(it, false) }
         showLastCrash()
         ui.logo.text = SpannableString("YtClip").apply {
@@ -202,7 +188,6 @@ class MainActivity : AppCompatActivity() {
         }
         fadeIn(ui.homePane)
         if (startTab != 0) { tree.select(startTab); startTab = 0 }
-        startSpeedMeter()
         DL.boot(this) { err ->
             if (err != null) say(getString(R.string.startup_failed, err))
             else {
@@ -212,7 +197,6 @@ class MainActivity : AppCompatActivity() {
                 if (pasteAudio && hasWindowFocus()) doPasteAudio()
             }
         }
-        refreshTasks()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -343,5 +327,4 @@ class MainActivity : AppCompatActivity() {
     internal fun uiReady() = ::ui.isInitialized
     internal fun treeReady() = ::tree.isInitialized
     internal fun typeFieldsReady() = ::typeFields.isInitialized
-    internal fun adaptersReady() = ::taskAdapter.isInitialized
 }
