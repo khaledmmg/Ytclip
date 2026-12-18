@@ -117,7 +117,7 @@ YTCLIP_ABIS=arm64-v8a,x86_64 tools/ci.sh
 - **أبقِ المحرك محدَّثاً** (الإعدادات ← Download engine)؛ فالإصدارات الحديثة من yt-dlp تعالج أيضاً ثغرة أمنية متعلقة بـ aria2c.
 
 ### كيف يعمل
-تتواصل الواجهة (`MainActivity` وملفات مزاياها) مع `DL`، وهو محرك يعيش مع العملية ويتولى القائمة والذاكرة المؤقتة وإعادة المحاولة وملفات تعريف الارتباط والحفظ في MediaStore. يشغّل `DL` مكتبة **youtubedl-android** (yt-dlp وPython وQuickJS) مع **FFmpeg** و**aria2c**، ويُبقي خدمة أمامية نشطة أثناء التنزيل. ولأن المحرك يعيش مع العملية، لا يضيع التحميل عند تدوير الهاتف أو تغيير السمة. تُقرأ قائمة الجودات مباشرة من واجهة مشغّل يوتيوب، باستخدام عملاء المشغّل نفسها التي يعتمدها yt-dlp افتراضيًا، وتوفر قراءة واحدة من yt-dlp، تشترك فيها نافذة التنزيل والتنزيل نفسه، التدفقات الدقيقة.
+تتواصل الواجهة (`MainActivity` وملفات مزاياها) مع `DL`، وهو محرك يعيش مع العملية ويتولى القائمة والذاكرة المؤقتة وإعادة المحاولة وملفات تعريف الارتباط والحفظ في MediaStore. يشغّل `DL` مكتبة **youtubedl-android** (yt-dlp وPython وQuickJS) مع **FFmpeg** و**aria2c**، ويُبقي خدمة أمامية نشطة أثناء التنزيل. ولأن المحرك يعيش مع العملية، لا يضيع التحميل عند تدوير الهاتف أو تغيير السمة. تُقرأ قائمة الجودات مباشرة من واجهة مشغّل يوتيوب، باستخدام عملاء المشغّل نفسها التي يعتمدها yt-dlp افتراضيًا، وتوفر قراءة واحدة من yt-dlp، تشترك فيها نافذة التنزيل والتنزيل نفسه، التدفقات الدقيقة. يوصف تبويب الإعدادات والمشغّل المدمج في قلب Rust كشجرة عناصر ويرسمهما `Renderer.kt`؛ وكل نقرة تعود إلى القلب.
 
 ```
 app/src/main/java/com/khaledmmg/ytclip/
@@ -125,9 +125,10 @@ app/src/main/java/com/khaledmmg/ytclip/
   BrowseTab.kt         المتصفح واقتراحات البحث ونوافذ السمة والحساب
   DownloadSheet.kt     قائمة الجودات وأدوات القص والترجمة والإعدادات المسبقة وقوائم التشغيل
   DownloadsPane.kt     قائمتا التحميل والمكتبة (RecyclerView + DiffUtil) وإجراءات الملفات وعدّاد السرعة
-  SettingsPane.kt      شاشة الإعدادات ونوافذها
-  PlayerActivity.kt    المشغّل المدمج (MediaPlayer + SurfaceView)
-  Done.kt, Sites.kt, Stats.kt   ذاكرة الفيديوهات المحمَّلة، المواقع المخصصة، الإحصاءات وتصدير CSV
+  Renderer.kt          يرسم الشاشات والمشغّل التي يصفها قلب Rust
+  PlayerView.kt        صورة المشغّل المدمج (MediaPlayer + SurfaceView)
+  Core.kt, Res.kt      الجسر إلى قلب Rust؛ والموارد التي يسمّيها (يكتبها tools/gen_res.py)
+  Done.kt, Sites.kt    ذاكرة الفيديوهات المحمَّلة، المواقع المخصصة
   Ui.kt                أدوات مساعدة صغيرة للواجهة
   Downloader.kt        الكائن DL: التحكم بالقائمة والخدمة الأمامية والكوكيز وتشغيل المحرك وتحديثه
   QueueStore.kt        حفظ القائمة واستعادتها وتنظيف البقايا
@@ -137,13 +138,17 @@ app/src/main/java/com/khaledmmg/ytclip/
   MediaStoreSave.kt    كتابة الملف النهائي في Movies/ أو Music/
   Notifier.kt          إشعارات التقدم والحفظ
   KeepAliveService.kt  الخدمة الأمامية
-  Presets.kt, History.kt, Backup.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
+  ResumeJob.kt         يعيد تشغيل المحرك بعد أن يُقتل التطبيق أو يُعاد تشغيل الهاتف
+  Background.kt        الإعفاء من تحسين البطارية
+  Presets.kt, Util.kt, ExtraArgs.kt, Qualities.kt, FastMeta.kt, SpeedGraphView.kt
 app/src/test/          اختبارات وحدة للأدوات المساعدة (تُشغَّل بـ ./gradlew testDebugUnitTest)
 app/src/engine/        المحرك: Rust عبر JNI، مع مرجع Kotlin بديلًا
 tools/verify_apk.py    فحوص ملف APK التي يشغّلها tools/ci.sh
 tools/ci.sh           الأمر الوحيد الذي يشغّله CI: الفحوص ومحرك Rust وملف تصحيح أو إصدار
 tools/gen_strings.py   يكتب values/strings.xml وvalues-<language>/strings.xml (عشر لغات) من tools/strings/*.tsv
-rust/ytclip-engine/    نقل Rust للمرجع وجسر JNI الخاص به
+tools/gen_res.py       يكتب Res.kt وres/values/ids.xml من المعرّفات والنصوص التي يستخدمها قلب Rust
+tools/install_test.sh  يثبّت ملف APK على محاكي أو جهاز ويتحقق من أن شاشاته تُفتح
+rust/ytclip-engine/    نقل Rust للمرجع وجسر JNI الخاص به؛ core/screen/ يصف الشاشات
 ```
 
 ### الخصوصية

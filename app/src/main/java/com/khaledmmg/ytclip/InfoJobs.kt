@@ -45,9 +45,13 @@ internal fun DL.jobFor(map: LinkedHashMap<String, DL.InfoJob>, link: String, pre
         }
     }
 
-/** Reads the details of a video (every quality yt-dlp can get) into a file of the cache folder. */
-internal fun DL.extract(link: String, pid: String): File {
-    val plan = Core.obj("info.request", JSONObject().put("link", link).put("cookies", cookiesArg() ?: JSONObject.NULL))
+/**
+ * Reads the details of a video (every quality yt-dlp can get) into a file of the cache folder.
+ * [quick] asks one player client that needs no JavaScript and fetches nothing else: a few seconds.
+ */
+internal fun DL.extract(link: String, pid: String, quick: Boolean = false): File {
+    val cookies = if (quick) null else cookiesArg()
+    val plan = Core.obj("info.request", JSONObject().put("link", link).put("quick", quick).put("cookies", cookies ?: JSONObject.NULL))
         ?: error(app.getString(R.string.err_no_details))
     val out = YoutubeDL.getInstance().execute(DL.request(plan), pid) { _, _, _ -> }.out
     val path = Core.obj("info.parse", JSONObject().put("out", out))?.optString("path").orEmpty()

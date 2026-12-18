@@ -165,6 +165,7 @@ object DL {
     internal var lastNotif = 0L
     private val waiting = mutableListOf<(String?) -> Unit>()
     private val infos = LinkedHashMap<String, InfoJob>()
+    private val quickInfos = LinkedHashMap<String, InfoJob>()
     internal val killed: MutableSet<String> = Collections.synchronizedSet(HashSet())
     private val main = Handler(Looper.getMainLooper())
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -483,6 +484,12 @@ object DL {
 
     /** Reads a video's details once (cached, shared by the sheet and the download): every quality yt-dlp can get. */
     fun info(link: String): Deferred<File> = DL.jobFor(infos, link, "ytclip-info") { pid -> DL.extract(link, pid) }
+
+    /**
+     * Reads a video's details with one player client that needs no JavaScript and fetches nothing
+     * else: a few seconds instead of a minute. Cached and shared like [info].
+     */
+    fun quickInfo(link: String): Deferred<File> = DL.jobFor(quickInfos, link, "ytclip-quick") { pid -> DL.extract(link, pid, quick = true) }
 
     // =====================  queue  =====================
 

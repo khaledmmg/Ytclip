@@ -83,9 +83,7 @@ impl Core {
         if !self.pref_bool("nocert", false) {
             add(o, "--remote-components", "ejs:github");
         }
-        if let Some(proxy) = trimmed(&self.prefs, "proxy") {
-            add(o, "--proxy", proxy);
-        }
+        self.proxy(o);
         // The player client chosen in Settings (YouTube only); otherwise yt-dlp picks its own current default.
         // skip=translated_subs keeps the details small (hundreds of translated caption entries are not needed here)
         let n = self.pref_int("pclient", 0);
@@ -111,6 +109,21 @@ impl Core {
         if !ea.is_empty() {
             add(o, "--extractor-args", format!("youtube:{}", ea.join(";")));
         }
+        self.network_settings(o);
+        if let Some(path) = cookies {
+            add(o, "--cookies", path);
+        }
+    }
+
+    /// The proxy chosen in Settings, when there is one.
+    fn proxy(&self, o: &mut Options) {
+        if let Some(proxy) = trimmed(&self.prefs, "proxy") {
+            add(o, "--proxy", proxy);
+        }
+    }
+
+    /// The network settings chosen in Settings: IPv4, certificate checks, user agent, extra headers.
+    fn network_settings(&self, o: &mut Options) {
         if self.pref_bool("ipv4", false) {
             add(o, "--force-ipv4", "");
         }
@@ -126,19 +139,40 @@ impl Core {
                 add(o, "--add-header", header);
             }
         }
-        if let Some(path) = cookies {
-            add(o, "--cookies", path);
-        }
     }
 
-    /// The request that reads a video's details (every quality yt-dlp can get).
+    /// The options of the quick read of a video's details: one player client that needs no
+    /// JavaScript, so no watch page, no client config, no player script and no solver are fetched;
+    /// one try instead of long retries; and no cookies, which that client does not take.
+    fn quick_common(&self, o: &mut Options) {
+        let cache = self.paths.yt_cache();
+        let _ = std::fs::create_dir_all(&cache);
+        add(o, "--cache-dir", cache);
+        add(o, "--socket-timeout", "10");
+        add(o, "--retries", "1");
+        add(o, "--extractor-retries", "1");
+        self.proxy(o);
+        add(
+            o,
+            "--extractor-args",
+            "youtube:player_client=visionos;player_skip=webpage,configs,initial_data;skip=translated_subs",
+        );
+        self.network_settings(o);
+    }
+
+    /// The request that reads a video's details (every quality yt-dlp can get). With `quick` one
+    /// player client is asked for them and nothing else is fetched: a few seconds instead of a minute.
     pub(crate) fn info_request_cmd(&self, a: &Json) -> Result<Json, String> {
         let link = a.opt_string("link", "");
         let mut o: Options = Vec::new();
         add(&mut o, "--dump-single-json", "");
         add(&mut o, "--no-playlist", "");
         add(&mut o, "--no-warnings", "");
-        self.common(&mut o, true, None, opt_text(a, "cookies").as_deref());
+        if a.opt_bool("quick", false) {
+            self.quick_common(&mut o);
+        } else {
+            self.common(&mut o, true, None, opt_text(a, "cookies").as_deref());
+        }
         Ok(answer(o, &[link]))
     }
 
@@ -677,6 +711,35 @@ mod tests {
         assert_eq!(list[1].opt_string("url", ""), "https://x/y");
         assert_eq!(list[1].opt_string("title", ""), "https://x/y");
         assert_eq!(list[2].opt_string("url", ""), "https://www.youtube.com/watch?v=i2");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_quick_read_asks_one_client_and_fetches_nothing_else() {
+        let dir = temp("quick");
+        let mut c = core(&dir, "{\"proxy\":\"http://p:1\",\"ipv4\":true,\"hdr\":\"X-A: 1\\nbad\"}");
+        let r = c.value("info.request", "{\"link\":\"https://youtu.be/x\",\"quick\":true,\"cookies\":\"c.txt\"}");
+        let cache = dir.join("files/ytdlp-cache").to_string_lossy().to_string();
+        assert_eq!(
+            opts(&r),
+            vec![
+                pair("--dump-single-json", ""),
+                pair("--no-playlist", ""),
+                pair("--no-warnings", ""),
+                pair("--cache-dir", &cache),
+                pair("--socket-timeout", "10"),
+                pair("--retries", "1"),
+                pair("--extractor-retries", "1"),
+                pair("--proxy", "http://p:1"),
+                pair(
+                    "--extractor-args",
+                    "youtube:player_client=visionos;player_skip=webpage,configs,initial_data;skip=translated_subs"
+                ),
+                pair("--force-ipv4", ""),
+                pair("--add-header", "X-A: 1"),
+            ]
+        );
+        assert_eq!(r.opt_arr("urls").map(|u| u.idx_opt_string(0, "")).unwrap_or_default(), "https://youtu.be/x");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

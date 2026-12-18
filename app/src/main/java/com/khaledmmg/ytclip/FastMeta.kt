@@ -9,6 +9,7 @@
 
 package com.khaledmmg.ytclip
 
+import android.util.Log
 import com.khaledmmg.ytclip.engine.Engine
 import org.json.JSONArray
 import org.json.JSONObject
@@ -33,40 +34,119 @@ object FastMeta {
     /** [rich] is true when the list holds several heights (and not just the 360p that every video has). */
     class Meta(val videoId: String, val title: String, val thumb: String, val duration: Int, val formats: JSONArray, val rich: Boolean)
 
-    private class Client(val id: String, val version: String, val body: String, val ua: String)
+    private class Client(val name: String, val id: String, val version: String, val body: String, val ua: String)
 
-    private val pool = Executors.newFixedThreadPool(4) { r -> Thread(r, "ytclip-meta").apply { isDaemon = true } }
+    /**
+     * One request to the player API. [cancel] closes the connection, so a request nobody waits for
+     * any more ends at once instead of holding a thread until its timeout.
+     */
+    private class Call(val id: String, val c: Client) : Callable<JSONObject?> {
+        @Volatile private var conn: HttpURLConnection? = null
+        @Volatile private var stopped = false
+
+        fun cancel() {
+            stopped = true
+            runCatching { conn?.disconnect() }
+        }
+
+        override fun call(): JSONObject? {
+            val t0 = System.currentTimeMillis()
+            return try {
+                val body = Core.text("meta.body", JSONObject().put("client", c.body).put("videoId", id), settings = false)
+                val cn = URL("https://www.youtube.com/youtubei/v1/player?prettyPrint=false").openConnection() as HttpURLConnection
+                conn = cn
+                if (stopped) {
+                    cn.disconnect()
+                    null
+                } else {
+                    cn.requestMethod = "POST"
+                    cn.doOutput = true
+                    cn.connectTimeout = 5000
+                    cn.readTimeout = 8000
+                    cn.setRequestProperty("Content-Type", "application/json")
+                    cn.setRequestProperty("Origin", "https://www.youtube.com")
+                    cn.setRequestProperty("User-Agent", c.ua)
+                    cn.setRequestProperty("X-YouTube-Client-Name", c.id)
+                    cn.setRequestProperty("X-YouTube-Client-Version", c.version)
+                    cn.outputStream.use { it.write(body.toByteArray()) }
+                    val code = cn.responseCode
+                    val text = (if (code < 400) cn.inputStream else cn.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
+                    val j = JSONObject(text)
+                    val ps = j.optJSONObject("playabilityStatus")
+                    val status = ps?.optString("status").orEmpty()
+                    val reason = ps?.optString("reason").orEmpty()
+                    val sd = j.optJSONObject("streamingData")
+                    val n = (sd?.optJSONArray("adaptiveFormats")?.length() ?: 0) + (sd?.optJSONArray("formats")?.length() ?: 0)
+                    Log.i(
+                        "YtClip",
+                        "meta: ${c.name} answered in ${System.currentTimeMillis() - t0} ms: HTTP $code, ${text.length} chars, " +
+                            "status=$status${if (reason.isEmpty()) "" else " ($reason)"}, $n formats"
+                    )
+                    j.takeIf { sd != null }
+                }
+            } catch (e: Exception) {
+                Log.i("YtClip", "meta: ${c.name} failed after ${System.currentTimeMillis() - t0} ms: ${e.javaClass.simpleName}: ${e.message}")
+                null
+            } finally {
+                runCatching { conn?.disconnect() }
+                conn = null
+            }
+        }
+    }
+
+    // A request that hangs must not keep the next video waiting: every call gets a thread of its own.
+    private val pool = Executors.newCachedThreadPool { r -> Thread(r, "ytclip-meta").apply { isDaemon = true } }
 
     fun videoId(link: String): String? = Engine.metaVideoId(link).takeIf { it.isNotEmpty() }
 
     /**
      * Cached for 20 minutes. Returns null when no client gave usable formats.
-     * All clients are asked at once; the first answer that lists several heights ends the wait, so a
-     * complete list is on screen after about a second instead of after the slowest client.
+     * All clients are asked at once; [onFirst] is called on this thread with the list of the first
+     * answer that has one, so the sheet shows it at once. The answers are then merged until one
+     * lists several heights, or three seconds after the first answer, or after nine seconds at the
+     * latest; the merged list is what is returned and cached.
      */
-    fun get(link: String): Meta? {
+    fun get(link: String, onFirst: ((Meta) -> Unit)? = null): Meta? {
         val id = videoId(link) ?: return null
         Core.obj("meta.cached", JSONObject().put("id", id), settings = false)?.let { return metaOf(it) }
         val clients = Core.rows("meta.clients", settings = false)
-            .map { Client(it.getString("id"), it.getString("version"), it.getString("body"), it.getString("ua")) }
+            .map { Client(it.getString("name"), it.getString("id"), it.getString("version"), it.getString("body"), it.getString("ua")) }
+        val calls = clients.map { Call(id, it) }
         val ecs: CompletionService<JSONObject?> = ExecutorCompletionService(pool)
-        val futures = clients.map { c -> ecs.submit(Callable { request(id, c) }) }
+        val futures = calls.map { ecs.submit(it) }
         val results = ArrayList<JSONObject>()
         val start = System.currentTimeMillis()
         var soft = Long.MAX_VALUE // once an answer is in, the others get three more seconds
-        while (results.size < clients.size) {
+        var pending = calls.size
+        var meta: JSONObject? = null
+        var shown = false
+        while (pending > 0) {
             val left = minOf(start + 9000, soft) - System.currentTimeMillis()
             if (left <= 0) break
             val f = ecs.poll(left, TimeUnit.MILLISECONDS) ?: break
-            val r = runCatching { f.get() }.getOrNull()
-            if (r != null) {
-                results += r
-                if (rich(results)) break
-                if (soft == Long.MAX_VALUE) soft = System.currentTimeMillis() + 3000
+            pending--
+            val r = runCatching { f.get() }.getOrNull() ?: continue
+            results += r
+            meta = Core.obj("meta.merge", JSONObject().put("id", id).put("results", JSONArray(results)), settings = false)
+            if (meta == null) continue
+            if (!shown) {
+                shown = true
+                onFirst?.invoke(metaOf(meta))
             }
+            if (meta.optBoolean("rich")) break
+            if (soft == Long.MAX_VALUE) soft = System.currentTimeMillis() + 3000
         }
+        calls.forEach { it.cancel() }
         futures.forEach { it.cancel(true) }
-        val meta = Core.obj("meta.merge", JSONObject().put("id", id).put("results", JSONArray(results)), settings = false) ?: return null
+        val ms = System.currentTimeMillis() - start
+        if (meta == null) {
+            Log.i("YtClip", "meta: no client answered in $ms ms")
+            return null
+        }
+        Log.i(
+            "YtClip",
+            "meta: ${results.size} answer(s) merged in $ms ms: ${meta.optJSONArray("formats")?.length() ?: 0} formats, rich=${meta.optBoolean("rich")}"
+        )
         Core.call("meta.cached", JSONObject().put("id", id).put("meta", meta), settings = false)
         return metaOf(meta)
     }
@@ -75,25 +155,4 @@ object FastMeta {
         j.optString("videoId"), j.optString("title"), j.optString("thumb"), j.optInt("duration"),
         j.optJSONArray("formats") ?: JSONArray(), j.optBoolean("rich")
     )
-
-    private fun request(id: String, c: Client): JSONObject? = runCatching {
-        val body = Core.text("meta.body", JSONObject().put("client", c.body).put("videoId", id), settings = false)
-        val conn = URL("https://www.youtube.com/youtubei/v1/player?prettyPrint=false").openConnection() as HttpURLConnection
-        conn.requestMethod = "POST"
-        conn.doOutput = true
-        conn.connectTimeout = 4000
-        conn.readTimeout = 6000
-        conn.setRequestProperty("Content-Type", "application/json")
-        conn.setRequestProperty("Origin", "https://www.youtube.com")
-        conn.setRequestProperty("User-Agent", c.ua)
-        conn.setRequestProperty("X-YouTube-Client-Name", c.id)
-        conn.setRequestProperty("X-YouTube-Client-Version", c.version)
-        conn.outputStream.use { it.write(body.toByteArray()) }
-        val j = JSONObject(conn.inputStream.bufferedReader().readText())
-        j.takeIf { it.has("streamingData") }
-    }.getOrNull()
-
-    /** True when the answers so far list several video heights and at least one audio-only stream. */
-    private fun rich(results: List<JSONObject>): Boolean =
-        Core.flag("meta.rich", JSONObject().put("results", JSONArray(results)), settings = false)
 }

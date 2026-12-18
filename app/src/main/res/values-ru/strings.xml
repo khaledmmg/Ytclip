@@ -94,6 +94,7 @@
     <string name="detail_tags">Теги</string>
     <string name="detail_type">Тип</string>
     <string name="details">Сведения</string>
+    <string name="details_taking_long">Сайт ещё не ответил. Проверьте подключение — вы всё равно можете попробовать загрузить.</string>
     <string name="dismiss">Скрыть</string>
     <string name="don_t_record_downloads">Не записывать загрузки</string>
     <string name="done">Готово</string>
@@ -405,6 +406,7 @@
     <string name="site_invalid">Это недопустимое имя или адрес сайта.</string>
     <string name="site_name">Название</string>
     <string name="site_removed">Удалено: %1$s</string>
+    <string name="sizes_are_estimates">Размеры приблизительные</string>
     <string name="skip_certificate_checks">Пропускать проверку сертификатов</string>
     <string name="skip_sponsors">Пропускать спонсорские вставки (SponsorBlock)</string>
     <string name="slower_but_cuts_exactly">Медленнее, но режет точно по вашему времени</string>
