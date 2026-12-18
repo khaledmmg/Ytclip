@@ -117,7 +117,10 @@ internal class PlayerView(
                 if (newPlaying) start() else pause()
                 post { send("state", state()) } // after the tree is drawn, so that it is not taken for a tap
             }
-            if (newSpeed != speed) applySpeed(newSpeed)
+            // The speed is given to the player only while it plays: a player that is paused starts
+            // again when its speed is set (MediaPlayer starts it), and it gets the speed when it
+            // is started the next time.
+            if (newSpeed != speed && newPlaying) applySpeed(newSpeed)
         }
         rev = newRev
         pos = newPos
@@ -171,8 +174,7 @@ internal class PlayerView(
         vh = p.videoHeight
         fit()
         if (pos > 0) runCatching { p.seekTo(pos.toInt()) }
-        if (playing) start() else pause()
-        applySpeed(speed)
+        if (playing) start() else pause() // starting it gives it its speed
         log("prepared ${vw}x${vh}, ${p.duration} ms, playing=${runCatching { p.isPlaying }.getOrDefault(false)}")
         send("state", state())
         tick.removeCallbacks(update)
