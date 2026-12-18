@@ -121,14 +121,14 @@ El tema, el color de acento y las animaciones se eligen con el botón de la pale
 - **Mantén el motor actualizado** (Ajustes → Motor de descarga). Las versiones recientes de yt-dlp también corrigen un problema de seguridad relacionado con aria2c.
 
 ### Cómo funciona
-La interfaz (`MainActivity` y sus archivos de funciones) se comunica con `DL`, un motor para todo el proceso que gestiona la cola, la caché de metadatos, los reintentos, las cookies y el guardado en MediaStore. `DL` ejecuta **youtubedl-android** (yt-dlp + Python + QuickJS) con **FFmpeg** y **aria2c**, y mantiene vivo un servicio en primer plano mientras hay descargas. Como el motor vive durante todo el proceso, girar el teléfono o cambiar el tema nunca interrumpe una descarga. La lista de calidades se lee directamente de la API del reproductor de YouTube, con los mismos clientes de reproductor que yt-dlp usa por defecto, y una única lectura de yt-dlp, compartida por el panel y la descarga, proporciona los flujos exactos. La pestaña de ajustes y el reproductor integrado los describe el núcleo de Rust como un árbol de elementos y los dibuja `Renderer.kt`; cada toque vuelve al núcleo.
+La interfaz (`MainActivity` y sus archivos de funciones) se comunica con `DL`, un motor para todo el proceso que gestiona la cola, la caché de metadatos, los reintentos, las cookies y el guardado en MediaStore. `DL` ejecuta **youtubedl-android** (yt-dlp + Python + QuickJS) con **FFmpeg** y **aria2c**, y mantiene vivo un servicio en primer plano mientras hay descargas. Como el motor vive durante todo el proceso, girar el teléfono o cambiar el tema nunca interrumpe una descarga. La lista de calidades se lee directamente de la API del reproductor de YouTube, con los mismos clientes de reproductor que yt-dlp usa por defecto, y una única lectura de yt-dlp, compartida por el panel y la descarga, proporciona los flujos exactos. La pestaña de ajustes, la pestaña de descargas y el reproductor integrado los describe el núcleo de Rust como un árbol de elementos y los dibuja `Renderer.kt`; cada toque vuelve al núcleo.
 
 ```
 app/src/main/java/com/khaledmmg/ytclip/
   MainActivity.kt      ciclo de vida, navegación, portapapeles, informe de cierre inesperado
   BrowseTab.kt         navegador, sugerencias de búsqueda, diálogos de tema y cuenta
   DownloadSheet.kt     lista de calidades, herramientas de recorte, subtítulos, ajustes predefinidos, listas de reproducción
-  DownloadsPane.kt     listas de cola y biblioteca (RecyclerView + DiffUtil), acciones de archivo, medidor de velocidad
+  DownloadsPane.kt     lo que la pestaña de descargas lee del dispositivo: los archivos de la biblioteca, sus imágenes y detalles
   Renderer.kt          dibuja las pantallas y el reproductor que describe el núcleo de Rust
   PlayerView.kt        la imagen del reproductor integrado (MediaPlayer + SurfaceView)
   Core.kt, Res.kt      el puente con el núcleo de Rust; los recursos que nombra (los escribe tools/gen_res.py)

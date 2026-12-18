@@ -121,14 +121,14 @@ Le thème, la couleur d'accentuation et les animations se choisissent avec le bo
 - **Gardez le moteur à jour** (Paramètres → Moteur de téléchargement). Les versions récentes de yt-dlp corrigent aussi un problème de sécurité lié à aria2c.
 
 ### Comment ça marche
-L'interface (`MainActivity` et ses fichiers de fonctionnalités) dialogue avec `DL`, un moteur à l'échelle du processus qui possède la file, le cache des métadonnées, les nouvelles tentatives, les cookies et l'enregistrement dans MediaStore. `DL` exécute **youtubedl-android** (yt-dlp + Python + QuickJS) avec **FFmpeg** et **aria2c**, et maintient un service au premier plan tant que des téléchargements sont en cours. Comme le moteur vit pendant tout le processus, tourner le téléphone ou changer de thème n'interrompt jamais un téléchargement. La liste des qualités est lue directement depuis l'API du lecteur YouTube, avec les mêmes clients de lecture que ceux utilisés par défaut par yt-dlp, et une seule lecture yt-dlp, partagée par la fenêtre et le téléchargement, fournit les flux exacts. L'onglet des paramètres et le lecteur intégré sont décrits par le cœur Rust sous forme d'arbre d'éléments et dessinés par `Renderer.kt` ; chaque appui revient au cœur.
+L'interface (`MainActivity` et ses fichiers de fonctionnalités) dialogue avec `DL`, un moteur à l'échelle du processus qui possède la file, le cache des métadonnées, les nouvelles tentatives, les cookies et l'enregistrement dans MediaStore. `DL` exécute **youtubedl-android** (yt-dlp + Python + QuickJS) avec **FFmpeg** et **aria2c**, et maintient un service au premier plan tant que des téléchargements sont en cours. Comme le moteur vit pendant tout le processus, tourner le téléphone ou changer de thème n'interrompt jamais un téléchargement. La liste des qualités est lue directement depuis l'API du lecteur YouTube, avec les mêmes clients de lecture que ceux utilisés par défaut par yt-dlp, et une seule lecture yt-dlp, partagée par la fenêtre et le téléchargement, fournit les flux exacts. L'onglet des paramètres, l'onglet des téléchargements et le lecteur intégré sont décrits par le cœur Rust sous forme d'arbre d'éléments et dessinés par `Renderer.kt` ; chaque appui revient au cœur.
 
 ```
 app/src/main/java/com/khaledmmg/ytclip/
   MainActivity.kt      cycle de vie, navigation, presse-papiers, rapport de plantage
   BrowseTab.kt         navigateur, suggestions de recherche, boîtes de dialogue de thème et de compte
   DownloadSheet.kt     liste des qualités, outils de découpe, sous-titres, préréglages, playlists
-  DownloadsPane.kt     listes de la file et de la bibliothèque (RecyclerView + DiffUtil), actions sur les fichiers, compteur de vitesse
+  DownloadsPane.kt     ce que l'onglet des téléchargements lit sur l'appareil : les fichiers de la bibliothèque, leurs images et leurs détails
   Renderer.kt          dessine les écrans et le lecteur que décrit le cœur Rust
   PlayerView.kt        l'image du lecteur intégré (MediaPlayer + SurfaceView)
   Core.kt, Res.kt      le pont vers le cœur Rust ; les ressources qu'il nomme (écrites par tools/gen_res.py)
