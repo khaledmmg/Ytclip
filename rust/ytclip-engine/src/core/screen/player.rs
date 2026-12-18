@@ -511,15 +511,25 @@ mod tests {
     }
 
     #[test]
-    fn while_a_file_plays_the_number_on_a_tab_still_changes() {
+    fn while_a_file_plays_the_tabs_do_not_move() {
         let mut c = named_core();
         ui(&mut c, OPEN);
-        let answer = ui(&mut c, "\"id\":\"nav\",\"ev\":\"badge\",\"v\":3");
-        assert_eq!(handled(&answer), Some(true));
-        assert_eq!(c.0.ui.badge, 3);
         // the tabs themselves do not move under the player
         let answer = ui(&mut c, "\"id\":\"nav\",\"ev\":\"change\",\"v\":\"nav_downloads\"");
         assert_eq!(handled(&answer), Some(false));
         assert_eq!(c.0.ui.tab, "browse");
+        // the number on the Downloads tab is the length of the queue, also under the player
+        c.ok("queue.add", "{\"id\":7,\"link\":\"https://site/v\",\"title\":\"T\",\"dir\":\"/tmp/t7\"}");
+        let answer = c.ok("ui", "{}");
+        let badge = answer
+            .get("v")
+            .and_then(|v| v.get("root"))
+            .and_then(|r| r.opt_obj("replace"))
+            .and_then(|r| r.opt_obj("nav"))
+            .and_then(|n| n.opt_obj("badge"))
+            .cloned()
+            .unwrap_or(Json::Null);
+        assert_eq!(badge.opt_int("n", 0), 1);
+        assert!(opened(&answer), "the file is still open");
     }
 }
