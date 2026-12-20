@@ -11,22 +11,30 @@ package com.khaledmmg.ytclip
 
 import android.app.Dialog
 import android.app.TimePickerDialog
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.ContentValues
+import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.provider.MediaStore
 import android.text.InputType
 import android.text.TextUtils
 import android.util.Log
+import android.util.LruCache
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
@@ -40,25 +48,36 @@ import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.appcompat.widget.AppCompatCheckBox
 import androidx.core.os.LocaleListCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.chip.Chip
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.khaledmmg.ytclip.engine.EngineSelfTest
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.DateFormat
+import java.util.Date
 import java.util.TimeZone
 import java.util.WeakHashMap
 
@@ -66,9 +85,9 @@ import java.util.WeakHashMap
  * Draws the screens the Rust core describes, and carries out what the core answers.
  *
  * The core sends a screen as a tree of elements (see `rust/ytclip-engine/src/core/screen/mod.rs`):
- * a kind (`col`, `row`, `text`, `switch`, `nav` …), its properties and its children. Every tap, every
- * change and every button of a dialog goes back to the core with the `ui` command; the answer is the
- * tree as it is now and the effects to carry out (a dialog, a file to pick, a text to show).
+ * a kind (`col`, `row`, `text`, `switch`, `nav`, `list` …), its properties and its children. Every tap,
+ * every change and every button of a dialog goes back to the core with the `ui` command; the answer is
+ * the tree as it is now and the effects to carry out (a dialog, a file to pick, a text to show).
  *
  * Nothing here knows what a screen looks like. A view is made for a kind, and a view that is already
  * there for an element (the same id, or the same kind in the same place) is kept and updated, so the
@@ -110,11 +129,20 @@ internal class Renderer(private val host: MainActivity) {
     /** The picture each button shows, to change it only when the tree asks for another one. */
     private val icons = WeakHashMap<View, Int>()
 
-    /** The tab the old layout shows, to do what that tab needs when it opens. */
-    private var legacyTab = ""
+    /** The pictures the rows of the lists show, by what they are a picture of (`file:<uri>` or `task:<id>`). */
+    private val pictures = LruCache<String, Bitmap>(60)
 
-    /** The number on the Downloads tab, as the bar shows it. */
-    private var badgeShown = -1
+    /** What each picture view waits for. */
+    private val wanted = WeakHashMap<ImageView, String>()
+
+    /** The rows each list was given last, to leave it alone when they are the same. */
+    private val shownRows = WeakHashMap<RecyclerView, String>()
+
+    /** The sample each graph was given last. */
+    private val pushed = WeakHashMap<SpeedGraphView, Long>()
+
+    /** A redraw was asked for while an answer is being drawn. */
+    private var refreshPosted = false
 
     /** While a tree is applied, a view that changes does not send an event. */
     private var quiet = 0
@@ -170,11 +198,38 @@ internal class Renderer(private val host: MainActivity) {
     /** The tab that is open, as a resource id; 0 when there is none. */
     fun tab(): Int = nav?.selectedItemId ?: 0
 
-    /** Puts the number of what is left to download on the Downloads tab. */
-    fun badge(n: Int) {
-        if (n == badgeShown) return
-        badgeShown = n
-        show(ask(JSONObject().put("op", "event").put("id", "nav").put("ev", "badge").put("v", n)))
+    /**
+     * Something the core cannot see changed (a download moved on): the screens are drawn again, once the
+     * answer at hand is drawn, so that an older answer never takes the place of a newer one.
+     */
+    fun refreshSoon() {
+        if (refreshPosted || !host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
+        refreshPosted = true
+        host.window.decorView.post {
+            refreshPosted = false
+            refresh()
+        }
+    }
+
+    /** A file was saved to the library: its list is read again when the Downloads tab is open. */
+    fun filesNow() {
+        if (tab() == R.id.nav_downloads && !playerOpen) files(JSONObject().put("id", "library").put("full", true))
+    }
+
+    /**
+     * While a download runs, the core is told every half second: it keeps the speed its meter shows.
+     * Nothing is sent while no download runs, while another tab is open and while the app is away.
+     */
+    fun startMeter() {
+        host.lifecycleScope.launch {
+            while (true) {
+                val running = DL.snapshot().count { it.st == DL.St.RUNNING }
+                delay(if (running > 0) 500 else 1500) // nothing is running: look less often
+                if (running > 0 && tab() == R.id.nav_downloads && !playerOpen &&
+                    host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                ) event("meter", "tick")
+            }
+        }
     }
 
     /** Registers what the core may ask for: files to read and places to write to. */
@@ -295,8 +350,8 @@ internal class Renderer(private val host: MainActivity) {
     /**
      * The old layout, while the screens move to the core: the panes of the layout are shown or
      * hidden as the core says, and the views the core describes take the place of the old ones
-     * with the same id (the bar and the Settings tab). What the core puts over everything (the
-     * player) is drawn above the layout.
+     * with the same id (the bar, the Downloads tab and the Settings tab). What the core puts over
+     * everything (the player) is drawn above the layout.
      */
     private fun legacy(root: JSONObject) {
         val panes = root.optJSONObject("panes") ?: JSONObject()
@@ -306,14 +361,6 @@ internal class Renderer(private val host: MainActivity) {
             if (node != null) swap(name, node)
         }
         pane(host.ui.browsePane, panes.optBoolean("browsePane", false))
-        pane(host.ui.downloadsPane, panes.optBoolean("downloadsPane", false))
-        val tab = replace.optJSONObject("nav")?.optString("on", "") ?: ""
-        val opened = tab != legacyTab
-        legacyTab = tab
-        if (opened && tab == "downloads") { // what the old Downloads tab did when it opened
-            host.refreshTasks()
-            host.loadFiles()
-        }
         over(root.optJSONObject("overlay"))
     }
 
@@ -428,11 +475,16 @@ internal class Renderer(private val host: MainActivity) {
         }
     }
 
-    /** What tells the view of a child from the view of another: its id, or its kind and its place. */
+    /** What tells the view of a child from the view of another: its key or its id, or its kind and its place. */
     private fun keyOf(node: JSONObject, index: Int): String {
+        val key = node.optString("key", "")
         val id = node.optString("id", "")
         val kind = node.optString("t", "")
-        return if (id.isEmpty()) "$kind\u0000$index" else "$id\u0000$kind"
+        return when {
+            key.isNotEmpty() -> "$key\u0000$kind"
+            id.isEmpty() -> "$kind\u0000$index"
+            else -> "$id\u0000$kind"
+        }
     }
 
     /** A new view for [node], without its children. */
@@ -451,6 +503,29 @@ internal class Renderer(private val host: MainActivity) {
                 doAfterTextChanged { event(node.optString("id", ""), "change", it?.toString().orEmpty()) }
             }
             "switch" -> MaterialSwitch(host)
+            "check" -> AppCompatCheckBox(host).apply {
+                isFocusable = false
+                isFocusableInTouchMode = false
+            }
+            "chip" -> Chip(host, null, com.google.android.material.R.style.Widget_Material3_Chip_Filter).apply { isCheckable = true }
+            "bar" -> LinearProgressIndicator(host).apply {
+                max = 100
+                trackThickness = host.dp(4)
+                trackCornerRadius = host.dp(2)
+            }
+            "image" -> ImageView(host).apply {
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                val behind = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceVariant, 0)
+                // the picture is cut to the round corners of its background, which is the colour behind it
+                background = GradientDrawable().apply { cornerRadius = host.dp(12).toFloat(); setColor(behind) }
+                clipToOutline = true
+            }
+            "graph" -> SpeedGraphView(host)
+            "list" -> RecyclerView(host).apply {
+                layoutManager = LinearLayoutManager(host)
+                itemAnimator = null // rows that change several times a second: no cross-fade
+                adapter = Rows()
+            }
             "nav" -> BottomNavigationView(host)
             "button" -> button(node)
             "seek" -> SeekBar(host).apply {
@@ -491,8 +566,13 @@ internal class Renderer(private val host: MainActivity) {
                 showButton(this, node)
             }
         }
-        // The text button of the theme (no background) or the filled button of the theme.
-        val style = if (node.optString("bg", "") == "borderless") androidx.appcompat.R.attr.borderlessButtonStyle else 0
+        // The filled button of the theme, or one of its other kinds: without a background, with an outline, tonal.
+        val style = when (node.optString("bg", "")) {
+            "borderless" -> androidx.appcompat.R.attr.borderlessButtonStyle
+            "outlined" -> com.google.android.material.R.attr.materialButtonOutlinedStyle
+            "tonal" -> com.google.android.material.R.attr.materialButtonTonalStyle
+            else -> 0
+        }
         return MaterialButton(host, null, style).apply {
             isAllCaps = false
             minWidth = 0
@@ -520,7 +600,7 @@ internal class Renderer(private val host: MainActivity) {
                 icons[view] = icon
             }
             view.contentDescription = if (desc.isEmpty()) null else desc
-            if (node.has("fg")) view.imageTintList = ColorStateList.valueOf(color(node.get("fg")))
+            if (node.has("fg")) view.imageTintList = ColorStateList.valueOf(color(view, node.get("fg")))
         } else if (view is MaterialButton) {
             if (view.text.toString() != label) view.text = label
             if (shown != icon) {
@@ -539,9 +619,16 @@ internal class Renderer(private val host: MainActivity) {
         val signature = node.toString()
         // What the user changes keeps a state of its own: a switch that was switched while the core
         // asked a question has to be put back, although the tree says what it said before.
-        if (kind != "switch" && kind != "input" && kind != "nav" && kind != "seek" && kind != "player" && seen[view] == signature) return
+        if (kind != "switch" && kind != "check" && kind != "chip" && kind != "input" && kind != "nav" && kind != "seek" &&
+            kind != "player" && seen[view] == signature
+        ) return
         seen[view] = signature
         val shown = node.optBoolean("show", true)
+        if (node.optBoolean("keep", false)) {
+            // the core leaves the element as it is (a tab that is not open, a screen under the player)
+            view.visibility = if (shown) View.VISIBLE else View.GONE
+            return
+        }
         val wasShown = view.visibility == View.VISIBLE
         view.alpha = node.optDouble("alpha", 1.0).toFloat()
         view.visibility = if (shown) View.VISIBLE else View.GONE
@@ -552,7 +639,7 @@ internal class Renderer(private val host: MainActivity) {
         }
         layout(view, node)
         if (node.has("bg")) background(view, node.get("bg"))
-        if (node.has("fg")) (view as? TextView)?.setTextColor(color(node.get("fg")))
+        if (node.has("fg")) (view as? TextView)?.setTextColor(color(view, node.get("fg")))
         if (node.has("gravity")) {
             val g = gravity(node.getString("gravity"))
             if (view is LinearLayout) view.gravity = g
@@ -571,12 +658,18 @@ internal class Renderer(private val host: MainActivity) {
             }
             "input" -> input(view as EditText, node, id)
             "switch" -> switch(view as MaterialSwitch, node, id)
+            "check" -> check(view as CheckBox, node, id)
+            "chip" -> chip(view as Chip, node)
+            "bar" -> progress(view as LinearProgressIndicator, node)
+            "image" -> image(view as ImageView, node)
+            "graph" -> graph(view as SpeedGraphView, node)
+            "list" -> listRows(view as RecyclerView, node)
             "dot" -> dot(view, node)
             "nav" -> bar(view as BottomNavigationView, node)
             "seek" -> seek(view as SeekBar, node)
             "player" -> (view as PlayerView).apply(node)
         }
-        if (view is ViewGroup && kind != "nav" && kind != "player") draw(view, node)
+        if (view is ViewGroup && kind != "nav" && kind != "player" && kind != "list") draw(view, node)
     }
 
     /** The size and the margins of [view] as [node] says. */
@@ -646,13 +739,20 @@ internal class Renderer(private val host: MainActivity) {
         return g
     }
 
-    /** A colour of the tree (0xAARRGGBB) as Android wants it. */
-    private fun color(value: Any): Int = (value as Number).toLong().toInt()
+    /** A colour of the tree (0xAARRGGBB, or `primary` for the accent of the theme) as Android wants it. */
+    private fun color(view: View, value: Any): Int = when (value) {
+        is Number -> value.toLong().toInt()
+        "primary" -> MaterialColors.getColor(view, androidx.appcompat.R.attr.colorPrimary, 0)
+        else -> 0
+    }
 
-    /** The background of [view]: a colour, `selectable` for the ripple of a row, `borderless` for an icon button without one. */
+    /**
+     * The background of [view]: a colour, `selectable` for the ripple of a row, `borderless` for an icon
+     * button without one, `badge` for the dark rounded label over a picture, `none` for nothing at all.
+     */
     private fun background(view: View, value: Any) {
         when (value) {
-            is Number -> view.setBackgroundColor(color(value))
+            is Number -> view.setBackgroundColor(color(view, value))
             "selectable" -> {
                 val tv = TypedValue()
                 host.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)
@@ -663,6 +763,8 @@ internal class Renderer(private val host: MainActivity) {
                 host.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true)
                 view.setBackgroundResource(tv.resourceId)
             }
+            "badge" -> view.setBackgroundResource(R.drawable.bg_badge)
+            "none" -> view.setBackgroundResource(0)
         }
     }
 
@@ -758,18 +860,138 @@ internal class Renderer(private val host: MainActivity) {
         view.setOnCheckedChangeListener { _, checked -> event(id, "change", checked) }
     }
 
+    /** A box to tick: its state, and what it says when it is ticked or unticked. */
+    private fun check(view: CheckBox, node: JSONObject, id: String) {
+        view.setOnCheckedChangeListener(null)
+        view.isChecked = node.optBoolean("on", false)
+        view.setOnCheckedChangeListener { _, checked ->
+            // the row it belongs to goes with the event: every row has a box with the same id
+            event(id, "change", JSONObject().put("on", checked).put("val", node.optString("val", "")))
+        }
+    }
+
+    /** A filter chip: its text and whether it is the one chosen. It switches itself when it is tapped. */
+    private fun chip(view: Chip, node: JSONObject) {
+        val label = node.optString("text", "")
+        if (view.text.toString() != label) view.text = label
+        view.isChecked = node.optBoolean("on", false)
+    }
+
+    /** A bar that fills up: how far it is, or that it does not know yet. */
+    private fun progress(view: LinearProgressIndicator, node: JSONObject) {
+        val indeterminate = node.optBoolean("indeterminate", false)
+        if (view.isIndeterminate != indeterminate) view.isIndeterminate = indeterminate
+        if (!indeterminate) view.setProgressCompat(node.optInt("val", 0).coerceIn(0, 100), false)
+    }
+
+    /**
+     * The picture of a row: `src` says what it is a picture of (`file:<uri>` of the library, `task:<id>`
+     * of the queue, with `url` to fetch it from when the download kept none). A picture that is not at
+     * hand is fetched off the main thread; the view shows it when it arrives, unless it shows another
+     * one by then. An `icon` is a drawable of the app instead.
+     */
+    private fun image(view: ImageView, node: JSONObject) {
+        val icon = node.optString("icon", "")
+        if (icon.isNotEmpty()) {
+            view.setImageResource(Res.drawables[icon] ?: 0)
+            return
+        }
+        val key = node.optString("src", "")
+        wanted[view] = key
+        view.contentDescription = node.optString("desc", "").takeIf { it.isNotEmpty() }
+        if (key.isEmpty()) {
+            view.setImageDrawable(null)
+            return
+        }
+        pictures.get(key)?.let {
+            view.setImageBitmap(it)
+            return
+        }
+        view.setImageDrawable(null)
+        val url = node.optString("url", "")
+        val mime = node.optString("mime", "")
+        val show = { bmp: Bitmap? ->
+            if (bmp != null) {
+                pictures.put(key, bmp)
+                if (wanted[view] == key) view.setImageBitmap(bmp)
+            }
+        }
+        if (key.startsWith("task:")) {
+            val kept = key.removePrefix("task:").toIntOrNull()?.let { DL.task(it)?.thumb }
+            if (kept != null) show(kept) else if (url.isNotEmpty()) host.loadThumb(url) { show(it) }
+            return
+        }
+        host.lifecycleScope.launch {
+            show(withContext(Dispatchers.IO) { host.fileThumb(Uri.parse(key.removePrefix("file:")), mime) })
+        }
+    }
+
+    /** A graph of values: a new sample goes in when the tree brings one (`seq` tells the samples apart). */
+    private fun graph(view: SpeedGraphView, node: JSONObject) {
+        if (!node.has("seq")) return
+        val seq = node.optLong("seq", 0)
+        if (pushed[view] == seq) return
+        pushed[view] = seq
+        view.push(node.optLong("val", 0))
+    }
+
+    /**
+     * The rows of a list. A tree that does not carry `rows` leaves the list alone (a tab that is not open
+     * keeps what it showed); any other one replaces its rows, which is done without a flicker.
+     */
+    private fun listRows(view: RecyclerView, node: JSONObject) {
+        val rows = node.optJSONArray("rows") ?: return
+        val text = rows.toString()
+        if (shownRows[view] == text) return
+        shownRows[view] = text
+        val list = ArrayList<JSONObject>(rows.length())
+        for (i in 0 until rows.length()) rows.optJSONObject(i)?.let { list.add(it) }
+        (view.adapter as Rows).submitList(list)
+    }
+
+    /**
+     * The rows of a list, each an element of the tree with its children, drawn like any other element.
+     * A row that is shown again for another file or download keeps its views: what they show changes.
+     */
+    private inner class Rows : ListAdapter<JSONObject, RowHolder>(RowDiff) {
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RowHolder {
+            val box = FrameLayout(host)
+            box.layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            return RowHolder(box)
+        }
+
+        override fun onBindViewHolder(holder: RowHolder, position: Int) {
+            val row = getItem(position)
+            val key = keyOf(row, position)
+            val box = holder.box
+            val kind = row.optString("t", "")
+            val current = if (box.childCount == 1) box.getChildAt(0) else null
+            val view = if (current != null && current.tag is String && (current.tag as String).substringAfter('\u0000') == kind) {
+                current.tag = key
+                current
+            } else {
+                box.removeAllViews()
+                val made = make(row, key)
+                box.addView(made, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                defaults[made] = ViewGroup.LayoutParams(made.layoutParams)
+                made
+            }
+            apply(view, row)
+        }
+    }
+
     /** A round swatch of a colour; `grad` makes it two colours side by side, `sel` puts a ring around it. */
     private fun dot(view: View, node: JSONObject) {
         val selected = node.optBoolean("sel", false)
         val onSurface = MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurface, 0)
         view.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor(color(node.get("color")))
+            setColor(color(view, node.get("color")))
             setStroke(host.dp(if (selected) 3 else 1), if (selected) onSurface else 0x66888888)
             val grad = node.optJSONArray("grad")
             if (grad != null) {
                 orientation = GradientDrawable.Orientation.LEFT_RIGHT
-                setColors(IntArray(grad.length()) { color(grad.get(it)) }, floatArrayOf(0f, 0.5f, 0.5f, 1f))
+                setColors(IntArray(grad.length()) { color(view, grad.get(it)) }, floatArrayOf(0f, 0.5f, 0.5f, 1f))
             }
         }
     }
@@ -923,6 +1145,15 @@ internal class Renderer(private val host: MainActivity) {
             "batch" -> host.batchDialog(texts(e.optJSONArray("links")).map { it.toString() })
             "open" -> runCatching { host.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(e.optString("link", "")))) }
             "share" -> share(e)
+            "shareMany" -> shareMany(e)
+            "shareText" -> host.shareText(e.optString("text", ""))
+            "openUri" -> runCatching { host.openUri(Uri.parse(e.optString("uri", "")), e.optString("mime", "*/*")) }
+            "copy" -> (host.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+                .setPrimaryClip(ClipData.newPlainText(e.optString("label", ""), e.optString("text", "")))
+            "queue" -> queue(e)
+            "delete" -> delete(e)
+            "rename" -> rename(e)
+            "meta" -> meta(e)
             "fullscreen" -> fullscreen(e.optBoolean("on", false))
         }
     }
@@ -937,6 +1168,72 @@ internal class Renderer(private val host: MainActivity) {
             .putExtra(Intent.EXTRA_STREAM, Uri.parse(uri))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         runCatching { host.startActivity(Intent.createChooser(send, null)) }
+    }
+
+    /** Hands several files to another app. */
+    private fun shareMany(e: JSONObject) {
+        val uris = ArrayList(texts(e.optJSONArray("uris")).map { Uri.parse(it.toString()) })
+        if (uris.isEmpty()) return
+        val send = Intent(Intent.ACTION_SEND_MULTIPLE)
+            .setType(e.optString("mime", "").ifEmpty { "video/*" })
+            .putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        runCatching { host.startActivity(Intent.createChooser(send, null)) }
+    }
+
+    /** What the user asked for with a download: [DL] keeps the queue and starts and stops what runs. */
+    private fun queue(e: JSONObject) {
+        val id = e.optInt("id", -1)
+        val task = if (id >= 0) DL.snapshot().firstOrNull { it.id == id } else null
+        when (e.optString("act", "")) {
+            "pause" -> task?.let { DL.pause(it) }
+            "resume" -> task?.let { DL.resume(it) }
+            "cancel" -> task?.let { DL.cancel(it) }
+            "runNext" -> task?.let { DL.runNext(it) }
+            "startNow" -> task?.let { DL.startNow(it) }
+            "pauseAll" -> DL.pauseAll()
+            "resumeAll" -> DL.resumeAll()
+            "cancelAll" -> DL.cancelAll()
+            "retryFailed" -> DL.retryFailed()
+            "clearFailed" -> DL.clearFailed()
+        }
+    }
+
+    /** Deletes files of the library; the core is told how many went. */
+    private fun delete(e: JSONObject) {
+        host.lifecycleScope.launch {
+            val uris = texts(e.optJSONArray("uris")).map { Uri.parse(it.toString()) }
+            val n = withContext(Dispatchers.IO) {
+                uris.count { runCatching { host.contentResolver.delete(it, null, null) }.getOrDefault(0) > 0 }
+            }
+            result(JSONObject().put("id", e.optString("id", "")).put("ok", n > 0).put("n", n))
+        }
+    }
+
+    /** Gives a file of the library another name; the core is told whether it worked. */
+    private fun rename(e: JSONObject) {
+        host.lifecycleScope.launch {
+            val values = ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, e.optString("name", "")) }
+            val ok = withContext(Dispatchers.IO) {
+                runCatching { host.contentResolver.update(Uri.parse(e.optString("uri", "")), values, null, null) }.getOrDefault(0) > 0
+            }
+            result(JSONObject().put("id", e.optString("id", "rename")).put("ok", ok))
+        }
+    }
+
+    /** What a file itself says about it (picture size, bitrate, tags); the core writes the details. */
+    private fun meta(e: JSONObject) {
+        host.lifecycleScope.launch {
+            val uri = Uri.parse(e.optString("uri", ""))
+            val added = e.optLong("added", 0)
+            val answer = withContext(Dispatchers.IO) {
+                val m = host.fileMeta(uri)
+                val whenAdded = if (added > 0) DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(added * 1000)) else "—"
+                JSONObject().put("id", e.optString("id", "details")).put("ok", true)
+                    .put("w", m.w).put("h", m.h).put("bitrate", m.bitrate).put("tag", m.tag).put("added", whenAdded)
+            }
+            result(answer)
+        }
     }
 
     /**
@@ -1031,20 +1328,44 @@ internal class Renderer(private val host: MainActivity) {
         }
     }
 
-    /** Reads the files of the library off the main thread (their number and their size are all the core needs). */
+    /**
+     * Reads the files of the library off the main thread. What the core needs is their number and their
+     * size, or, when it asks for the whole list (`full`), everything the Downloads tab shows of a file.
+     */
     private fun files(e: JSONObject) {
         host.lifecycleScope.launch {
             val items = withContext(Dispatchers.IO) { host.queryFiles() }
-            result(JSONObject().put("id", e.optString("id", "")).put("ok", true).put("items", JSONArray(items.map { JSONObject().put("size", it.size) })))
+            val rows = if (e.optBoolean("full", false)) {
+                items.map {
+                    JSONObject().put("uri", it.uri.toString()).put("name", it.name).put("size", it.size).put("mime", it.mime)
+                        .put("added", it.added).put("ms", it.ms).put("path", it.path)
+                }
+            } else {
+                items.map { JSONObject().put("size", it.size) }
+            }
+            result(JSONObject().put("id", e.optString("id", "")).put("ok", true).put("items", JSONArray(rows)))
         }
     }
 }
+
+/** Tells two rows of a list apart (what they are about) and says whether they show the same. */
+private object RowDiff : DiffUtil.ItemCallback<JSONObject>() {
+    override fun areItemsTheSame(oldItem: JSONObject, newItem: JSONObject) = key(oldItem) == key(newItem)
+    override fun areContentsTheSame(oldItem: JSONObject, newItem: JSONObject) = oldItem.toString() == newItem.toString()
+
+    private fun key(node: JSONObject): String = node.optString("key", "").ifEmpty { node.optString("id", "") }
+}
+
+/** The box a row of a list is drawn in. */
+private class RowHolder(val box: FrameLayout) : RecyclerView.ViewHolder(box)
 
 /** Sets up the screens the core describes: the bar and the Settings tab take the place of the ones of the layout. */
 internal fun MainActivity.setupTree() {
     tree = Renderer(this)
     tree.registerFiles()
     tree.refresh()
+    tree.filesNow()
+    tree.startMeter()
 }
 
 @Suppress("DEPRECATION")

@@ -121,14 +121,14 @@ El tema, el color de acento y las animaciones se eligen con el botón de la pale
 - **Mantén el motor actualizado** (Ajustes → Motor de descarga). Las versiones recientes de yt-dlp también corrigen un problema de seguridad relacionado con aria2c.
 
 ### Cómo funciona
-La interfaz (`MainActivity` y sus archivos de funciones) se comunica con `DL`, un motor para todo el proceso que gestiona la cola, la caché de metadatos, los reintentos, las cookies y el guardado en MediaStore. `DL` ejecuta **youtubedl-android** (yt-dlp + Python + QuickJS) con **FFmpeg** y **aria2c**, y mantiene vivo un servicio en primer plano mientras hay descargas. Como el motor vive durante todo el proceso, girar el teléfono o cambiar el tema nunca interrumpe una descarga. La lista de calidades se lee directamente de la API del reproductor de YouTube, con los mismos clientes de reproductor que yt-dlp usa por defecto, y una única lectura de yt-dlp, compartida por el panel y la descarga, proporciona los flujos exactos. La pestaña de ajustes y el reproductor integrado los describe el núcleo de Rust como un árbol de elementos y los dibuja `Renderer.kt`; cada toque vuelve al núcleo.
+La interfaz (`MainActivity` y sus archivos de funciones) se comunica con `DL`, un motor para todo el proceso que gestiona la cola, la caché de metadatos, los reintentos, las cookies y el guardado en MediaStore. `DL` ejecuta **youtubedl-android** (yt-dlp + Python + QuickJS) con **FFmpeg** y **aria2c**, y mantiene vivo un servicio en primer plano mientras hay descargas. Como el motor vive durante todo el proceso, girar el teléfono o cambiar el tema nunca interrumpe una descarga. La lista de calidades se lee directamente de la API del reproductor de YouTube, con los mismos clientes de reproductor que yt-dlp usa por defecto, y una única lectura de yt-dlp, compartida por el panel y la descarga, proporciona los flujos exactos. La pestaña de ajustes, la pestaña de descargas y el reproductor integrado los describe el núcleo de Rust como un árbol de elementos y los dibuja `Renderer.kt`; cada toque vuelve al núcleo.
 
 ```
 app/src/main/java/com/khaledmmg/ytclip/
   MainActivity.kt      ciclo de vida, navegación, portapapeles, informe de cierre inesperado
   BrowseTab.kt         navegador, sugerencias de búsqueda, diálogos de tema y cuenta
   DownloadSheet.kt     lista de calidades, herramientas de recorte, subtítulos, ajustes predefinidos, listas de reproducción
-  DownloadsPane.kt     listas de cola y biblioteca (RecyclerView + DiffUtil), acciones de archivo, medidor de velocidad
+  DownloadsPane.kt     lo que la pestaña de descargas lee del dispositivo: los archivos de la biblioteca, sus imágenes y detalles
   Renderer.kt          dibuja las pantallas y el reproductor que describe el núcleo de Rust
   PlayerView.kt        la imagen del reproductor integrado (MediaPlayer + SurfaceView)
   Core.kt, Res.kt      el puente con el núcleo de Rust; los recursos que nombra (los escribe tools/gen_res.py)
@@ -177,6 +177,7 @@ YtClip no está afiliado, respaldado ni patrocinado por YouTube ni por ningún o
 YtClip es software libre bajo la [Licencia Pública General de GNU v3.0](LICENSE). Las licencias de los componentes incluidos se enumeran en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ### Registro de cambios (recientes)
+- **13.4** — la pestaña de descargas (la cola, la biblioteca y el medidor de velocidad) la describe el núcleo de Rust igual que la pestaña de ajustes y el reproductor integrado, y la dibuja `Renderer.kt`; cada toque vuelve al núcleo.
 - **13.3** — el reproductor integrado lo describe el núcleo de Rust igual que la pestaña de ajustes y lo dibuja el mismo renderizador sobre las demás pantallas (reproducir y pausar, la posición, la velocidad, los controles, pantalla completa, compartir); al salir de la aplicación el archivo se pausa y al volver continúa, y Atrás cierra primero el reproductor. La ventana de descarga muestra las calidades enseguida: la lista viene de la API del reproductor de YouTube, con los tamaños reales en cuanto se leen, y solo se pregunta a yt-dlp cuando esa no ha respondido.
 - **13.2** — la pestaña de ajustes y la barra con las tres pestañas las describe el núcleo de Rust como un árbol de elementos y las dibuja `Renderer.kt`; cada toque vuelve al núcleo; la prueba de instalación recorre las pantallas en un emulador.
 - **13.1** — toda regla que no es una pantalla vive en el núcleo de Rust: la cola y su archivo, los preajustes, el historial, el registro, la lista de archivos terminados, los sitios personalizados, la copia de seguridad de los ajustes y las estadísticas; Ajustes → Acerca de muestra lo que la autocomprobación del núcleo encontró al iniciar.

@@ -136,14 +136,14 @@ cache, retries, cookies and saving into MediaStore. `DL` runs **youtubedl-androi
 **FFmpeg** and **aria2c**, and keeps a foreground service alive while downloads run. Because the engine lives for the
 whole process, rotating the phone or changing the theme never interrupts a download. The quality list is read straight
 from YouTube's player API, with the same player clients yt-dlp uses by default, and a single yt-dlp read, shared by the
-sheet and the download, supplies the exact streams. The Settings tab and the in-app player are described by the Rust core as a tree of elements and drawn by `Renderer.kt`; every tap goes back to the core.
+sheet and the download, supplies the exact streams. The Settings tab, the Downloads tab and the in-app player are described by the Rust core as a tree of elements and drawn by `Renderer.kt`; every tap goes back to the core.
 
 ```
 app/src/main/java/com/khaledmmg/ytclip/
   MainActivity.kt      lifecycle, navigation, clipboard, crash report
   BrowseTab.kt         browser, search suggestions, theme and account dialogs
   DownloadSheet.kt     quality list, trim tools, subtitles, presets, playlists
-  DownloadsPane.kt     queue and library lists (RecyclerView + DiffUtil), file actions, speed meter
+  DownloadsPane.kt     what the Downloads tab reads from the device: the files of the library, their pictures and details
   Renderer.kt          draws the screens and the player that the Rust core describes
   PlayerView.kt        the picture of the in-app player (MediaPlayer + SurfaceView)
   Core.kt, Res.kt      the bridge to the Rust core; the resources it names (written by tools/gen_res.py)
@@ -199,6 +199,7 @@ YtClip is free software under the [GNU General Public License v3.0](LICENSE). Th
 are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ### Changelog (recent)
+- **13.4** — the Downloads tab (the queue, the library and the speed meter) is described by the Rust core like the Settings tab and the player, and drawn by `Renderer.kt`; every tap goes back to the core.
 - **13.3** — the in-app player is described by the Rust core like the Settings tab and drawn by the same renderer over the other screens (play and pause, the place, the speed, the controls, fullscreen, share); leaving the app pauses the file and coming back goes on, and Back closes the player first. The download sheet shows the qualities at once: the list comes from YouTube's player API, with the real sizes as soon as they are read, and yt-dlp is only asked when that has not answered.
 - **13.2** — the Settings tab and the bar with the three tabs are described by the Rust core as a tree of elements and drawn by `Renderer.kt`; every tap goes back to the core; the install test walks through the screens on an emulator.
 - **13.1** — every rule that is not a screen lives in the Rust core: the queue and its file, presets, history, log, the list of finished files, custom sites, the settings backup and the statistics; Settings → About shows what the self-test of the core found at start-up.
