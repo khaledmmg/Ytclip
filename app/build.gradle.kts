@@ -29,8 +29,8 @@ android {
         applicationId = "com.khaledmmg.ytclip"
         minSdk = 29
         targetSdk = 35
-        versionCode = 30
-        versionName = "13.4"
+        versionCode = 31
+        versionName = "13.5"
         ndk { abiFilters += abis }
     }
     signingConfigs {
