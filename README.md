@@ -199,6 +199,7 @@ YtClip is free software under the [GNU General Public License v3.0](LICENSE). Th
 are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ### Changelog (recent)
+- **13.5** — maintenance: the build tools are up to date (Gradle 9.9.4, the Gradle setup action 6.5.0) and the JSON library of the tests (org.json 20261213); the app itself is unchanged.
 - **13.4** — the Downloads tab (the queue, the library and the speed meter) is described by the Rust core like the Settings tab and the player, and drawn by `Renderer.kt`; every tap goes back to the core.
 - **13.3** — the in-app player is described by the Rust core like the Settings tab and drawn by the same renderer over the other screens (play and pause, the place, the speed, the controls, fullscreen, share); leaving the app pauses the file and coming back goes on, and Back closes the player first. The download sheet shows the qualities at once: the list comes from YouTube's player API, with the real sizes as soon as they are read, and yt-dlp is only asked when that has not answered.
 - **13.2** — the Settings tab and the bar with the three tabs are described by the Rust core as a tree of elements and drawn by `Renderer.kt`; every tap goes back to the core; the install test walks through the screens on an emulator.
