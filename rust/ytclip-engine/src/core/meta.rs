@@ -360,18 +360,18 @@ mod tests {
     #[test]
     fn a_size_the_first_answer_lacks_comes_from_a_later_one() {
         let mut c = TestCore::new();
-        let unsized = r#"{"streamingData":{"adaptiveFormats":[{"itag":"137","mimeType":"video/mp4; codecs=\"avc1.640028\"","width":1920,"height":1080,"fps":30,"bitrate":2000000}]},"videoDetails":{"title":"T"}}"#;
+        let without_size = r#"{"streamingData":{"adaptiveFormats":[{"itag":"137","mimeType":"video/mp4; codecs=\"avc1.640028\"","width":1920,"height":1080,"fps":30,"bitrate":2000000}]},"videoDetails":{"title":"T"}}"#;
         let sized = r#"{"streamingData":{"adaptiveFormats":[{"itag":"137","mimeType":"video/mp4; codecs=\"avc1.640028\"","width":1920,"height":1080,"fps":30,"contentLength":"4242","bitrate":2000000},{"itag":"140","mimeType":"audio/mp4; codecs=\"mp4a.40.2\"","contentLength":"500"}]},"videoDetails":{"title":"T"}}"#;
         let rows = |meta: &Json| meta.opt_arr("formats").map(|a| a.items().to_vec()).unwrap_or_default();
 
         // one answer that does not size the stream: the row has no size
-        let meta = c.value("meta.merge", &results("\"id\":\"x\",", &[unsized]));
+        let meta = c.value("meta.merge", &results("\"id\":\"x\",", &[without_size]));
         let list = rows(&meta);
         assert_eq!(list.len(), 1);
         assert_eq!(list[0].opt_long("filesize", -1), 0);
 
         // a later answer sizes it: the row keeps its place and gets the size
-        let meta = c.value("meta.merge", &results("\"id\":\"x\",", &[unsized, sized]));
+        let meta = c.value("meta.merge", &results("\"id\":\"x\",", &[without_size, sized]));
         let list = rows(&meta);
         let itags: Vec<String> = list.iter().map(|r| r.opt_string("itag", "")).collect();
         assert_eq!(itags, vec!["137", "140"]);
@@ -379,7 +379,7 @@ mod tests {
         assert_eq!(list[1].opt_long("filesize", 0), 500);
 
         // a later answer that does not size it never takes the size away
-        let meta = c.value("meta.merge", &results("\"id\":\"x\",", &[sized, unsized]));
+        let meta = c.value("meta.merge", &results("\"id\":\"x\",", &[sized, without_size]));
         let list = rows(&meta);
         assert_eq!(list.len(), 1);
         assert_eq!(list[0].opt_long("filesize", 0), 4242);
