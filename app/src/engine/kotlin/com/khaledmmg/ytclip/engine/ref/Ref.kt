@@ -276,7 +276,7 @@ fun qPick(res: List<Int>, fps: List<Int>, vcodec: List<String>, size: List<Long>
  * them is not sized.
  */
 fun qAudioSize(ext: List<String>, tbr: List<Int>, size: List<Long>, protocol: List<String>): Long {
-    val idx = 0 until minOf(ext.size, tbr.size, size.size, protocol.size)
+    val idx = (0 until minOf(ext.size, tbr.size, size.size, protocol.size)).toList()
     val cand = idx.filter { ext[it] == "m4a" }.ifEmpty { idx }
     if (cand.isEmpty()) return 0L
     val top = cand.maxOf { tbr[it] }
