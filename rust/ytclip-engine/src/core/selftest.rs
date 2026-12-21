@@ -31,7 +31,7 @@ const PLAYER_A: &str = r#"{"streamingData":{"adaptiveFormats":[{"itag":"137","mi
 const PLAYER_B: &str = r#"{"streamingData":{"formats":[{"itag":"22","mimeType":"video/mp4","width":1280,"height":720}]}}"#;
 
 /// A format list with two streams: 360p with sound (1000 bytes) and M4A sound (500 bytes).
-const QUALITY_FORMATS: &str = r#"{"formats":[{"format_id":"18","ext":"mp4","vcodec":"avc1","acodec":"mp4a","width":640,"height":360,"fps":30,"filesize":1000,"tbr":0,"protocol":"https"},{"format_id":"140","ext":"m4a","vcodec":"none","acodec":"mp4a","width":0,"height":0,"fps":0,"filesize":500,"tbr":0,"protocol":"https"}}"#;
+const QUALITY_FORMATS: &str = r#"{"formats":[{"format_id":"18","ext":"mp4","vcodec":"avc1","acodec":"mp4a","width":640,"height":360,"fps":30,"filesize":1000,"tbr":0,"protocol":"https"},{"format_id":"140","ext":"m4a","vcodec":"none","acodec":"mp4a","width":0,"height":0,"fps":0,"filesize":500,"tbr":0,"protocol":"https"}]}"#;
 
 /// The body of a request to the player API for the client `{"clientName":"X","n":32}`.
 const BODY: &str = r#""{\"context\":{\"client\":{\"clientName\":\"X\",\"n\":32}},\"videoId\":\"dQw4w9WgXcQ\",\"playbackContext\":{\"contentPlaybackContext\":{\"html5Preference\":\"HTML5_PREF_WANTS\"}},\"contentCheckOk\":true,\"racyCheckOk\":true}""#;

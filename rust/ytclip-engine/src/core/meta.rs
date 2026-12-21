@@ -381,8 +381,9 @@ mod tests {
         // a later answer that does not size it never takes the size away
         let meta = c.value("meta.merge", &results("\"id\":\"x\",", &[sized, without_size]));
         let list = rows(&meta);
-        assert_eq!(list.len(), 1);
+        assert_eq!(list.len(), 2);
         assert_eq!(list[0].opt_long("filesize", 0), 4242);
+        assert_eq!(list[1].opt_long("filesize", 0), 500);
 
         // nor does an answer that sizes it differently: the first size read is the one kept
         let other = r#"{"streamingData":{"adaptiveFormats":[{"itag":"137","mimeType":"video/mp4; codecs=\"avc1.640028\"","width":1920,"height":1080,"fps":30,"contentLength":"1","bitrate":2000000}]},"videoDetails":{"title":"T"}}"#;
