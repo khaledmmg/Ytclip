@@ -377,6 +377,9 @@ object EngineCases {
     private val FPS = listOf(0, 24, 25, 30, 30, 50, 60, 60, 120, -1, Int.MAX_VALUE, Int.MIN_VALUE, 1, 59, 61)
     private val VCODECS = listOf("avc1.640028", "avc1", "vp09.00.40.08", "vp09", "vp9", "av01", "", "none", "avc", "AVC1", "vp090", "avc1.4d401f")
     private val TBRS = listOf(0, 1, 64, 128, 128, 160, 160, 320, 500, 1000, -1, Int.MAX_VALUE, Int.MIN_VALUE, 2, 2)
+    private val PROTOS = listOf(
+        "https", "m3u8", "m3u8_native", "http", "", "M3U8", "https ", "m3u8 ", "x-m3u8", "https://x/y.m3u8?z", "m3u8x", "http://x"
+    )
 
     // ---- The cases -----------------------------------------------------------------------------
 
@@ -535,17 +538,15 @@ object EngineCases {
 
         // The quality list.
         for (ext in listOf("mp4", "mhtml", "MHTML", "")) for (v in listOf("avc1", "none", "images", "")) for (a in listOf("mp4a", "none", "")) {
-            add("qStream", ext, v, a, 0L, 0L, 0.0, 0, "")
-            add("qStream", ext, v, a, -1L, -1L, 128.0, 60, "Premium")
+            add("qStream", ext, v, a, 0L, "")
+            add("qStream", ext, v, a, -1L, "Premium")
         }
         many("qStream") {
-            val tbr = listOf(0.0, -1.0, 1.0, 128.5, 999.9, 1e10, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, -0.0, 1e-10, Double.MIN_VALUE, Double.MAX_VALUE, 0.5, 1234.5678, 1e300).pick()
             listOf(
                 listOf("mp4", "webm", "mhtml", "MHTML", "", "m4a", "mp4 ").pick(),
                 listOf("avc1.640028", "vp09.00.40.08", "av01.0.05M.08", "none", "null", "images", "", "NONE", "None", "nullx", "imagesx").pick(),
                 listOf("mp4a.40.2", "opus", "none", "null", "", "NULL", "null ").pick(),
-                SIZES.pick(), SIZES.pick(), tbr,
-                listOf(0, -1, 1, 60, 3600, 86400, Int.MAX_VALUE, Int.MIN_VALUE, 100000).pick(),
+                SIZES.pick(),
                 text(NOTES)
             )
         }
@@ -566,12 +567,18 @@ object EngineCases {
                 if (r.nextInt(2) == 0) listOf(144, 240, 360, 480, 720, 1080, 1440, 2160).pick() else INTS.pick()
             )
         }
-        add("qAudioSize", emptyList<String>(), emptyList<Long>())
-        add("qAudioSize", listOf("m4a"), listOf(10L))
-        add("qAudioSize", listOf("webm"), listOf(10L))
-        add("qAudioSize", listOf("webm", "m4a"), listOf(20L, 10L))
-        add("qAudioSize", listOf("m4a", "webm"), listOf(10L, 20L))
-        many("qAudioSize") { listOf(texts(5, EXTS), longs(5, SIZES)) }
+        add("qAudioSize", emptyList<String>(), emptyList<Int>(), emptyList<Long>(), emptyList<String>())
+        add("qAudioSize", listOf("m4a"), listOf(128), listOf(10L), listOf("https"))
+        add("qAudioSize", listOf("m4a"), listOf(128), listOf(0L), listOf("https"))
+        add("qAudioSize", listOf("webm"), listOf(160), listOf(10L), listOf("https"))
+        add("qAudioSize", listOf("webm", "m4a"), listOf(160, 128), listOf(20L, 10L), listOf("https", "https"))
+        add("qAudioSize", listOf("m4a", "webm"), listOf(128, 160), listOf(10L, 20L), listOf("https", "https"))
+        // the highest bitrate is not sized; two of the same bitrate, one of them not sized
+        add("qAudioSize", listOf("m4a", "m4a"), listOf(128, 256), listOf(10L, 0L), listOf("https", "https"))
+        add("qAudioSize", listOf("m4a", "m4a"), listOf(256, 256), listOf(0L, 25L), listOf("https", "m3u8"))
+        add("qAudioSize", listOf("m4a", "m4a"), listOf(256, 256), listOf(20L, 25L), listOf("https", "https"))
+        add("qAudioSize", listOf("m4a", "m4a", "webm"), listOf(128), listOf(5L, 7L, 9L), listOf("https"))
+        many("qAudioSize") { listOf(texts(5, EXTS), ints(5, TBRS), longs(5, SIZES), texts(5, PROTOS)) }
         many("qOrderVideos") { listOf(ints(6, RES), ints(6, FPS), ints(6, TBRS)) }
         many("qOrderAudios") { listOf(ints(6, TBRS), longs(6, SIZES)) }
         for (c in CODECS) add("qCodecName", c)

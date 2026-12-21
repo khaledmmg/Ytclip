@@ -58,7 +58,6 @@
     <string name="clear_picture_fast_playback">画面清晰，播放流畅</string>
     <string name="clear_temporary_files">清除临时文件</string>
     <string name="clip_label_link">链接</string>
-    <string name="clip_of_about">片段 %1$s / %2$s  ·  约 %3$s</string>
     <string name="close">关闭</string>
     <string name="connection_lost_retrying">连接中断 — 正在重试（%1$s/2）…</string>
     <string name="connections_per_download">每个下载的连接数</string>
@@ -180,7 +179,7 @@
     <string name="freed_space">已释放 %1$s MB</string>
     <string name="frees_space_running_downloads">释放空间。不会影响正在进行的下载</string>
     <string name="full_hd_details">全高清细节</string>
-    <string name="full_video_about">完整视频  ·  约 %1$s</string>
+    <string name="full_video_about">完整视频  ·  %1$s</string>
     <string name="good_for_phones">适合手机</string>
     <string name="google_account_linked">已关联 Google 账号</string>
     <string name="grab_links">抓取链接</string>
@@ -406,7 +405,7 @@
     <string name="site_invalid">这不是有效的网站名称或地址。</string>
     <string name="site_name">名称</string>
     <string name="site_removed">已移除 %1$s</string>
-    <string name="sizes_are_estimates">大小为估算值</string>
+    <string name="sizes_not_known_yet">大小尚不清楚</string>
     <string name="skip_certificate_checks">跳过证书验证</string>
     <string name="skip_sponsors">跳过赞助片段（SponsorBlock）</string>
     <string name="slower_but_cuts_exactly">较慢，但会按你的时间点精确剪切</string>

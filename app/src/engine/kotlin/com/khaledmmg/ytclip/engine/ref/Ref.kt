@@ -240,19 +240,14 @@ private fun matches(res: Int, h: Int): Boolean = res >= h * 0.85 && res <= h * 1
 /**
  * One entry of a format list, as read from yt-dlp's format list (or from the player API's list).
  * An empty list when the entry cannot be downloaded (a storyboard, an entry that is neither video nor
- * audio), otherwise [vcodec, acodec, size, premium]. A size the source does not know is estimated
- * from the bitrate and the length.
+ * audio), otherwise [vcodec, acodec, size, premium]. [size] is what the source reports for the stream,
+ * or 0 when it does not size it: a size is never guessed from the bitrate and the length.
  */
-fun qStream(
-    ext: String, vcodec: String, acodec: String, filesize: Long, approx: Long, tbr: Double, duration: Int, note: String
-): List<String> {
+fun qStream(ext: String, vcodec: String, acodec: String, filesize: Long, note: String): List<String> {
     val v = codec(vcodec)
     val a = codec(acodec)
     if (ext == "mhtml" || v == "images" || (v.isEmpty() && a.isEmpty())) return emptyList()
-    var size = filesize
-    if (size <= 0) size = approx
-    if (size <= 0 && tbr > 0 && duration > 0) size = (tbr * 125.0 * duration).toLong()
-    return listOf(v, a, size.toString(), note.contains("Premium", ignoreCase = true).toString())
+    return listOf(v, a, maxOf(filesize, 0L).toString(), note.contains("Premium", ignoreCase = true).toString())
 }
 
 /** The standard heights the given video streams (their smallest sides) really have. */
@@ -274,11 +269,21 @@ fun qPick(res: List<Int>, fps: List<Int>, vcodec: List<String>, size: List<Long>
     return group.filter { size[it] > 0 }.minByOrNull { size[it] } ?: group.firstOrNull() ?: -1
 }
 
-/** Size of the best audio stream: M4A when there is one, otherwise the largest. */
-fun qAudioSize(ext: List<String>, size: List<Long>): Long {
-    val idx = 0 until minOf(ext.size, size.size)
-    val m4a = idx.filter { ext[it] == "m4a" }.ifEmpty { idx }
-    return m4a.maxOfOrNull { size[it] } ?: 0L
+/**
+ * Size of the audio stream a download takes: M4A when the video has one, otherwise any; the highest
+ * bitrate, then the one that is not HLS, then the largest file. 0 when the source does not size that
+ * stream, or when the largest of several streams with the same bitrate cannot be told because one of
+ * them is not sized.
+ */
+fun qAudioSize(ext: List<String>, tbr: List<Int>, size: List<Long>, protocol: List<String>): Long {
+    val idx = 0 until minOf(ext.size, tbr.size, size.size, protocol.size)
+    val cand = idx.filter { ext[it] == "m4a" }.ifEmpty { idx }
+    if (cand.isEmpty()) return 0L
+    val top = cand.maxOf { tbr[it] }
+    val tied = cand.filter { tbr[it] == top }
+    val group = tied.filter { !protocol[it].contains("m3u8") }.ifEmpty { tied }
+    if (group.any { size[it] <= 0 }) return 0L
+    return group.maxOf { size[it] }
 }
 
 /** Indices of the video streams, best first. */

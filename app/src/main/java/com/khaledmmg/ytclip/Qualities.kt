@@ -12,7 +12,10 @@ package com.khaledmmg.ytclip
 import com.khaledmmg.ytclip.engine.Engine
 import org.json.JSONArray
 
-/** One stream a video offers, as read from yt-dlp's format list (or from the player API's list). */
+/**
+ * One stream a video offers, as read from yt-dlp's format list (or from the player API's list).
+ * [size] is what the source reports for the stream, or 0 when it does not size it.
+ */
 internal data class Stream(
     val id: String, val w: Int, val h: Int, val fps: Int, val vcodec: String, val acodec: String, val ext: String,
     val size: Long, val tbr: Int, val protocol: String, val premium: Boolean
@@ -27,17 +30,19 @@ internal data class Stream(
 
 /**
  * The rules behind the quality list: which streams a video has, which one a standard height stands for,
- * and how they are named. The rules live in the engine ([Engine]); what is left here is carrying the
- * lists of streams over to it and back.
+ * how large a download is and how the streams are named. The rules live in the engine ([Engine]); what is
+ * left here is carrying the lists of streams over to it and back.
+ *
+ * A size is exact or unknown. Nothing here estimates one: a stream the source does not size has size 0,
+ * and so has every download made of it.
  */
 internal object Qualities {
 
     /**
      * Reads the format list. Entries that cannot be downloaded (storyboards, entries without an id, entries
-     * that are neither video nor audio) are left out. Sizes that the source does not know are estimated
-     * from the bitrate and the length.
+     * that are neither video nor audio) are left out.
      */
-    fun streams(formats: JSONArray?, duration: Int): List<Stream> {
+    fun streams(formats: JSONArray?): List<Stream> {
         if (formats == null) return emptyList()
         val out = ArrayList<Stream>()
         for (i in 0 until formats.length()) {
@@ -46,10 +51,7 @@ internal object Qualities {
             if (id.isEmpty()) continue
             val ext = o.optString("ext")
             val tbr = o.optDouble("tbr", 0.0)
-            val row = Engine.qStream(
-                ext, o.optString("vcodec"), o.optString("acodec"), o.optLong("filesize", 0L),
-                o.optLong("filesize_approx", 0L), tbr, duration, o.optString("format_note")
-            )
+            val row = Engine.qStream(ext, o.optString("vcodec"), o.optString("acodec"), o.optLong("filesize", 0L), o.optString("format_note"))
             if (row.isEmpty()) continue
             out += Stream(
                 id, o.optInt("width", 0), o.optInt("height", 0), o.optInt("fps", 0), row[0], row[1], ext,
@@ -74,8 +76,46 @@ internal object Qualities {
         return videos.getOrNull(i)
     }
 
-    /** Size of the best audio stream: M4A when there is one, otherwise the largest. */
-    fun audioSize(audios: List<Stream>): Long = Engine.qAudioSize(audios.map { it.ext }, audios.map { it.size })
+    /** Size of the audio stream a download takes: M4A when there is one, otherwise the highest bitrate; 0 when the source does not size it. */
+    fun audioSize(audios: List<Stream>): Long =
+        Engine.qAudioSize(audios.map { it.ext }, audios.map { it.tbr }, audios.map { it.size }, audios.map { it.protocol })
+
+    /**
+     * The size of the M4A file: the M4A stream as it is. A video without an M4A stream has its sound converted
+     * while downloading: the size of the file is not known before that.
+     */
+    fun m4aSize(audios: List<Stream>): Long = if (audios.any { it.ext == "m4a" }) audioSize(audios) else 0L
+
+    /**
+     * The size of a download made of [video] and, when it carries no sound of its own, the best audio stream
+     * ([audio] bytes): exact, or 0 when the source does not size one of the two.
+     */
+    fun downloadSize(video: Stream?, audio: Long): Long = when {
+        video == null || video.size <= 0 -> 0L
+        video.hasAudio -> video.size
+        audio > 0 -> video.size + audio
+        else -> 0L
+    }
+
+    /**
+     * How much a list of streams can be trusted: 0 nothing read yet, 1 a list with too little in it,
+     * 2 several heights and sound.
+     */
+    fun rankOf(all: List<Stream>): Int {
+        if (all.isEmpty()) return 0
+        val videos = all.filter { it.hasVideo }
+        val audios = all.filter { it.hasAudio && !it.hasVideo }
+        return if (audios.isNotEmpty() && videos.map { it.res }.distinct().size >= 3) 2 else 1
+    }
+
+    /**
+     * Whether a list that was just read replaces the one on screen ([shownRank], with [shownKnown] rows
+     * sized): it holds more of the video, or as much with more sizes known. A list that is not better is
+     * left alone, so a late answer never takes the sheet back to an emptier list, and never replaces
+     * sizes with "?"; while nothing is read yet every list is shown.
+     */
+    fun takesOver(rank: Int, known: Int, shownRank: Int, shownKnown: Int): Boolean =
+        rank > shownRank || (rank == shownRank && (rank == 0 || known > shownKnown))
 
     /** The video streams, best first. */
     fun videosByQuality(videos: List<Stream>): List<Stream> =

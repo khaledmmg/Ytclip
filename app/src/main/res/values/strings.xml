@@ -59,7 +59,6 @@
     <string name="clear_temporary_files">Clear temporary files</string>
     <string name="clip_label_error" translatable="false">YtClip error</string>
     <string name="clip_label_link">Link</string>
-    <string name="clip_of_about">Clip %1$s of %2$s  ·  about %3$s</string>
     <string name="close">Close</string>
     <string name="connection_lost_retrying">Connection lost — retrying (%1$s/2)…</string>
     <string name="connections_per_download">Connections per download</string>
@@ -184,7 +183,7 @@
     <string name="freed_space">Freed %1$s MB</string>
     <string name="frees_space_running_downloads">Frees space. Running downloads are not affected</string>
     <string name="full_hd_details">Full HD details</string>
-    <string name="full_video_about">Full video  ·  about %1$s</string>
+    <string name="full_video_about">Full video  ·  %1$s</string>
     <string name="good_for_phones">Good for phones</string>
     <string name="google_account_linked">Google account linked</string>
     <string name="grab_links">Grab links</string>
@@ -410,7 +409,7 @@
     <string name="site_invalid">That is not a valid site name or address.</string>
     <string name="site_name">Name</string>
     <string name="site_removed">Removed %1$s</string>
-    <string name="sizes_are_estimates">Sizes are estimates</string>
+    <string name="sizes_not_known_yet">Sizes are not known yet</string>
     <string name="skip_certificate_checks">Skip certificate checks</string>
     <string name="skip_sponsors">Skip sponsor segments (SponsorBlock)</string>
     <string name="slower_but_cuts_exactly">Slower, but cuts exactly at your times</string>

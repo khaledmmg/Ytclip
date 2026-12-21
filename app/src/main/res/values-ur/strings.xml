@@ -58,7 +58,6 @@
     <string name="clear_picture_fast_playback">صاف تصویر، تیز پلے بیک</string>
     <string name="clear_temporary_files">عارضی فائلیں صاف کریں</string>
     <string name="clip_label_link">لنک</string>
-    <string name="clip_of_about">%2$s کا %1$s کلپ  ·  تقریباً %3$s</string>
     <string name="close">بند کریں</string>
     <string name="connection_lost_retrying">کنکشن منقطع — دوبارہ کوشش (%1$s/2)…</string>
     <string name="connections_per_download">فی ڈاؤن لوڈ کنکشنز</string>
@@ -180,7 +179,7 @@
     <string name="freed_space">%1$s MB خالی کی گئی</string>
     <string name="frees_space_running_downloads">جگہ خالی کرتا ہے۔ جاری ڈاؤن لوڈز متاثر نہیں ہوتے</string>
     <string name="full_hd_details">Full HD تفصیلات</string>
-    <string name="full_video_about">پوری ویڈیو  ·  تقریباً %1$s</string>
+    <string name="full_video_about">پوری ویڈیو  ·  %1$s</string>
     <string name="good_for_phones">فونز کے لیے موزوں</string>
     <string name="google_account_linked">Google اکاؤنٹ منسلک ہے</string>
     <string name="grab_links">لنکس حاصل کریں</string>
@@ -406,7 +405,7 @@
     <string name="site_invalid">یہ درست سائٹ کا نام یا پتہ نہیں ہے۔</string>
     <string name="site_name">نام</string>
     <string name="site_removed">%1$s ہٹایا گیا</string>
-    <string name="sizes_are_estimates">سائز اندازاً ہیں</string>
+    <string name="sizes_not_known_yet">سائز ابھی معلوم نہیں</string>
     <string name="skip_certificate_checks">سرٹیفکیٹ کی جانچ چھوڑیں</string>
     <string name="skip_sponsors">سپانسر شدہ حصے چھوڑیں (SponsorBlock)</string>
     <string name="slower_but_cuts_exactly">سست، لیکن آپ کے اوقات پر بالکل درست کاٹتا ہے</string>

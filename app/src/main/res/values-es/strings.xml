@@ -58,7 +58,6 @@
     <string name="clear_picture_fast_playback">Imagen nítida, reproducción rápida</string>
     <string name="clear_temporary_files">Borrar archivos temporales</string>
     <string name="clip_label_link">Enlace</string>
-    <string name="clip_of_about">Clip %1$s de %2$s  ·  unos %3$s</string>
     <string name="close">Cerrar</string>
     <string name="connection_lost_retrying">Conexión perdida: reintentando (%1$s/2)…</string>
     <string name="connections_per_download">Conexiones por descarga</string>
@@ -180,7 +179,7 @@
     <string name="freed_space">Se liberaron %1$s MB</string>
     <string name="frees_space_running_downloads">Libera espacio. Las descargas en curso no se ven afectadas</string>
     <string name="full_hd_details">Detalles en Full HD</string>
-    <string name="full_video_about">Vídeo completo  ·  unos %1$s</string>
+    <string name="full_video_about">Vídeo completo  ·  %1$s</string>
     <string name="good_for_phones">Buena para teléfonos</string>
     <string name="google_account_linked">Cuenta de Google vinculada</string>
     <string name="grab_links">Capturar enlaces</string>
@@ -406,7 +405,7 @@
     <string name="site_invalid">Ese no es un nombre o una dirección de sitio válidos.</string>
     <string name="site_name">Nombre</string>
     <string name="site_removed">Se eliminó %1$s</string>
-    <string name="sizes_are_estimates">Los tamaños son estimaciones</string>
+    <string name="sizes_not_known_yet">Los tamaños aún no se conocen</string>
     <string name="skip_certificate_checks">Omitir la comprobación de certificados</string>
     <string name="skip_sponsors">Omitir segmentos patrocinados (SponsorBlock)</string>
     <string name="slower_but_cuts_exactly">Más lento, pero corta exactamente en tus tiempos</string>

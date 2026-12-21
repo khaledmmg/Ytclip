@@ -33,7 +33,7 @@ class QualitiesTest {
         """.trimIndent()
     )
 
-    private val streams = Qualities.streams(formats, 100)
+    private val streams = Qualities.streams(formats)
     private val videos = streams.filter { it.hasVideo }
     private val audios = streams.filter { it.hasAudio && !it.hasVideo }
 
@@ -45,14 +45,17 @@ class QualitiesTest {
         assertEquals(false, streams.first { it.id == "137" }.hasAudio)
         assertEquals(true, streams.first { it.id == "96" }.hls)
         assertEquals(false, streams.first { it.id == "137" }.hls)
-        assertEquals(0L, Qualities.streams(null, 100).size.toLong())
+        assertEquals(0L, Qualities.streams(null).size.toLong())
     }
 
     @Test
-    fun estimatesAnUnknownSizeFromTheBitrate() {
-        // 3000 kbit/s for 100 s
-        assertEquals(37_500_000L, streams.first { it.id == "96" }.size)
+    fun aSizeTheSourceDoesNotGiveStaysUnknown() {
+        // stream 96 has a bitrate (3000 kbit/s) but no size: the bitrate is not a size
+        assertEquals(0L, streams.first { it.id == "96" }.size)
         assertEquals(12_000_000L, streams.first { it.id == "18" }.size)
+        // an approximate size is not an exact one either
+        val approx = JSONArray("""[{"format_id":"137","ext":"mp4","vcodec":"avc1.640028","acodec":"none","width":1920,"height":1080,"fps":30,"filesize_approx":50000000,"tbr":2500.0,"protocol":"https"}]""")
+        assertEquals(0L, Qualities.streams(approx).first().size)
     }
 
     @Test
@@ -77,10 +80,74 @@ class QualitiesTest {
     }
 
     @Test
-    fun theBestAudioIsTheLargestM4a() {
+    fun theAudioStreamIsTheHighestBitrateM4a() {
+        // 140 (M4A, 128 kbit/s) and 251 (WebM, 160 kbit/s): the M4A is taken although it is smaller
         assertEquals(4_000_000L, Qualities.audioSize(audios))
+        // no M4A: the highest bitrate of the others
         assertEquals(5_000_000L, Qualities.audioSize(audios.filter { it.ext != "m4a" }))
         assertEquals(0L, Qualities.audioSize(emptyList()))
+    }
+
+    @Test
+    fun theM4aFileIsTheM4aStreamAsItIs() {
+        assertEquals(4_000_000L, Qualities.m4aSize(audios))
+        // no M4A stream: the sound is converted while downloading, so the file's size is not known
+        assertEquals(0L, Qualities.m4aSize(audios.filter { it.ext != "m4a" }))
+        assertEquals(0L, Qualities.m4aSize(emptyList()))
+    }
+
+    @Test
+    fun anAudioStreamThatIsNotSizedMakesTheSizeUnknown() {
+        val m4a = audios.first { it.id == "140" } // M4A, 128 kbit/s, 4 MB
+        // the stream the download takes has no size: a smaller one is not its size
+        assertEquals(0L, Qualities.audioSize(listOf(m4a, m4a.copy(size = 0L, tbr = 256))))
+        // two of the same bitrate, one of them not sized: the larger cannot be told
+        assertEquals(0L, Qualities.audioSize(listOf(m4a.copy(tbr = 256), m4a.copy(tbr = 256, size = 0L))))
+        // two of the same bitrate, both sized: the larger
+        assertEquals(6_000_000L, Qualities.audioSize(listOf(m4a.copy(tbr = 256), m4a.copy(tbr = 256, size = 6_000_000L))))
+        // of two with the same bitrate the one that is not HLS is taken
+        assertEquals(4_000_000L, Qualities.audioSize(listOf(m4a.copy(tbr = 256), m4a.copy(tbr = 256, size = 0L, protocol = "m3u8_native"))))
+        assertEquals(0L, Qualities.audioSize(listOf(m4a.copy(tbr = 256, size = 0L), m4a.copy(tbr = 256, size = 6_000_000L, protocol = "m3u8"))))
+    }
+
+    @Test
+    fun aDownloadIsSizedOnlyWhenEveryStreamItTakesIsSized() {
+        val video = streams.first { it.id == "137" }    // 1080p, no sound of its own: 50 MB
+        val withSound = streams.first { it.id == "18" } // 360p with sound: 12 MB
+        assertEquals(54_000_000L, Qualities.downloadSize(video, 4_000_000L))
+        assertEquals(0L, Qualities.downloadSize(video.copy(size = 0L), 4_000_000L))
+        assertEquals(0L, Qualities.downloadSize(video, 0L))
+        assertEquals(12_000_000L, Qualities.downloadSize(withSound, 0L))
+        assertEquals(12_000_000L, Qualities.downloadSize(withSound, 4_000_000L))
+        assertEquals(0L, Qualities.downloadSize(withSound.copy(size = 0L), 4_000_000L))
+        assertEquals(0L, Qualities.downloadSize(null, 4_000_000L))
+    }
+
+    @Test
+    fun aListIsTrustedByWhatItHolds() {
+        assertEquals(0, Qualities.rankOf(emptyList()))
+        assertEquals(1, Qualities.rankOf(listOf(streams.first { it.id == "18" })))         // one stream
+        assertEquals(1, Qualities.rankOf(streams.filter { !it.hasAudio || it.hasVideo }))  // no sound of its own
+        assertEquals(1, Qualities.rankOf(audios))                                          // sound only
+        assertEquals(2, Qualities.rankOf(streams))                                          // three heights and sound
+    }
+
+    @Test
+    fun aListTakesOverWhenItIsBetter() {
+        // nothing on screen yet: every list is shown
+        assertEquals(true, Qualities.takesOver(0, 0, 0, 0))
+        assertEquals(true, Qualities.takesOver(1, 0, 0, 0))
+        // more of the video
+        assertEquals(true, Qualities.takesOver(2, 3, 1, 9))
+        // as much, with more sizes known
+        assertEquals(true, Qualities.takesOver(2, 10, 2, 9))
+        // as much, with no more sizes: the list on screen stays
+        assertEquals(false, Qualities.takesOver(2, 9, 2, 9))
+        assertEquals(false, Qualities.takesOver(2, 3, 2, 9))
+        // less of the video
+        assertEquals(false, Qualities.takesOver(1, 20, 2, 3))
+        assertEquals(false, Qualities.takesOver(0, 0, 1, 0))
+        assertEquals(false, Qualities.takesOver(0, 0, 2, 5))
     }
 
     @Test

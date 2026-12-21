@@ -58,7 +58,6 @@
     <string name="clear_picture_fast_playback">পরিষ্কার ছবি, দ্রুত প্লেব্যাক</string>
     <string name="clear_temporary_files">অস্থায়ী ফাইল মুছুন</string>
     <string name="clip_label_link">লিঙ্ক</string>
-    <string name="clip_of_about">%2$s-এর %1$s ক্লিপ  ·  প্রায় %3$s</string>
     <string name="close">বন্ধ করুন</string>
     <string name="connection_lost_retrying">সংযোগ বিচ্ছিন্ন — পুনরায় চেষ্টা (%1$s/2)…</string>
     <string name="connections_per_download">প্রতি ডাউনলোডে সংযোগ</string>
@@ -180,7 +179,7 @@
     <string name="freed_space">%1$s MB খালি হয়েছে</string>
     <string name="frees_space_running_downloads">জায়গা খালি করে। চলমান ডাউনলোড প্রভাবিত হয় না</string>
     <string name="full_hd_details">Full HD বিবরণ</string>
-    <string name="full_video_about">পুরো ভিডিও  ·  প্রায় %1$s</string>
+    <string name="full_video_about">পূর্ণ ভিডিও  ·  %1$s</string>
     <string name="good_for_phones">ফোনের জন্য উপযোগী</string>
     <string name="google_account_linked">Google অ্যাকাউন্ট লিঙ্ক করা আছে</string>
     <string name="grab_links">লিঙ্ক সংগ্রহ করুন</string>
@@ -406,7 +405,7 @@
     <string name="site_invalid">এটি বৈধ সাইটের নাম বা ঠিকানা নয়।</string>
     <string name="site_name">নাম</string>
     <string name="site_removed">%1$s সরানো হয়েছে</string>
-    <string name="sizes_are_estimates">আকারগুলি আনুমানিক</string>
+    <string name="sizes_not_known_yet">আকারগুলি এখনও জানা যায়নি</string>
     <string name="skip_certificate_checks">সার্টিফিকেট যাচাই এড়িয়ে যান</string>
     <string name="skip_sponsors">স্পনসর অংশ এড়িয়ে যান (SponsorBlock)</string>
     <string name="slower_but_cuts_exactly">ধীর, কিন্তু আপনার সময়ে ঠিকভাবে কাটে</string>

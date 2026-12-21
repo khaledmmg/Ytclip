@@ -66,16 +66,15 @@ class MainActivity : AppCompatActivity() {
     internal val qualityRows = ArrayList<QRow>()
     internal var fmtH = mapOf<String, Int>()                         // stream key ("f137") -> its height
     internal var filling = false
-    internal val capMbps = mapOf(144 to 1, 240 to 2, 360 to 3, 480 to 5, 720 to 10, 1080 to 20, 1440 to 40, 2160 to 80)
-    // what a video of each height usually takes, in kbit/s: the sizes shown before anything is read
-    internal val estKbps = mapOf(144 to 110, 240 to 260, 360 to 620, 480 to 1050, 720 to 2100, 1080 to 4200, 1440 to 8500, 2160 to 17000)
     internal var qOpts = listOf<QOpt>()
     internal var selKey = ""
     internal var wantKey = "" // the quality the user (or a preset) asked for; the closest offered one is selected
     internal var infoJob: Deferred<File>? = null   // the read of the video's details, shared with the download
     internal var metaReady = false                 // the quick list from YouTube's player API is on screen
     internal var infoFailed = false                // every read failed: the sheet says why and stops counting
-    internal var listRank = 0                      // how much the list on screen can be trusted (see rankOf)
+    internal var listRank = 0                      // how much the list on screen can be trusted (see Qualities.rankOf)
+    internal var listKnown = 0                     // how many of its rows have an exact size
+    internal var listSized = false                 // every standard row of the list on screen has an exact size
     internal var thumbUrl = ""                     // best thumbnail address found for the open sheet
     internal lateinit var typeFields: List<EditText>
 

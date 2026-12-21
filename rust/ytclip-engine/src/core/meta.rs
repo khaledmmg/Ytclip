@@ -5,7 +5,7 @@
 //! The requests themselves (the HTTP calls) stay on the Kotlin side; what is sent and what is made
 //! of the answers lives here.
 
-use std::collections::HashSet;
+use std::collections::HashMap;
 
 use crate::core::jsonx::{self as jx, Json};
 use crate::core::Core;
@@ -179,14 +179,25 @@ impl Core {
         let Some(details) = results.iter().find_map(|r| r.opt_obj("videoDetails")) else {
             return Ok(Json::Null);
         };
-        let mut seen: HashSet<String> = HashSet::new();
+        // one row per itag, in the order the answers are read. A stream the first answer does not size
+        // takes its size from a later one: a known size is never replaced by an unknown one.
+        let mut at: HashMap<String, usize> = HashMap::new();
         let mut out: Vec<Json> = Vec::new();
         for f in formats_of(&results) {
-            if !seen.insert(f.opt_string("itag", "")) {
+            let Some(row) = convert(f) else {
                 continue;
-            }
-            if let Some(row) = convert(f) {
-                out.push(row);
+            };
+            let itag = f.opt_string("itag", "");
+            match at.get(&itag) {
+                Some(&i) => {
+                    if out[i].opt_long("filesize", 0) <= 0 && row.opt_long("filesize", 0) > 0 {
+                        out[i] = row;
+                    }
+                }
+                None => {
+                    at.insert(itag, out.len());
+                    out.push(row);
+                }
             }
         }
         if out.is_empty() {
@@ -344,6 +355,39 @@ mod tests {
         assert_eq!(meta.opt_int("duration", -1), 0);
         assert_eq!(meta.opt_arr("formats").map(|a| a.len()).unwrap_or(0), 1);
         assert_eq!(meta.opt_arr("formats").and_then(|a| a.at(0)).map(|r| r.opt_long("filesize", -1)).unwrap_or(-1), 0);
+    }
+
+    #[test]
+    fn a_size_the_first_answer_lacks_comes_from_a_later_one() {
+        let mut c = TestCore::new();
+        let unsized = r#"{"streamingData":{"adaptiveFormats":[{"itag":"137","mimeType":"video/mp4; codecs=\"avc1.640028\"","width":1920,"height":1080,"fps":30,"bitrate":2000000}]},"videoDetails":{"title":"T"}}"#;
+        let sized = r#"{"streamingData":{"adaptiveFormats":[{"itag":"137","mimeType":"video/mp4; codecs=\"avc1.640028\"","width":1920,"height":1080,"fps":30,"contentLength":"4242","bitrate":2000000},{"itag":"140","mimeType":"audio/mp4; codecs=\"mp4a.40.2\"","contentLength":"500"}]},"videoDetails":{"title":"T"}}"#;
+        let rows = |meta: &Json| meta.opt_arr("formats").map(|a| a.items().to_vec()).unwrap_or_default();
+
+        // one answer that does not size the stream: the row has no size
+        let meta = c.value("meta.merge", &results("\"id\":\"x\",", &[unsized]));
+        let list = rows(&meta);
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].opt_long("filesize", -1), 0);
+
+        // a later answer sizes it: the row keeps its place and gets the size
+        let meta = c.value("meta.merge", &results("\"id\":\"x\",", &[unsized, sized]));
+        let list = rows(&meta);
+        let itags: Vec<String> = list.iter().map(|r| r.opt_string("itag", "")).collect();
+        assert_eq!(itags, vec!["137", "140"]);
+        assert_eq!(list[0].opt_long("filesize", 0), 4242);
+        assert_eq!(list[1].opt_long("filesize", 0), 500);
+
+        // a later answer that does not size it never takes the size away
+        let meta = c.value("meta.merge", &results("\"id\":\"x\",", &[sized, unsized]));
+        let list = rows(&meta);
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].opt_long("filesize", 0), 4242);
+
+        // nor does an answer that sizes it differently: the first size read is the one kept
+        let other = r#"{"streamingData":{"adaptiveFormats":[{"itag":"137","mimeType":"video/mp4; codecs=\"avc1.640028\"","width":1920,"height":1080,"fps":30,"contentLength":"1","bitrate":2000000}]},"videoDetails":{"title":"T"}}"#;
+        let meta = c.value("meta.merge", &results("\"id\":\"x\",", &[sized, other]));
+        assert_eq!(rows(&meta)[0].opt_long("filesize", 0), 4242);
     }
 
     #[test]

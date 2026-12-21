@@ -30,6 +30,9 @@ const PLAYER_A: &str = r#"{"streamingData":{"adaptiveFormats":[{"itag":"137","mi
 /// A second answer: a third height.
 const PLAYER_B: &str = r#"{"streamingData":{"formats":[{"itag":"22","mimeType":"video/mp4","width":1280,"height":720}]}}"#;
 
+/// A format list with two streams: 360p with sound (1000 bytes) and M4A sound (500 bytes).
+const QUALITY_FORMATS: &str = r#"{"formats":[{"format_id":"18","ext":"mp4","vcodec":"avc1","acodec":"mp4a","width":640,"height":360,"fps":30,"filesize":1000,"tbr":0,"protocol":"https"},{"format_id":"140","ext":"m4a","vcodec":"none","acodec":"mp4a","width":0,"height":0,"fps":0,"filesize":500,"tbr":0,"protocol":"https"}}"#;
+
 /// The body of a request to the player API for the client `{"clientName":"X","n":32}`.
 const BODY: &str = r#""{\"context\":{\"client\":{\"clientName\":\"X\",\"n\":32}},\"videoId\":\"dQw4w9WgXcQ\",\"playbackContext\":{\"contentPlaybackContext\":{\"html5Preference\":\"HTML5_PREF_WANTS\"}},\"contentCheckOk\":true,\"racyCheckOk\":true}""#;
 
@@ -138,12 +141,14 @@ fn cases() -> Vec<Case> {
             &["entries", "0", "url"],
             r#""https://www.youtube.com/watch?v=abc""#,
         ),
-        case(
-            "q.list",
-            r#"{"formats":[{"format_id":"18","ext":"mp4","vcodec":"avc1","acodec":"mp4a","width":640,"height":360,"fps":30,"filesize":1000,"tbr":0,"protocol":"https"},{"format_id":"140","ext":"m4a","vcodec":"none","acodec":"mp4a","width":0,"height":0,"fps":0,"filesize":500,"tbr":0,"protocol":"https"}],"duration":100}"#,
-            &["fmtH", "f18"],
-            "360",
-        ),
+        case("q.list", QUALITY_FORMATS, &["fmtH", "f18"], "360"),
+        // the sizes are the ones the source gives; MP3 is made while downloading
+        case("q.list", QUALITY_FORMATS, &["rows", "0", "k"], r#""v360""#),
+        case("q.list", QUALITY_FORMATS, &["rows", "0", "size"], "1000"),
+        case("q.list", QUALITY_FORMATS, &["rows", "1", "k"], r#""a_m4a""#),
+        case("q.list", QUALITY_FORMATS, &["rows", "1", "size"], "500"),
+        case("q.list", QUALITY_FORMATS, &["rows", "2", "k"], r#""a_mp3_128""#),
+        case("q.list", QUALITY_FORMATS, &["rows", "2", "size"], "0"),
         // ---- what was downloaded ----
         case("done.add", r#"{"link":"https://youtu.be/dQw4w9WgXcQ"}"#, &[], "null"),
         case("done.has", r#"{"link":"https://www.youtube.com/watch?v=dQw4w9WgXcQ"}"#, &[], "true"),
@@ -208,7 +213,7 @@ mod tests {
     #[test]
     fn every_answer_is_the_one_expected() {
         let report = run();
-        assert_eq!(report.opt_int("cases", 0), 41);
+        assert_eq!(report.opt_int("cases", 0), 47);
         assert_eq!(
             report.opt_arr("details").map(|d| d.items().to_vec()).unwrap_or_default(),
             Vec::<Json>::new()

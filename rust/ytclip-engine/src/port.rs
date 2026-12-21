@@ -606,15 +606,12 @@ fn contains_premium(note: &str) -> bool {
     })
 }
 
-/// Port of `qStream` (`app/src/engine/kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt:246`).
+/// Port of `qStream` (`app/src/engine/kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt`).
 pub fn q_stream(
     ext: String,
     vcodec: String,
     acodec: String,
     filesize: i64,
-    approx: i64,
-    tbr: f64,
-    duration: i64,
     note: String,
 ) -> Result<Vec<String>, String> {
     let v = codec(&vcodec);
@@ -622,18 +619,10 @@ pub fn q_stream(
     if ext == "mhtml" || v == "images" || (v.is_empty() && a.is_empty()) {
         return Ok(Vec::new());
     }
-    let duration = duration as i32;
-    let mut size = filesize;
-    if size <= 0 {
-        size = approx;
-    }
-    if size <= 0 && tbr > 0.0 && duration > 0 {
-        size = (tbr * 125.0 * f64::from(duration)) as i64;
-    }
     Ok(vec![
         v,
         a,
-        size.to_string(),
+        filesize.max(0).to_string(),
         contains_premium(&note).to_string(),
     ])
 }
@@ -688,13 +677,27 @@ pub fn q_pick(
     })
 }
 
-/// Port of `qAudioSize` (`app/src/engine/kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt:278`).
-pub fn q_audio_size(ext: Vec<String>, size: Vec<i64>) -> Result<i64, String> {
-    let n = ext.len().min(size.len());
+/// Port of `qAudioSize` (`app/src/engine/kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt`).
+pub fn q_audio_size(
+    ext: Vec<String>,
+    tbr: Vec<i64>,
+    size: Vec<i64>,
+    protocol: Vec<String>,
+) -> Result<i64, String> {
+    let n = ext.len().min(tbr.len()).min(size.len()).min(protocol.len());
     let idx: Vec<usize> = (0..n).collect();
     let m4a: Vec<usize> = idx.iter().copied().filter(|&i| ext[i] == "m4a").collect();
-    let m4a = if m4a.is_empty() { idx } else { m4a };
-    Ok(m4a.iter().map(|&i| size[i]).max().unwrap_or(0))
+    let cand = if m4a.is_empty() { idx } else { m4a };
+    let Some(top) = cand.iter().map(|&i| tbr[i]).max() else {
+        return Ok(0);
+    };
+    let tied: Vec<usize> = cand.iter().copied().filter(|&i| tbr[i] == top).collect();
+    let direct: Vec<usize> = tied.iter().copied().filter(|&i| !protocol[i].contains("m3u8")).collect();
+    let group = if direct.is_empty() { tied } else { direct };
+    if group.iter().any(|&i| size[i] <= 0) {
+        return Ok(0);
+    }
+    Ok(group.iter().map(|&i| size[i]).max().unwrap_or(0))
 }
 
 /// Port of `qOrderVideos` (`app/src/engine/kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt:285`).
