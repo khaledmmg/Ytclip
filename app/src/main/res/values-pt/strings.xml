@@ -179,7 +179,7 @@
     <string name="freed_space">%1$s MB liberados</string>
     <string name="frees_space_running_downloads">Libera espaço. Os downloads em andamento não são afetados</string>
     <string name="full_hd_details">Detalhes em Full HD</string>
-    <string name="full_video_about">Vídeo completo  ·  %1$s</string>
+    <string name="full_video">Vídeo completo  ·  %1$s</string>
     <string name="good_for_phones">Boa para celulares</string>
     <string name="google_account_linked">Conta do Google vinculada</string>
     <string name="grab_links">Capturar links</string>
@@ -466,7 +466,7 @@
     <string name="theme_sub">Cores e animações</string>
     <string name="there_is_no_link">Não há nenhum link na área de transferência.</string>
     <string name="they_will_use_your">Usarão sua qualidade padrão das configurações.</string>
-    <string name="this_download_needs_about">Este download precisa de cerca de %1$s, mas só há %2$s livres.</string>
+    <string name="this_download_needs">Este download precisa de %1$s, mas só há %2$s livres.</string>
     <string name="thumbnail_format">Formato da miniatura</string>
     <string name="title">Título</string>
     <string name="title_quality">Título (qualidade)</string>

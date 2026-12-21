@@ -179,7 +179,7 @@
     <string name="freed_space">已释放 %1$s MB</string>
     <string name="frees_space_running_downloads">释放空间。不会影响正在进行的下载</string>
     <string name="full_hd_details">全高清细节</string>
-    <string name="full_video_about">完整视频  ·  %1$s</string>
+    <string name="full_video">完整视频  ·  %1$s</string>
     <string name="good_for_phones">适合手机</string>
     <string name="google_account_linked">已关联 Google 账号</string>
     <string name="grab_links">抓取链接</string>
@@ -466,7 +466,7 @@
     <string name="theme_sub">颜色和动画</string>
     <string name="there_is_no_link">剪贴板中没有链接。</string>
     <string name="they_will_use_your">它们将使用你在设置中的默认画质。</string>
-    <string name="this_download_needs_about">此下载需要约 %1$s，但仅剩 %2$s 可用。</string>
+    <string name="this_download_needs">此下载需要 %1$s，但仅剩 %2$s 可用。</string>
     <string name="thumbnail_format">缩略图格式</string>
     <string name="title">标题</string>
     <string name="title_quality">标题（画质）</string>

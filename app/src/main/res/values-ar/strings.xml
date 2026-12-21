@@ -179,7 +179,7 @@
     <string name="freed_space">تم تحرير %1$s ميغابايت</string>
     <string name="frees_space_running_downloads">يحرّر مساحة. لا تتأثر التنزيلات الجارية</string>
     <string name="full_hd_details">تفاصيل Full HD</string>
-    <string name="full_video_about">الفيديو كاملًا  ·  %1$s</string>
+    <string name="full_video">الفيديو كاملًا  ·  %1$s</string>
     <string name="good_for_phones">مناسب للهواتف</string>
     <string name="google_account_linked">حساب Google مرتبط</string>
     <string name="grab_links">التقاط الروابط</string>
@@ -466,7 +466,7 @@
     <string name="theme_sub">الألوان والحركات</string>
     <string name="there_is_no_link">لا يوجد رابط في الحافظة.</string>
     <string name="they_will_use_your">ستستخدم الجودة الافتراضية من الإعدادات.</string>
-    <string name="this_download_needs_about">يحتاج هذا التنزيل إلى نحو %1$s، لكن المساحة المتاحة %2$s فقط.</string>
+    <string name="this_download_needs">يحتاج هذا التنزيل إلى %1$s، لكن المساحة المتاحة %2$s فقط.</string>
     <string name="thumbnail_format">صيغة الصورة المصغّرة</string>
     <string name="title">العنوان</string>
     <string name="title_quality">العنوان (الجودة)</string>

@@ -183,7 +183,7 @@
     <string name="freed_space">Freed %1$s MB</string>
     <string name="frees_space_running_downloads">Frees space. Running downloads are not affected</string>
     <string name="full_hd_details">Full HD details</string>
-    <string name="full_video_about">Full video  ·  %1$s</string>
+    <string name="full_video">Full video  ·  %1$s</string>
     <string name="good_for_phones">Good for phones</string>
     <string name="google_account_linked">Google account linked</string>
     <string name="grab_links">Grab links</string>
@@ -470,7 +470,7 @@
     <string name="theme_sub">Colours and animations</string>
     <string name="there_is_no_link">There is no link in the clipboard.</string>
     <string name="they_will_use_your">They will use your default quality from Settings.</string>
-    <string name="this_download_needs_about">This download needs about %1$s but only %2$s is free.</string>
+    <string name="this_download_needs">This download needs %1$s but only %2$s is free.</string>
     <string name="thumbnail_format">Thumbnail format</string>
     <string name="title">Title</string>
     <string name="title_quality">Title (quality)</string>

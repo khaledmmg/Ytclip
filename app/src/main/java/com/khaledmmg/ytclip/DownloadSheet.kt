@@ -354,7 +354,7 @@ internal fun MainActivity.enqueueFromSheet(force: Boolean = false, audioOnly: Bo
     val free = runCatching { StatFs(Environment.getExternalStorageDirectory().path).availableBytes }.getOrDefault(Long.MAX_VALUE)
     if (!force && est > 0 && est * 1.1 > free) {
         MaterialAlertDialogBuilder(this).setTitle(getString(R.string.low_storage))
-            .setMessage(getString(R.string.this_download_needs_about, fmtSize(est), fmtSize(free)))
+            .setMessage(getString(R.string.this_download_needs, fmtSize(est), fmtSize(free)))
             .setPositiveButton(getString(R.string.download_anyway)) { _, _ -> enqueueFromSheet(true) }
             .setNegativeButton(getString(R.string.cancel), null).show()
         return
@@ -427,9 +427,11 @@ internal fun MainActivity.buildQuality(j: JSONObject?) {
     if (!Qualities.takesOver(rank, known, listRank, listKnown)) return
     listRank = rank
     listKnown = known
-    // the rows a list has to size to be complete: the standard heights and M4A (MP3 is made while downloading)
+    // the rows a list has to size to be complete: the standard heights and M4A. MP3 is made while
+    // downloading, and so is M4A when the video has no M4A stream: that row has no size to wait for.
     val std = list.filter { it.fid.isEmpty() && !it.key.startsWith("a_mp3") }
-    listSized = std.isNotEmpty() && std.all { it.size > 0 }
+    val noM4a = all.none { it.ext == "m4a" && it.hasAudio && !it.hasVideo }
+    listSized = std.isNotEmpty() && std.all { it.size > 0 || (noM4a && it.key == "a_m4a") }
     qOpts = list
     fmtH = heights
     if (qOpts.none { it.key == selKey }) { // keep the user's choice when more qualities arrive
@@ -571,7 +573,7 @@ internal fun MainActivity.refreshSizes() {
     val whole = wholeFile()
     for (r in qualityRows) r.size.text = if (whole && r.q.size > 0) fmtSize(r.q.size) else "?"
     val q = qOpts.firstOrNull { it.key == selKey }
-    ui.sizeNote.text = if (whole && q != null && q.size > 0) getString(R.string.full_video_about, fmtSize(q.size)) else ""
+    ui.sizeNote.text = if (whole && q != null && q.size > 0) getString(R.string.full_video, fmtSize(q.size)) else ""
 }
 
 /** Whether the read in [f] lists the stream [fid]. */

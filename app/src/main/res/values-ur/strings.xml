@@ -179,7 +179,7 @@
     <string name="freed_space">%1$s MB خالی کی گئی</string>
     <string name="frees_space_running_downloads">جگہ خالی کرتا ہے۔ جاری ڈاؤن لوڈز متاثر نہیں ہوتے</string>
     <string name="full_hd_details">Full HD تفصیلات</string>
-    <string name="full_video_about">پوری ویڈیو  ·  %1$s</string>
+    <string name="full_video">پوری ویڈیو  ·  %1$s</string>
     <string name="good_for_phones">فونز کے لیے موزوں</string>
     <string name="google_account_linked">Google اکاؤنٹ منسلک ہے</string>
     <string name="grab_links">لنکس حاصل کریں</string>
@@ -466,7 +466,7 @@
     <string name="theme_sub">رنگ اور اینیمیشنز</string>
     <string name="there_is_no_link">کلپ بورڈ میں کوئی لنک نہیں ہے۔</string>
     <string name="they_will_use_your">وہ ترتیبات سے آپ کی ڈیفالٹ کوالٹی استعمال کریں گے۔</string>
-    <string name="this_download_needs_about">اس ڈاؤن لوڈ کے لیے تقریباً %1$s درکار ہے لیکن صرف %2$s خالی ہے۔</string>
+    <string name="this_download_needs">اس ڈاؤن لوڈ کے لیے %1$s درکار ہے لیکن صرف %2$s خالی ہے۔</string>
     <string name="thumbnail_format">تھمب نیل فارمیٹ</string>
     <string name="title">عنوان</string>
     <string name="title_quality">عنوان (کوالٹی)</string>
