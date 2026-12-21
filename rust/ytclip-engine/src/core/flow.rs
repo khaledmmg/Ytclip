@@ -12,6 +12,7 @@ use regex_lite::Regex;
 
 use crate::core::jsonx::{self as jx, Json};
 use crate::core::model::{InfoData, Monitor, Run, St, Step, Task};
+use crate::core::qualities;
 use crate::core::queue::{clean_children, remove_any};
 use crate::core::request::CLIENTS;
 use crate::core::{fill, fx, opt_text, pref_bool, pref_int, text, Core};
@@ -149,7 +150,9 @@ fn read_info(path: &str) -> Option<InfoData> {
 }
 
 /// The bytes a download is expected to take: what its options pick out of the details of the
-/// video (0 when that cannot be told).
+/// video, when the source sizes every stream it is made of (0 when that cannot be told). A size
+/// is exact or unknown: a stream the source does not size, a format made while downloading (MP3,
+/// M4A from another format) and a cut of the video are not sized.
 fn expected_bytes(t: &Task) -> i64 {
     let owned = match &t.info_data {
         Some(_) => None,
@@ -161,85 +164,47 @@ fn expected_bytes(t: &Task) -> i64 {
     let Some(d) = t.info_data.as_ref().or(owned.as_ref()) else {
         return 0;
     };
+    if t.o.skip_video {
+        return 0; // only the subtitles are fetched
+    }
     let duration = if t.duration > 0 { t.duration } else { d.duration };
-    let size = |f: &Json| -> i64 {
-        let direct = f.opt_long("filesize", 0).max(f.opt_long("filesize_approx", 0));
-        if direct > 0 {
-            direct
-        } else {
-            (f.opt_double("tbr", 0.0) * 125.0 * f64::from(duration)) as i64
-        }
-    };
-    let none = ["none", "null", ""];
-    let is_none = |v: String| none.contains(&v.as_str());
-    let all = &d.formats;
-    let audios: Vec<&Json> = all
-        .iter()
-        .filter(|f| !is_none(f.opt_string("acodec", "")) && is_none(f.opt_string("vcodec", "")))
-        .collect();
-    let m4a: Vec<&Json> = audios
-        .iter()
-        .copied()
-        .filter(|f| f.opt_string("ext", "") == "m4a")
-        .collect();
-    let pool = if m4a.is_empty() { &audios } else { &m4a };
-    let audio = pool.iter().map(|f| size(f)).max().unwrap_or(0);
-    let mut total = if t.o.audio {
-        audio
-    } else if !t.o.fid.is_empty() {
-        // one exact stream: its size, plus the audio stream when it carries none itself
-        match all.iter().find(|f| f.opt_string("format_id", "") == t.o.fid) {
-            None => 0,
-            Some(f) => size(f) + if is_none(f.opt_string("acodec", "")) { audio } else { 0 },
-        }
-    } else {
-        let lo = (f64::from(t.o.h) * 0.85) as i32;
-        let hi = (f64::from(t.o.h) * 1.15) as i32;
-        let videos: Vec<&Json> = all
-            .iter()
-            .filter(|f| {
-                if is_none(f.opt_string("vcodec", "")) {
-                    return false;
-                }
-                let w = f.opt_int("width", 0);
-                let h = f.opt_int("height", 0);
-                let side = if w.min(h) > 0 { w.min(h) } else { h };
-                side >= lo && side <= hi
-            })
-            .collect();
-        let preferred = if t.o.h <= 1080 { "avc1" } else { "vp09" };
-        let by_codec: Vec<&Json> = videos
-            .iter()
-            .copied()
-            .filter(|f| f.opt_string("vcodec", "").starts_with(preferred))
-            .collect();
-        let by_codec = if by_codec.is_empty() { videos } else { by_codec };
-        let top = by_codec.iter().map(|f| f.opt_int("fps", 0)).max().unwrap_or(0);
-        let mut picked: Option<&Json> = None;
-        for f in by_codec
-            .iter()
-            .copied()
-            .filter(|f| f.opt_int("fps", 0) == top)
-            .filter(|f| size(f) > 0)
-        {
-            if picked.is_none_or(|p| size(f) < size(p)) {
-                picked = Some(f);
-            }
-        }
-        match picked {
-            None => 0,
-            Some(f) => size(f) + if is_none(f.opt_string("acodec", "")) { audio } else { 0 },
-        }
-    };
-    if t.o.trim {
-        if duration <= 0 {
-            return 0;
-        }
+    if t.o.trim && duration > 1 {
+        // a cut is not the whole file: its size is not known before it is made
         let end = if t.o.b_end > 0 { t.o.b_end } else { duration };
         let fraction = coerce(f64::from(end.wrapping_sub(t.o.a)) / f64::from(duration), 0.0, 1.0);
-        total = (total as f64 * fraction) as i64;
+        if fraction < 0.999 {
+            return 0;
+        }
     }
-    total.max(0)
+    let formats = Json::Arr(d.formats.clone());
+    let Ok(all) = qualities::streams(Some(&formats)) else {
+        return 0;
+    };
+    let audios: Vec<&qualities::Stream> = all.iter().filter(|s| s.has_audio() && !s.has_video()).collect();
+    // one exact stream: its size, plus the audio stream when it carries none itself
+    if !t.o.fid.is_empty() {
+        let audio = qualities::audio_bytes(&audios).unwrap_or(0);
+        return all
+            .iter()
+            .find(|s| s.id == t.o.fid)
+            .map_or(0, |s| qualities::download_size(Some(s), audio));
+    }
+    if t.o.audio {
+        return match t.o.afmt.as_str() {
+            "mp3" => 0, // made from the sound while downloading
+            "m4a" => qualities::m4a_bytes(&audios).unwrap_or(0),
+            _ => qualities::audio_bytes(&audios).unwrap_or(0),
+        };
+    }
+    let videos: Vec<&qualities::Stream> = all.iter().filter(|s| s.has_video()).collect();
+    // streaming (m3u8) and "Premium" variants are not what a standard height downloads
+    let mut clean: Vec<&qualities::Stream> = videos.iter().copied().filter(|s| !s.hls() && !s.premium).collect();
+    if clean.is_empty() {
+        clean = videos;
+    }
+    let picked = qualities::pick_at(&clean, i64::from(t.o.h)).unwrap_or(-1);
+    let best = if picked < 0 { None } else { clean.get(picked as usize).copied() };
+    qualities::download_size(best, qualities::audio_bytes(&audios).unwrap_or(0))
 }
 
 /// Why the download must wait now (outside the schedule window, or metered network), or none to run.
@@ -1511,19 +1476,39 @@ mod tests {
         assert_eq!(expected(5, "{\"h\":720,\"fid\":\"137\"}"), 10_000);
         assert_eq!(expected(6, "{\"h\":720,\"fid\":\"18\"}"), 3000);
         assert_eq!(expected(7, "{\"h\":720,\"fid\":\"999\"}"), 0);
-        assert_eq!(expected(8, "{\"h\":720,\"trim\":true,\"a\":0,\"bEnd\":50}"), 3000);
+        // a cut of the video is not sized; the whole video is
+        assert_eq!(expected(8, "{\"h\":720,\"trim\":true,\"a\":0,\"bEnd\":50}"), 0);
         assert_eq!(expected(9, "{\"h\":2160}"), 0);
+        assert_eq!(expected(10, "{\"h\":720,\"trim\":true,\"a\":0,\"bEnd\":100}"), 6000);
+        assert_eq!(expected(11, "{\"h\":720,\"trim\":true,\"a\":0}"), 6000);
+        // made while downloading: MP3, and M4A when the video has no M4A stream
+        assert_eq!(expected(12, "{\"audio\":true,\"afmt\":\"mp3\",\"abr\":\"128K\"}"), 0);
+        // only the subtitles are fetched
+        assert_eq!(expected(13, "{\"skipVideo\":true}"), 0);
+        // an exact stream of sound is kept as it is
+        assert_eq!(expected(14, "{\"audio\":true,\"fid\":\"251\"}"), 2000);
 
-        // a size the details do not give is estimated from the bitrate and the length; a portrait
-        // video is matched by its smaller side
+        // a size the details do not give is not estimated from the bitrate and the length; a
+        // portrait video is matched by its smaller side
+        let portrait = r#"{"title":"T","duration":100,"formats":[
+                {"format_id":"140","ext":"m4a","acodec":"mp4a.40.2","vcodec":"none","filesize":1000},
+                {"format_id":"136","ext":"mp4","vcodec":"avc1.4d401f","acodec":"none","width":720,"height":1280,"fps":30,"tbr":800.0}
+            ]}"#;
+        write(&info, portrait);
+        assert_eq!(expected(15, "{\"h\":720}"), 0);
+        write(&info, &portrait.replace("\"tbr\":800.0", "\"tbr\":800.0,\"filesize\":7000000"));
+        assert_eq!(expected(16, "{\"h\":720}"), 7_001_000);
+
+        // no M4A stream: the M4A file is made from the sound, a video is merged with it as it is
         write(
             &info,
             r#"{"title":"T","duration":100,"formats":[
-                {"format_id":"140","ext":"m4a","acodec":"mp4a.40.2","vcodec":"none","filesize":1000},
-                {"format_id":"136","ext":"mp4","vcodec":"avc1.4d401f","acodec":"none","width":720,"height":1280,"fps":30,"tbr":800.0}
+                {"format_id":"251","ext":"webm","acodec":"opus","vcodec":"none","filesize":2000},
+                {"format_id":"136","ext":"mp4","vcodec":"avc1.4d401f","acodec":"none","width":1280,"height":720,"fps":30,"filesize":5000}
             ]}"#,
         );
-        assert_eq!(expected(10, "{\"h\":720}"), 10_000_000 + 1000);
+        assert_eq!(expected(17, "{\"audio\":true}"), 0);
+        assert_eq!(expected(18, "{\"h\":720}"), 7000);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

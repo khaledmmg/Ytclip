@@ -58,7 +58,6 @@
     <string name="clear_picture_fast_playback">صورة واضحة، تشغيل سريع</string>
     <string name="clear_temporary_files">مسح الملفات المؤقتة</string>
     <string name="clip_label_link">رابط</string>
-    <string name="clip_of_about">مقطع %1$s من %2$s  ·  نحو %3$s</string>
     <string name="close">إغلاق</string>
     <string name="connection_lost_retrying">انقطع الاتصال — إعادة المحاولة (%1$s/2)…</string>
     <string name="connections_per_download">الاتصالات لكل تنزيل</string>
@@ -180,7 +179,7 @@
     <string name="freed_space">تم تحرير %1$s ميغابايت</string>
     <string name="frees_space_running_downloads">يحرّر مساحة. لا تتأثر التنزيلات الجارية</string>
     <string name="full_hd_details">تفاصيل Full HD</string>
-    <string name="full_video_about">الفيديو كاملًا  ·  نحو %1$s</string>
+    <string name="full_video">الفيديو كاملًا  ·  %1$s</string>
     <string name="good_for_phones">مناسب للهواتف</string>
     <string name="google_account_linked">حساب Google مرتبط</string>
     <string name="grab_links">التقاط الروابط</string>
@@ -406,7 +405,7 @@
     <string name="site_invalid">اسم الموقع أو عنوانه غير صالح.</string>
     <string name="site_name">الاسم</string>
     <string name="site_removed">تمت إزالة %1$s</string>
-    <string name="sizes_are_estimates">الأحجام تقديرية</string>
+    <string name="sizes_not_known_yet">الأحجام غير معروفة بعد</string>
     <string name="skip_certificate_checks">تخطّي التحقق من الشهادات</string>
     <string name="skip_sponsors">تخطّي المقاطع الإعلانية (SponsorBlock)</string>
     <string name="slower_but_cuts_exactly">أبطأ، لكنه يقص عند الأوقات التي تحددها بدقة</string>
@@ -467,7 +466,7 @@
     <string name="theme_sub">الألوان والحركات</string>
     <string name="there_is_no_link">لا يوجد رابط في الحافظة.</string>
     <string name="they_will_use_your">ستستخدم الجودة الافتراضية من الإعدادات.</string>
-    <string name="this_download_needs_about">يحتاج هذا التنزيل إلى نحو %1$s، لكن المساحة المتاحة %2$s فقط.</string>
+    <string name="this_download_needs">يحتاج هذا التنزيل إلى %1$s، لكن المساحة المتاحة %2$s فقط.</string>
     <string name="thumbnail_format">صيغة الصورة المصغّرة</string>
     <string name="title">العنوان</string>
     <string name="title_quality">العنوان (الجودة)</string>

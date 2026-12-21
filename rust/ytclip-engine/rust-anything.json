@@ -431,27 +431,6 @@
           "native_type": "long"
         },
         {
-          "name": "approx",
-          "ts_type": "int",
-          "optional": false,
-          "rest": false,
-          "native_type": "long"
-        },
-        {
-          "name": "tbr",
-          "ts_type": "number",
-          "optional": false,
-          "rest": false,
-          "native_type": "double"
-        },
-        {
-          "name": "duration",
-          "ts_type": "int",
-          "optional": false,
-          "rest": false,
-          "native_type": "int"
-        },
-        {
           "name": "note",
           "ts_type": "string",
           "optional": false,
@@ -465,12 +444,12 @@
       "type_params": [],
       "uses_instanceof": false,
       "native_return": "List<String>",
-      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.qStream(String ext, String vcodec, String acodec, Long filesize, Long approx, Double tbr, Int duration, String note)"
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.qStream(String ext, String vcodec, String acodec, Long filesize, String note)"
     },
     {
       "name": "qHeights",
       "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
-      "line": 259,
+      "line": 254,
       "params": [
         {
           "name": "res",
@@ -491,7 +470,7 @@
     {
       "name": "qPick",
       "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
-      "line": 266,
+      "line": 261,
       "params": [
         {
           "name": "res",
@@ -550,11 +529,25 @@
           "native_type": "List<String>"
         },
         {
+          "name": "tbr",
+          "ts_type": "int[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<Integer>"
+        },
+        {
           "name": "size",
           "ts_type": "int[]",
           "optional": false,
           "rest": false,
           "native_type": "List<Long>"
+        },
+        {
+          "name": "protocol",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "List<String>"
         }
       ],
       "returns": "int",
@@ -563,12 +556,12 @@
       "type_params": [],
       "uses_instanceof": false,
       "native_return": "long",
-      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.qAudioSize(List<String> ext, List<Long> size)"
+      "prototype": "com.khaledmmg.ytclip.engine.ref.RefKt.qAudioSize(List<String> ext, List<Int> tbr, List<Long> size, List<String> protocol)"
     },
     {
       "name": "qOrderVideos",
       "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
-      "line": 285,
+      "line": 290,
       "params": [
         {
           "name": "res",
@@ -603,7 +596,7 @@
     {
       "name": "qOrderAudios",
       "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
-      "line": 291,
+      "line": 296,
       "params": [
         {
           "name": "tbr",
@@ -631,7 +624,7 @@
     {
       "name": "qCodecName",
       "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
-      "line": 297,
+      "line": 302,
       "params": [
         {
           "name": "c",
@@ -652,7 +645,7 @@
     {
       "name": "qBitrate",
       "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
-      "line": 309,
+      "line": 314,
       "params": [
         {
           "name": "kbps",
@@ -673,7 +666,7 @@
     {
       "name": "qResolution",
       "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
-      "line": 313,
+      "line": 318,
       "params": [
         {
           "name": "res",
@@ -701,7 +694,7 @@
     {
       "name": "qAudioFormat",
       "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
-      "line": 319,
+      "line": 324,
       "params": [
         {
           "name": "ext",
@@ -729,7 +722,7 @@
     {
       "name": "metaVideoId",
       "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
-      "line": 329,
+      "line": 334,
       "params": [
         {
           "name": "link",
@@ -750,7 +743,7 @@
     {
       "name": "metaRich",
       "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
-      "line": 336,
+      "line": 341,
       "params": [
         {
           "name": "mime",
@@ -785,7 +778,7 @@
     {
       "name": "metaConvert",
       "file": "kotlin/com/khaledmmg/ytclip/engine/ref/Ref.kt",
-      "line": 355,
+      "line": 360,
       "params": [
         {
           "name": "mime",

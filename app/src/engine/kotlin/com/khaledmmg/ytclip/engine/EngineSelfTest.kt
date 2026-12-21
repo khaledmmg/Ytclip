@@ -227,23 +227,20 @@ object EngineSelfTest {
         }
 
         // ---- The quality list ---------------------------------------------------------------------
-        fun qStream(ext: String, v: String, a: String, size: Long, approx: Long, tbr: Double, duration: Int, note: String) =
-            add("qStream", listOf(ext, v, a, size, approx, tbr, duration, note)) { refQStream(ext, v, a, size, approx, tbr, duration, note) }
-        qStream("mp4", "avc1.640028", "mp4a.40.2", 12345678L, 0L, 0.0, 0, "")
-        qStream("mp4", "avc1.640028", "none", 0L, 0L, 128.0, 60, "")
-        qStream("mp4", "none", "mp4a.40.2", -1L, 5000L, 0.0, 0, "")
-        qStream("mhtml", "images", "none", 1L, 1L, 1.0, 1, "")
-        qStream("mp4", "images", "none", 1L, 1L, 1.0, 1, "")
-        qStream("mp4", "none", "none", 1L, 1L, 1.0, 1, "")
-        qStream("webm", "vp09.00.40.08", "opus", 0L, 0L, 0.0, 0, "Premium")
-        qStream("mp4", "avc1", "null", 10L, 20L, 0.0, 0, "premium")
-        qStream("mp4", "avc1", "mp4a", 0L, 0L, Double.NaN, 60, "")
-        qStream("mp4", "avc1", "mp4a", 0L, 0L, 1e10, 86400, "")
-        qStream("mp4", "avc1", "mp4a", 0L, 0L, Double.POSITIVE_INFINITY, 60, "")
-        qStream("mp4", "avc1", "mp4a", 0L, 0L, -1.0, 60, "")
-        qStream("mp4", "avc1", "mp4a", Long.MAX_VALUE, 0L, 0.0, 0, "")
-        qStream("", "avc1", "mp4a", 1L, 1L, 1.0, 1, "")
-        qStream("mp4", "avc1", "mp4a", 0L, 0L, 128.5, 3600, "Premium 1080p")
+        fun qStream(ext: String, v: String, a: String, size: Long, note: String) =
+            add("qStream", listOf(ext, v, a, size, note)) { refQStream(ext, v, a, size, note) }
+        qStream("mp4", "avc1.640028", "mp4a.40.2", 12345678L, "")
+        qStream("mp4", "avc1.640028", "none", 0L, "")
+        qStream("mp4", "none", "mp4a.40.2", -1L, "")
+        qStream("mhtml", "images", "none", 1L, "")
+        qStream("mp4", "images", "none", 1L, "")
+        qStream("mp4", "none", "none", 1L, "")
+        qStream("webm", "vp09.00.40.08", "opus", 0L, "Premium")
+        qStream("mp4", "avc1", "null", 10L, "premium")
+        qStream("mp4", "avc1", "mp4a", Long.MAX_VALUE, "")
+        qStream("mp4", "avc1", "mp4a", Long.MIN_VALUE, "")
+        qStream("", "avc1", "mp4a", 1L, "")
+        qStream("mp4", "avc1", "mp4a", 5000L, "Premium 1080p")
         for (res in listOf(
             emptyList(), listOf(1080), listOf(1080, 720, 360), listOf(1000), listOf(900), listOf(144, 240, 480, 720, 1080, 1440, 2160),
             listOf(0, -1), listOf(2161), listOf(2160), listOf(1242, 918), listOf(123, 244)
@@ -263,15 +260,19 @@ object EngineSelfTest {
         qPick(listOf(1000, 1100), listOf(30, 30), listOf("avc1", "avc1"), listOf(10L, 5L), 1080)
         qPick(listOf(1080, 1080), listOf(30, 60), listOf("avc1", "avc1"), listOf(0L, 0L), 1080)
         qPick(listOf(1080, 720), listOf(30), listOf("avc1", "avc1"), listOf(10L, 5L), 1080)
-        for (ext in listOf(emptyList(), listOf("m4a"), listOf("webm"), listOf("webm", "m4a"), listOf("m4a", "webm"), listOf("webm", "ogg"), listOf("m4a", "m4a"))) {
-            for (size in listOf(emptyList(), listOf(10L), listOf(20L, 10L), listOf(10L, 20L))) {
-                add("qAudioSize", listOf(ext, size)) { refQAudioSize(ext, size) }
-            }
-        }
-        add("qAudioSize", listOf(listOf("webm", "ogg"), listOf(20L, 30L))) { refQAudioSize(listOf("webm", "ogg"), listOf(20L, 30L)) }
-        add("qAudioSize", listOf(listOf("m4a", "m4a"), listOf(10L, 25L))) { refQAudioSize(listOf("m4a", "m4a"), listOf(10L, 25L)) }
-        add("qAudioSize", listOf(listOf("m4a"), listOf(0L))) { refQAudioSize(listOf("m4a"), listOf(0L)) }
-        add("qAudioSize", listOf(listOf("m4a", "webm"), listOf(5L))) { refQAudioSize(listOf("m4a", "webm"), listOf(5L)) }
+        fun qAudioSize(ext: List<String>, tbr: List<Int>, size: List<Long>, protocol: List<String>) =
+            add("qAudioSize", listOf(ext, tbr, size, protocol)) { refQAudioSize(ext, tbr, size, protocol) }
+        qAudioSize(emptyList(), emptyList(), emptyList(), emptyList())
+        qAudioSize(listOf("m4a"), listOf(128), listOf(10L), listOf("https"))
+        qAudioSize(listOf("m4a"), listOf(128), listOf(0L), listOf("https"))
+        qAudioSize(listOf("webm"), listOf(160), listOf(10L), listOf("https"))
+        qAudioSize(listOf("webm", "m4a"), listOf(160, 128), listOf(20L, 10L), listOf("https", "https"))
+        qAudioSize(listOf("m4a", "webm"), listOf(128, 160), listOf(10L, 20L), listOf("https", "https"))
+        qAudioSize(listOf("m4a", "m4a"), listOf(128, 256), listOf(10L, 0L), listOf("https", "https"))
+        qAudioSize(listOf("m4a", "m4a"), listOf(256, 256), listOf(0L, 25L), listOf("https", "m3u8"))
+        qAudioSize(listOf("m4a", "m4a"), listOf(256, 256), listOf(0L, 25L), listOf("https", "https"))
+        qAudioSize(listOf("m4a", "m4a"), listOf(256, 256), listOf(20L, 25L), listOf("https", "https"))
+        qAudioSize(listOf("m4a", "webm"), listOf(128), listOf(5L, 7L), listOf("https"))
         for (res in listOf(listOf(1080, 720), listOf(720, 1080), listOf(1080, 1080), listOf(360, 1080, 720), listOf(0, -1))) {
             for (fps in listOf(listOf(30, 60), listOf(60, 30), listOf(30, 30))) {
                 for (tbr in listOf(listOf(100, 200), listOf(200, 100), listOf(100, 100))) {

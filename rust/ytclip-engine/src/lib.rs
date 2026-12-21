@@ -154,7 +154,7 @@ fn dispatch(name: &str, args: &[Value]) -> Result<Value, String> {
             Ok(serde_json::to_value(out).map_err(|e| e.to_string())?)
         }
         "qStream" => {
-            let out = port::q_stream(arg(args, 0)?, arg(args, 1)?, arg(args, 2)?, arg(args, 3)?, arg(args, 4)?, num(args, 5)?, arg(args, 6)?, arg(args, 7)?)?;
+            let out = port::q_stream(arg(args, 0)?, arg(args, 1)?, arg(args, 2)?, arg(args, 3)?, arg(args, 4)?)?;
             Ok(serde_json::to_value(out).map_err(|e| e.to_string())?)
         }
         "qHeights" => {
@@ -166,7 +166,7 @@ fn dispatch(name: &str, args: &[Value]) -> Result<Value, String> {
             Ok(serde_json::to_value(out).map_err(|e| e.to_string())?)
         }
         "qAudioSize" => {
-            let out = port::q_audio_size(arg(args, 0)?, arg(args, 1)?)?;
+            let out = port::q_audio_size(arg(args, 0)?, arg(args, 1)?, arg(args, 2)?, arg(args, 3)?)?;
             Ok(serde_json::to_value(out).map_err(|e| e.to_string())?)
         }
         "qOrderVideos" => {
@@ -838,7 +838,7 @@ pub extern "system" fn Java_rustanything_YtclipEngineNative_w_1extraOptions<'loc
     })
 }
 
-/// `com.khaledmmg.ytclip.engine.ref.RefKt.qStream(String ext, String vcodec, String acodec, Long filesize, Long approx, Double tbr, Int duration, String note)`: binary wire.
+/// `com.khaledmmg.ytclip.engine.ref.RefKt.qStream(String ext, String vcodec, String acodec, Long filesize, String note)`: binary wire.
 // SAFETY: the JNI symbol of `rustanything.YtclipEngineNative.w_qStream`; nothing else defines it.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_rustanything_YtclipEngineNative_w_1qStream<'local>(mut env: jni::EnvUnowned<'local>, _class: jni::objects::JClass<'local>, args: jni::objects::JByteArray<'local>, slot: jni::objects::JObjectArray<'local, jni::objects::JString<'local>>) -> jni::objects::JByteArray<'local> {
@@ -852,12 +852,9 @@ pub extern "system" fn Java_rustanything_YtclipEngineNative_w_1qStream<'local>(m
             let arg1: String = r.string()?;
             let arg2: String = r.string()?;
             let arg3: i64 = r.i64()?;
-            let arg4: i64 = r.i64()?;
-            let arg5: f64 = r.f64()?;
-            let arg6: i64 = r.i64()?;
-            let arg7: String = r.string()?;
+            let arg4: String = r.string()?;
             let w = &mut wire::Writer::default();
-            let out = &port::q_stream(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7)?;
+            let out = &port::q_stream(arg0, arg1, arg2, arg3, arg4)?;
             w.tag(1); w.count(out.len()); for x0 in out.iter() { w.string(x0); }
             Ok(std::mem::take(&mut w.0))
         });
@@ -927,7 +924,7 @@ pub extern "system" fn Java_rustanything_YtclipEngineNative_w_1qPick<'local>(mut
     })
 }
 
-/// `com.khaledmmg.ytclip.engine.ref.RefKt.qAudioSize(List<String> ext, List<Long> size)`: binary wire.
+/// `com.khaledmmg.ytclip.engine.ref.RefKt.qAudioSize(List<String> ext, List<Integer> tbr, List<Long> size, List<String> protocol)`: binary wire.
 // SAFETY: the JNI symbol of `rustanything.YtclipEngineNative.w_qAudioSize`; nothing else defines it.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_rustanything_YtclipEngineNative_w_1qAudioSize<'local>(mut env: jni::EnvUnowned<'local>, _class: jni::objects::JClass<'local>, args: jni::objects::JByteArray<'local>, slot: jni::objects::JObjectArray<'local, jni::objects::JString<'local>>) -> jni::objects::JByteArray<'local> {
@@ -939,8 +936,10 @@ pub extern "system" fn Java_rustanything_YtclipEngineNative_w_1qAudioSize<'local
             let r = &mut wire::Reader::new(&input);
             let arg0: Vec<String> = r.list(|r| r.string())?;
             let arg1: Vec<i64> = r.list(|r| r.required(|r| r.i64()))?;
+            let arg2: Vec<i64> = r.list(|r| r.required(|r| r.i64()))?;
+            let arg3: Vec<String> = r.list(|r| r.string())?;
             let w = &mut wire::Writer::default();
-            let out = &port::q_audio_size(arg0, arg1)?;
+            let out = &port::q_audio_size(arg0, arg1, arg2, arg3)?;
             w.i64(*out);
             Ok(std::mem::take(&mut w.0))
         });

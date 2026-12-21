@@ -58,7 +58,6 @@
     <string name="clear_picture_fast_playback">Чёткая картинка, быстрое воспроизведение</string>
     <string name="clear_temporary_files">Удалить временные файлы</string>
     <string name="clip_label_link">Ссылка</string>
-    <string name="clip_of_about">Фрагмент %1$s из %2$s  ·  около %3$s</string>
     <string name="close">Закрыть</string>
     <string name="connection_lost_retrying">Соединение потеряно — повтор (%1$s/2)…</string>
     <string name="connections_per_download">Соединений на загрузку</string>
@@ -180,7 +179,7 @@
     <string name="freed_space">Освобождено %1$s МБ</string>
     <string name="frees_space_running_downloads">Освобождает место. На текущие загрузки не влияет</string>
     <string name="full_hd_details">Детали в Full HD</string>
-    <string name="full_video_about">Видео целиком  ·  около %1$s</string>
+    <string name="full_video">Видео целиком  ·  %1$s</string>
     <string name="good_for_phones">Хорошо для телефонов</string>
     <string name="google_account_linked">Аккаунт Google привязан</string>
     <string name="grab_links">Собрать ссылки</string>
@@ -406,7 +405,7 @@
     <string name="site_invalid">Это недопустимое имя или адрес сайта.</string>
     <string name="site_name">Название</string>
     <string name="site_removed">Удалено: %1$s</string>
-    <string name="sizes_are_estimates">Размеры приблизительные</string>
+    <string name="sizes_not_known_yet">Размеры пока неизвестны</string>
     <string name="skip_certificate_checks">Пропускать проверку сертификатов</string>
     <string name="skip_sponsors">Пропускать спонсорские вставки (SponsorBlock)</string>
     <string name="slower_but_cuts_exactly">Медленнее, но режет точно по вашему времени</string>
@@ -467,7 +466,7 @@
     <string name="theme_sub">Цвета и анимации</string>
     <string name="there_is_no_link">В буфере обмена нет ссылки.</string>
     <string name="they_will_use_your">Будет использовано качество по умолчанию из настроек.</string>
-    <string name="this_download_needs_about">Для этой загрузки нужно около %1$s, но свободно только %2$s.</string>
+    <string name="this_download_needs">Для этой загрузки нужно %1$s, но свободно только %2$s.</string>
     <string name="thumbnail_format">Формат миниатюры</string>
     <string name="title">Название</string>
     <string name="title_quality">Название (качество)</string>

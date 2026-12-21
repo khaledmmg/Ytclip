@@ -331,17 +331,14 @@ public final class YtclipEngineNative {
     private static native byte[] w_qStream(byte[] args, String[] slot);
 
     @SuppressWarnings("unchecked")
-    public static List<String> call_qStream(String arg0, String arg1, String arg2, long arg3, long arg4, double arg5, int arg6, String arg7) {
+    public static List<String> call_qStream(String arg0, String arg1, String arg2, long arg3, String arg4) {
         try {
         RustAnythingWire.Writer w = new RustAnythingWire.Writer();
         w.str(arg0);
         w.str(arg1);
         w.str(arg2);
         w.i64(arg3);
-        w.i64(arg4);
-        w.f64(arg5);
-        w.i64(arg6);
-        w.str(arg7);
+        w.str(arg4);
         String[] slot = RustAnythingError.slot();
         byte[] out = w_qStream(w.bytes(), slot);
         RustAnythingError.check(slot);
@@ -393,11 +390,13 @@ public final class YtclipEngineNative {
     private static native byte[] w_qAudioSize(byte[] args, String[] slot);
 
     @SuppressWarnings("unchecked")
-    public static long call_qAudioSize(List<String> arg0, List<Long> arg1) {
+    public static long call_qAudioSize(List<String> arg0, List<Integer> arg1, List<Long> arg2, List<String> arg3) {
         try {
         RustAnythingWire.Writer w = new RustAnythingWire.Writer();
         { var a0 = arg0; if (a0 == null) { w.tag(0); } else { w.tag(1); w.len(a0.size()); for (var v0 : a0) { w.str(v0); } } }
         { var a0 = arg1; if (a0 == null) { w.tag(0); } else { w.tag(1); w.len(a0.size()); for (var v0 : a0) { { var o1 = v0; if (o1 == null) { w.tag(0); } else { w.tag(1); w.i64(o1); } } } } }
+        { var a0 = arg2; if (a0 == null) { w.tag(0); } else { w.tag(1); w.len(a0.size()); for (var v0 : a0) { { var o1 = v0; if (o1 == null) { w.tag(0); } else { w.tag(1); w.i64(o1); } } } } }
+        { var a0 = arg3; if (a0 == null) { w.tag(0); } else { w.tag(1); w.len(a0.size()); for (var v0 : a0) { w.str(v0); } } }
         String[] slot = RustAnythingError.slot();
         byte[] out = w_qAudioSize(w.bytes(), slot);
         RustAnythingError.check(slot);

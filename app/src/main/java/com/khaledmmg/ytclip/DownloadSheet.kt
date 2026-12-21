@@ -44,7 +44,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -56,13 +55,13 @@ import java.util.UUID
 /**
  * One row of the quality list.
  * A row without [fid] stands for a standard height (the best stream for it); a row with [fid] is one exact
- * stream of the video ([fidAudio]: that stream already carries sound). [est]: the size is what such a video
- * usually takes, not what was read from it.
+ * stream of the video ([fidAudio]: that stream already carries sound). [size] is the exact number of bytes
+ * the download has, or 0 when the source does not size it: the row then shows "?".
  */
 internal class QOpt(
     val key: String, val title: String, val desc: String, val size: Long, val audio: Boolean,
     val h: Int, val afmt: String, val abr: String, val section: String,
-    val fid: String = "", val fidAudio: Boolean = false, val est: Boolean = false
+    val fid: String = "", val fidAudio: Boolean = false
 )
 
 /** The views of one quality row, so a tap only updates what changed. */
@@ -108,7 +107,11 @@ internal fun MainActivity.setupSheet() {
         ui.sliderBox.visibility = if (typing) View.GONE else View.VISIBLE
         refreshTrimUi()
     }
-    ui.subsSwitch.setOnCheckedChangeListener { _, on -> ui.subsBox.visibility = if (on) View.VISIBLE else View.GONE }
+    ui.subsSwitch.setOnCheckedChangeListener { _, on ->
+        ui.subsBox.visibility = if (on) View.VISIBLE else View.GONE
+        refreshSizes()
+    }
+    ui.extrasOnly.setOnCheckedChangeListener { _, _ -> refreshSizes() }
     ui.sOther.setOnClickListener {
         val et = EditText(this).apply { setText(customSub); hint = getString(R.string.language_code_e_g); setPadding(dp(24), dp(16), dp(24), dp(16)) }
         MaterialAlertDialogBuilder(this).setTitle(getString(R.string.subtitle_language)).setView(et)
@@ -130,7 +133,7 @@ internal fun MainActivity.openSheet(l: String) {
     if (Regex("""[?&]list=""").containsMatchIn(l) && !Regex("""[?&]v=|youtu\.be/""").containsMatchIn(l)) return openPlaylist(l)
     if (!prefs.getBoolean("ask", true)) return quickAdd(listOf(l))
     val g = ++gen
-    link = l; duration = 0; infoFile = null; infoJob = null; thumbUrl = ""; listRank = 0
+    link = l; duration = 0; infoFile = null; infoJob = null; thumbUrl = ""; listRank = 0; listKnown = 0; listSized = false
     ui.titleView.text = getString(R.string.loading)
     ui.metaView.text = getString(R.string.reading_video_details)
     ui.thumb.setImageDrawable(null)
@@ -162,10 +165,10 @@ internal fun MainActivity.openSheet(l: String) {
             if (infoFile != null || metaReady || infoFailed) break
             val secs = ((System.currentTimeMillis() - t0) / 1000).toInt()
             val len = if (duration > 0) getString(R.string.length_x, fmt(duration)) + "  ·  " else ""
-            // after twenty seconds the sizes are what such a video usually takes: say so and stop counting
+            // after twenty seconds nothing is sized yet: say so and stop counting
             ui.metaView.text = when {
                 secs < 20 -> len + getString(R.string.reading_formats, secs.toString())
-                duration > 0 -> len + getString(R.string.sizes_are_estimates)
+                duration > 0 -> len + getString(R.string.sizes_not_known_yet)
                 else -> getString(R.string.details_taking_long)
             }
         }
@@ -346,11 +349,12 @@ internal fun MainActivity.enqueueFromSheet(force: Boolean = false, audioOnly: Bo
     val picked = qOpts.firstOrNull { it.key == selKey } ?: prefChoice()
     // "Audio only": the audio format that is selected, otherwise M4A (or MP3 when Settings asks for MP3)
     val q = if (!audioOnly || picked.audio) picked else qOpts.firstOrNull { it.key == "a_m4a" } ?: audioChoice()
-    val est = (q.size * clipFraction()).toLong()
+    // the size of the whole file, when it is known exactly; a clip's size is not known before it is downloaded
+    val est = if (wholeFile()) q.size else 0L
     val free = runCatching { StatFs(Environment.getExternalStorageDirectory().path).availableBytes }.getOrDefault(Long.MAX_VALUE)
     if (!force && est > 0 && est * 1.1 > free) {
         MaterialAlertDialogBuilder(this).setTitle(getString(R.string.low_storage))
-            .setMessage(getString(R.string.this_download_needs_about, fmtSize(est), fmtSize(free)))
+            .setMessage(getString(R.string.this_download_needs, fmtSize(est), fmtSize(free)))
             .setPositiveButton(getString(R.string.download_anyway)) { _, _ -> enqueueFromSheet(true) }
             .setNegativeButton(getString(R.string.cancel), null).show()
         return
@@ -410,37 +414,55 @@ internal fun MainActivity.prefChoice(): QOpt = when (prefs.getInt("quality", 0).
 }
 
 /**
- * Builds the list from the streams the video really has (or a default list with estimated sizes while
- * nothing is read). A list that is not better than the one on screen is left alone, so a late answer
- * never takes the sheet back to an emptier list.
+ * Builds the list from the streams the video really has (or a default list while nothing is read). A size
+ * is exact or unknown: a row the source does not size is shown with "?" until a list that sizes it arrives.
+ * A list that is not better than the one on screen is left alone (see [Qualities.takesOver]), so a late
+ * answer never takes the sheet back to an emptier list and never replaces a size with "?".
  */
 internal fun MainActivity.buildQuality(j: JSONObject?) {
-    val formats = j?.optJSONArray("formats")
-    val rank = rankOf(formats)
-    if (rank < listRank || (rank == listRank && rank > 0)) return
+    val all = Qualities.streams(j?.optJSONArray("formats"))
+    val rank = Qualities.rankOf(all)
+    val (list, heights) = qualityRows(all)
+    val known = list.count { it.size > 0 }
+    if (!Qualities.takesOver(rank, known, listRank, listKnown)) return
     listRank = rank
-    val all = Qualities.streams(formats, duration)
+    listKnown = known
+    // the rows a list has to size to be complete: the standard heights and M4A. MP3 is made while
+    // downloading, and so is M4A when the video has no M4A stream: that row has no size to wait for.
+    val std = list.filter { it.fid.isEmpty() && !it.key.startsWith("a_mp3") }
+    val noM4a = all.none { it.ext == "m4a" && it.hasAudio && !it.hasVideo }
+    listSized = std.isNotEmpty() && std.all { it.size > 0 || (noM4a && it.key == "a_m4a") }
+    qOpts = list
+    fmtH = heights
+    if (qOpts.none { it.key == selKey }) { // keep the user's choice when more qualities arrive
+        selKey = qualityKeyFor(wantKey)
+        if (qOpts.none { it.key == selKey }) selKey = bestVideoKey()
+    }
+    renderQuality()
+}
+
+/**
+ * The rows of the quality list for the streams [all] of a video: the standard heights it has, the audio
+ * formats and every stream of the video; with the height of every video stream, by the key of its row.
+ * The size of a row is exact, or 0 when the source does not size one of the streams it is made of.
+ */
+private fun MainActivity.qualityRows(all: List<Stream>): Pair<List<QOpt>, Map<String, Int>> {
     val videos = all.filter { it.hasVideo }
     val audios = all.filter { it.hasAudio && !it.hasVideo }
     // streaming (m3u8) and "Premium" variants are not what a standard row downloads: they are left out of its size
     val clean = videos.filter { !it.hls && !it.premium }.ifEmpty { videos }
-    val audioSize = Qualities.audioSize(audios)
+    val audio = Qualities.audioSize(audios)
     val list = ArrayList<QOpt>()
     val hs = if (clean.isNotEmpty()) Qualities.heights(clean) else listOf(144, 240, 360, 480, 720, 1080)
     for (h in hs) {
-        val best = Qualities.pick(clean, h)
-        var size = if (best == null) 0L else best.size + if (best.hasAudio) 0L else audioSize
-        if (size > 0 && duration > 0) size = minOf(size, duration * (capMbps[h] ?: 80) * 125_000L) // sanity cap
-        // nothing read yet: what such a video usually takes, so the list is not without sizes
-        val est = best == null && duration > 1
-        if (est) size = duration.toLong() * ((estKbps[h] ?: 17000) + 128) * 125L
         val (t, d) = vTitle(h)
-        list += QOpt("v$h", t, d, size, false, h, "m4a", "", getString(R.string.section_video), est = est)
+        val size = Qualities.downloadSize(Qualities.pick(clean, h), audio)
+        list += QOpt("v$h", t, d, size, false, h, "m4a", "", getString(R.string.section_video))
     }
-    val m4a = if (audioSize > 0) audioSize else duration * 16_000L
-    list += QOpt("a_m4a", getString(R.string.q_audio_m4a), getString(R.string.q_audio_m4a_desc), m4a, true, 0, "m4a", "", getString(R.string.section_audio), est = audioSize <= 0)
-    list += QOpt("a_mp3_128", getString(R.string.q_mp3_128), getString(R.string.q_mp3_128_desc), duration * 16000L, true, 0, "mp3", "128K", getString(R.string.section_audio))
-    list += QOpt("a_mp3_320", getString(R.string.q_mp3_320), getString(R.string.q_mp3_320_desc), duration * 40000L, true, 0, "mp3", "320K", getString(R.string.section_audio))
+    list += QOpt("a_m4a", getString(R.string.q_audio_m4a), getString(R.string.q_audio_m4a_desc), Qualities.m4aSize(audios), true, 0, "m4a", "", getString(R.string.section_audio))
+    // MP3 is made from the sound while downloading: its size is not known before that
+    list += QOpt("a_mp3_128", getString(R.string.q_mp3_128), getString(R.string.q_mp3_128_desc), 0L, true, 0, "mp3", "128K", getString(R.string.section_audio))
+    list += QOpt("a_mp3_320", getString(R.string.q_mp3_320), getString(R.string.q_mp3_320_desc), 0L, true, 0, "mp3", "320K", getString(R.string.section_audio))
     // every stream the video really has, so any quality can be chosen
     for (s in Qualities.videosByQuality(videos)) {
         val details = listOfNotNull(
@@ -452,7 +474,7 @@ internal fun MainActivity.buildQuality(j: JSONObject?) {
             "#${s.id}"
         ).joinToString(" · ")
         list += QOpt(
-            "f${s.id}", Qualities.resolution(s), details, s.size + if (s.hasAudio) 0L else audioSize,
+            "f${s.id}", Qualities.resolution(s), details, Qualities.downloadSize(s, audio),
             false, s.res, "m4a", "", getString(R.string.section_streams), s.id, s.hasAudio
         )
     }
@@ -463,13 +485,7 @@ internal fun MainActivity.buildQuality(j: JSONObject?) {
             true, 0, Qualities.audioFormat(s), "", getString(R.string.section_streams), s.id, true
         )
     }
-    qOpts = list
-    fmtH = videos.associate { "f${it.id}" to it.res }
-    if (qOpts.none { it.key == selKey }) { // keep the user's choice when more qualities arrive
-        selKey = qualityKeyFor(wantKey)
-        if (qOpts.none { it.key == selKey }) selKey = bestVideoKey()
-    }
-    renderQuality()
+    return list to videos.associate { "f${it.id}" to it.res }
 }
 
 /**
@@ -540,17 +556,24 @@ internal fun MainActivity.clipFraction(): Double {
     return ((end - selStart).coerceAtLeast(1)).toDouble() / duration
 }
 
-/** Sizes follow the trim: clip length / full length. */
+/**
+ * True when the download takes a whole file as the source has it: no cut, and the media itself (with
+ * "extras only" just the subtitles are fetched, and their size is not known either).
+ */
+internal fun MainActivity.wholeFile(): Boolean =
+    clipFraction() >= 0.999 && !(ui.extrasOnly.isChecked && ui.subsSwitch.isChecked)
+
+/**
+ * A size is shown only when it is exact: the number of bytes of the whole file, as the source reports it.
+ * Everything else is "?": a stream the source does not size, and a trimmed clip, whose size is not known
+ * before it is downloaded.
+ */
 internal fun MainActivity.refreshSizes() {
     if (!uiReady()) return
-    val f = clipFraction()
-    for (r in qualityRows) r.size.text = if (r.q.size > 0) (if (r.q.est || f < 0.999) "≈ " else "") + fmtSize((r.q.size * f).toLong()) else "—"
+    val whole = wholeFile()
+    for (r in qualityRows) r.size.text = if (whole && r.q.size > 0) fmtSize(r.q.size) else "?"
     val q = qOpts.firstOrNull { it.key == selKey }
-    ui.sizeNote.text = when {
-        q == null || q.size <= 0 -> ""
-        f < 0.999 -> getString(R.string.clip_of_about, fmt(((if (selEnd > 0) selEnd else duration) - selStart).coerceAtLeast(1)), fmt(duration), fmtSize((q.size * f).toLong()))
-        else -> getString(R.string.full_video_about, fmtSize(q.size))
-    }
+    ui.sizeNote.text = if (whole && q != null && q.size > 0) getString(R.string.full_video, fmtSize(q.size)) else ""
 }
 
 /** Whether the read in [f] lists the stream [fid]. */
@@ -559,17 +582,8 @@ private fun lists(f: File, fid: String): Boolean = runCatching {
     (0 until formats.length()).any { formats.optJSONObject(it)?.optString("format_id") == fid }
 }.getOrDefault(false)
 
-/**
- * How much a format list can be trusted: 0 nothing read yet, 1 a list with too little in it,
- * 2 several heights and sound.
- */
-internal fun MainActivity.rankOf(formats: JSONArray?): Int {
-    if (formats == null || formats.length() == 0) return 0
-    val all = Qualities.streams(formats, duration)
-    val videos = all.filter { it.hasVideo }
-    val audios = all.filter { it.hasAudio && !it.hasVideo }
-    return if (audios.isNotEmpty() && videos.map { it.res }.distinct().size >= 3) 2 else 1
-}
+/** The list on screen is all there is to know: it holds several heights and sound, and sizes for them. */
+internal fun MainActivity.listComplete(): Boolean = listRank >= 2 && listSized
 
 /**
  * Fast path (about a second): YouTube's player API gives the length, title and every quality with exact sizes.
@@ -602,13 +616,14 @@ internal fun MainActivity.showMeta(m: FastMeta.Meta, g: Int) {
 }
 
 /**
- * yt-dlp reads the video when the player API has not answered in two and a half seconds: the quick
- * read first (one client, a few seconds), the complete one only when that gave nothing good.
+ * yt-dlp reads the video when the player API has not answered with a list of sizes in two and a half
+ * seconds: the quick read first (one client, a few seconds), the complete one only when that gave
+ * nothing good.
  */
 internal fun MainActivity.loadInfo(l: String, g: Int) {
     lifecycleScope.launch {
         delay(2500)
-        if (g != gen || listRank >= 2) return@launch
+        if (g != gen || listComplete()) return@launch
         val t0 = System.currentTimeMillis()
         val quick = DL.quickInfo(l).also { infoJob = it }
         val qr = runCatching { quick.await() }
@@ -621,7 +636,7 @@ internal fun MainActivity.loadInfo(l: String, g: Int) {
             Log.i("YtClip", "sheet: the quick read failed after ${System.currentTimeMillis() - t0} ms: ${qr.exceptionOrNull()?.message}")
             if (infoJob === quick) infoJob = null
         }
-        if (listRank >= 2) return@launch // the player API answered while yt-dlp was reading
+        if (listComplete()) return@launch // the player API answered while yt-dlp was reading
         val t1 = System.currentTimeMillis()
         val full = DL.info(l).also { infoJob = it }
         val fr = runCatching { full.await() }
@@ -643,7 +658,7 @@ internal fun MainActivity.loadInfo(l: String, g: Int) {
     }
 }
 
-/** The list yt-dlp read is on screen; true when it lists several heights and sound. */
+/** The list yt-dlp read is on screen; true when it is all there is to know (see [listComplete]). */
 internal suspend fun MainActivity.showInfo(f: File, g: Int): Boolean {
     val j = withContext(Dispatchers.IO) { runCatching { JSONObject(f.readText()) }.getOrNull() } ?: return false
     infoFile = f
@@ -658,7 +673,7 @@ internal suspend fun MainActivity.showInfo(f: File, g: Int): Boolean {
         val bmp = withContext(Dispatchers.IO) { bitmap(tu) }
         if (bmp != null && g == gen) ui.thumb.setImageBitmap(bmp)
     }
-    return listRank >= 2
+    return listComplete()
 }
 
 internal fun MainActivity.onDurationKnown() {

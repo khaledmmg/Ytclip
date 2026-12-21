@@ -58,7 +58,6 @@
     <string name="clear_picture_fast_playback">Image nette, lecture rapide</string>
     <string name="clear_temporary_files">Supprimer les fichiers temporaires</string>
     <string name="clip_label_link">Lien</string>
-    <string name="clip_of_about">Extrait %1$s sur %2$s  ·  environ %3$s</string>
     <string name="close">Fermer</string>
     <string name="connection_lost_retrying">Connexion perdue : nouvelle tentative (%1$s/2)…</string>
     <string name="connections_per_download">Connexions par téléchargement</string>
@@ -180,7 +179,7 @@
     <string name="freed_space">%1$s Mo libérés</string>
     <string name="frees_space_running_downloads">Libère de l\'espace. Les téléchargements en cours ne sont pas affectés</string>
     <string name="full_hd_details">Détails en Full HD</string>
-    <string name="full_video_about">Vidéo entière  ·  environ %1$s</string>
+    <string name="full_video">Vidéo entière  ·  %1$s</string>
     <string name="good_for_phones">Adaptée aux téléphones</string>
     <string name="google_account_linked">Compte Google lié</string>
     <string name="grab_links">Récupérer les liens</string>
@@ -406,7 +405,7 @@
     <string name="site_invalid">Ce nom ou cette adresse de site n\'est pas valide.</string>
     <string name="site_name">Nom</string>
     <string name="site_removed">%1$s supprimé</string>
-    <string name="sizes_are_estimates">Les tailles sont des estimations</string>
+    <string name="sizes_not_known_yet">Les tailles ne sont pas encore connues</string>
     <string name="skip_certificate_checks">Ignorer la vérification des certificats</string>
     <string name="skip_sponsors">Ignorer les segments sponsorisés (SponsorBlock)</string>
     <string name="slower_but_cuts_exactly">Plus lent, mais coupe exactement aux moments choisis</string>
@@ -467,7 +466,7 @@
     <string name="theme_sub">Couleurs et animations</string>
     <string name="there_is_no_link">Il n\'y a aucun lien dans le presse-papiers.</string>
     <string name="they_will_use_your">Ils utiliseront votre qualité par défaut définie dans les paramètres.</string>
-    <string name="this_download_needs_about">Ce téléchargement nécessite environ %1$s mais seulement %2$s sont disponibles.</string>
+    <string name="this_download_needs">Ce téléchargement nécessite %1$s mais seulement %2$s sont disponibles.</string>
     <string name="thumbnail_format">Format de la miniature</string>
     <string name="title">Titre</string>
     <string name="title_quality">Titre (qualité)</string>

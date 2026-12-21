@@ -24,7 +24,7 @@ all in one APK, no ads, no accounts required.
 | | |
 |---|---|
 | **Browse & download** | Built-in browser (YouTube, Facebook, Instagram, TikTok, X) with a one-tap **Download** button, ad/tracker blocking, and link detection from clipboard, Share and "Open with". Add your own sites, browse **incognito** (no cookies, no history, no saved searches) and **grab every video link** on a page. |
-| **Smart quality list** | Every real quality from 144p to **4K**, plus **M4A / MP3 128K / MP3 320K**, each with an honest size estimate (the size of the file that will actually be downloaded). The whole list appears within a few seconds. |
+| **Smart quality list** | Every real quality from 144p to **4K**, plus **M4A / MP3 128K / MP3 320K**, each with its real size, shown only when the source gives one (never a guess; `?` until then). The whole list appears within a few seconds. |
 | **Precise trimming** | Two modes: a range **slider** with ±1 s / ±10 s nudges and presets, or **type** hours:minutes:seconds. Sizes update live for the clip, and the sheet shows *"Clip 0:45 of 3:10:40 · about 34 MB"*. |
 | **Presets & per-site memory** | Save your favourite quality, subtitles and extras as a **preset** and apply it with one tap. YtClip also remembers the last options you used on each site and pre-selects them. |
 | **Cover art & thumbnails** | The thumbnail is always embedded as cover art (no stray image files). Title, chapters and metadata are embedded too. Thumbnails are shown for downloads in the queue and for saved files. |

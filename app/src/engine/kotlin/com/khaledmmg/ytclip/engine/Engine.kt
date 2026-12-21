@@ -169,10 +169,10 @@ object Engine {
 
     /** One entry of a format list → [vcodec, acodec, size, premium]; empty when it cannot be downloaded. */
     fun qStream(
-        ext: String, vcodec: String, acodec: String, filesize: Long, approx: Long, tbr: Double, duration: Int, note: String
+        ext: String, vcodec: String, acodec: String, filesize: Long, note: String
     ): List<String> = through(
-        "qStream", listOf(ext, vcodec, acodec, filesize, approx, tbr, duration, note),
-        { refQStream(ext, vcodec, acodec, filesize, approx, tbr, duration, note) }, asTexts
+        "qStream", listOf(ext, vcodec, acodec, filesize, note),
+        { refQStream(ext, vcodec, acodec, filesize, note) }, asTexts
     )
 
     /** The standard heights the given video streams really have. */
@@ -183,9 +183,9 @@ object Engine {
         "qPick", listOf(res, fps, vcodec, size, h), { refQPick(res, fps, vcodec, size, h) }, asInt
     )
 
-    /** Size of the best audio stream: M4A when there is one, otherwise the largest. */
-    fun qAudioSize(ext: List<String>, size: List<Long>): Long =
-        through("qAudioSize", listOf(ext, size), { refQAudioSize(ext, size) }, asLong)
+    /** Size of the audio stream a download takes: M4A when there is one, otherwise the highest bitrate; 0 when the source does not size it. */
+    fun qAudioSize(ext: List<String>, tbr: List<Int>, size: List<Long>, protocol: List<String>): Long =
+        through("qAudioSize", listOf(ext, tbr, size, protocol), { refQAudioSize(ext, tbr, size, protocol) }, asLong)
 
     /** Indices of the video streams, best first. */
     fun qOrderVideos(res: List<Int>, fps: List<Int>, tbr: List<Int>): List<Int> =

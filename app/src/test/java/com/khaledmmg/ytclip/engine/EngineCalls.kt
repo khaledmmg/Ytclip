@@ -70,12 +70,10 @@ object EngineCalls {
         "extraArgsProblem" -> refExtraArgsProblem(a[0] as String)
         "extraOptions" -> refExtraOptions(a[0] as String)
         "nameTemplate" -> refNameTemplate(a[0] as Int)
-        "qStream" -> refQStream(
-            a[0] as String, a[1] as String, a[2] as String, a[3] as Long, a[4] as Long, a[5] as Double, a[6] as Int, a[7] as String
-        )
+        "qStream" -> refQStream(a[0] as String, a[1] as String, a[2] as String, a[3] as Long, a[4] as String)
         "qHeights" -> refQHeights(a[0] as List<Int>)
         "qPick" -> refQPick(a[0] as List<Int>, a[1] as List<Int>, a[2] as List<String>, a[3] as List<Long>, a[4] as Int)
-        "qAudioSize" -> refQAudioSize(a[0] as List<String>, a[1] as List<Long>)
+        "qAudioSize" -> refQAudioSize(a[0] as List<String>, a[1] as List<Int>, a[2] as List<Long>, a[3] as List<String>)
         "qOrderVideos" -> refQOrderVideos(a[0] as List<Int>, a[1] as List<Int>, a[2] as List<Int>)
         "qOrderAudios" -> refQOrderAudios(a[0] as List<Int>, a[1] as List<Long>)
         "qCodecName" -> refQCodecName(a[0] as String)
@@ -109,12 +107,10 @@ object EngineCalls {
         "extraArgsProblem" -> Engine.extraArgsProblem(a[0] as String)
         "extraOptions" -> Engine.extraOptions(a[0] as String)
         "nameTemplate" -> Engine.nameTemplate(a[0] as Int)
-        "qStream" -> Engine.qStream(
-            a[0] as String, a[1] as String, a[2] as String, a[3] as Long, a[4] as Long, a[5] as Double, a[6] as Int, a[7] as String
-        )
+        "qStream" -> Engine.qStream(a[0] as String, a[1] as String, a[2] as String, a[3] as Long, a[4] as String)
         "qHeights" -> Engine.qHeights(a[0] as List<Int>)
         "qPick" -> Engine.qPick(a[0] as List<Int>, a[1] as List<Int>, a[2] as List<String>, a[3] as List<Long>, a[4] as Int)
-        "qAudioSize" -> Engine.qAudioSize(a[0] as List<String>, a[1] as List<Long>)
+        "qAudioSize" -> Engine.qAudioSize(a[0] as List<String>, a[1] as List<Int>, a[2] as List<Long>, a[3] as List<String>)
         "qOrderVideos" -> Engine.qOrderVideos(a[0] as List<Int>, a[1] as List<Int>, a[2] as List<Int>)
         "qOrderAudios" -> Engine.qOrderAudios(a[0] as List<Int>, a[1] as List<Long>)
         "qCodecName" -> Engine.qCodecName(a[0] as String)
