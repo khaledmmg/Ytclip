@@ -516,6 +516,13 @@
     <string name="youtube_engine">YouTube 引擎</string>
     <string name="yt_dlp_update_channel">yt-dlp 更新通道</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_13_7">
+        <item>13.7</item>
+        <item>• 鼠标在播放器上方移动会显示控制按钮；点击仍可切换它们。</item>
+        <item>• 屏幕和面板切换现在平滑淡入淡出，减弱动态效果设置仍会关闭动画。</item>
+        <item>• 现在，第一次点击标签页和“返回”按钮都能打开正确的屏幕。</item>
+        <item>• 下载面板只显示未裁剪完整文件的精确大小，且不会重用不兼容的读取结果。</item>
+    </string-array>
     <string-array name="changelog_13_6">
         <item>13.6</item>
         <item>• Exact sizes only: the download sheet shows the byte size YouTube reports for each stream, or a question mark. No estimate is shown as if it were real.</item>

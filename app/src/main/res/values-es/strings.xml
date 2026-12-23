@@ -516,6 +516,13 @@
     <string name="youtube_engine">Motor de YouTube</string>
     <string name="yt_dlp_update_channel">Canal de actualización de yt-dlp</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_13_7">
+        <item>13.7</item>
+        <item>• Mover el ratón sobre el reproductor muestra sus controles; el toque sigue alternándolos.</item>
+        <item>• Los cambios de pantallas y paneles se desvanecen con suavidad, y la opción de reducir movimiento sigue desactivando las animaciones.</item>
+        <item>• Ahora el primer toque en una pestaña y el botón Atrás abren la pantalla correcta.</item>
+        <item>• La hoja de descarga solo muestra tamaños exactos de archivos completos sin recortar y no reutiliza lecturas incompatibles.</item>
+    </string-array>
     <string-array name="changelog_13_6">
         <item>13.6</item>
         <item>• Exact sizes only: the download sheet shows the byte size YouTube reports for each stream, or a question mark. No estimate is shown as if it were real.</item>

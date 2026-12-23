@@ -160,6 +160,7 @@ internal class Renderer(private val host: MainActivity) {
     private val changelog: JSONArray by lazy {
         JSONArray(
             listOf(
+                R.array.changelog_13_7,
                 R.array.changelog_13_6,
                 R.array.changelog_12_1,
                 R.array.changelog_12_0,
