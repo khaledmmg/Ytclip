@@ -249,7 +249,22 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
-        if (treeReady() && tree.playerOpen) tree.playerPause()
+        if (treeReady() && tree.playerOpen && !isInPictureInPictureMode) tree.playerPause()
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (treeReady() && tree.playerOpen && prefs.getBoolean("pipAuto", false)) {
+            enterPip()
+        }
+    }
+
+    internal fun enterPip() {
+        if (!treeReady() || !tree.playerOpen) return
+        runCatching {
+            val params = android.app.PictureInPictureParams.Builder().build()
+            enterPictureInPictureMode(params)
+        }
     }
 
     override fun onDestroy() {
