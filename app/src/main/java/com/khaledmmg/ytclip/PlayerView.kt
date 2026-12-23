@@ -80,7 +80,8 @@ internal class PlayerView(
     }
 
     init {
-        setHoverable(true) // a mouse moving over the picture must reach [hover]
+        // Hover delivery uses the clickable path on Android; the renderer also gives this view its tap.
+        isClickable = true
         addView(surface, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, Gravity.CENTER))
         surface.holder.addCallback(object : SurfaceHolder.Callback {
             override fun surfaceCreated(holder: SurfaceHolder) {
