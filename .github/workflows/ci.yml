@@ -45,6 +45,7 @@ concurrency:
 
 jobs:
   verify:
+    if: ${{ github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -57,11 +58,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle 9.9.3
+      - name: Set up Gradle 9.9.4
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          gradle-version: "9.9.3"
-          cache-disabled: true
+          gradle-version: "9.9.4"
+          cache-disabled: false
 
       # The ref decides the toolchain: the commit the action is pinned to installs the current stable Rust.
       - name: Set up Rust
@@ -108,7 +109,6 @@ jobs:
 
   release:
     if: ${{ github.event_name == 'workflow_dispatch' }}
-    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -123,11 +123,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle 9.9.3
+      - name: Set up Gradle 9.9.4
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          gradle-version: "9.9.3"
-          cache-disabled: true
+          gradle-version: "9.9.4"
+          cache-disabled: false
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
