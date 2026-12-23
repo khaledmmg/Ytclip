@@ -1,18 +1,21 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- the gold tile the play triangle sits on -->
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="108" android:endY="108">
-                <item android:color="#FF0B1E4F" android:offset="0.0" />
-                <item android:color="#FF1D4ED8" android:offset="0.55" />
-                <item android:color="#FF38BDF8" android:offset="1.0" />
+            <gradient android:type="linear" android:startX="10" android:startY="6" android:endX="98" android:endY="102">
+                <item android:color="#FFE9A8" android:offset="0.0" />
+                <item android:color="#FFD60A" android:offset="0.5" />
+                <item android:color="#E0A200" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
+    <!-- a soft light from the top-left for a little depth -->
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
-            <gradient android:type="radial" android:centerX="28" android:centerY="20" android:gradientRadius="72">
-                <item android:color="#38FFFFFF" android:offset="0.0" />
+            <gradient android:type="radial" android:centerX="30" android:centerY="22" android:gradientRadius="82">
+                <item android:color="#40FFFFFF" android:offset="0.0" />
                 <item android:color="#00FFFFFF" android:offset="1.0" />
             </gradient>
         </aapt:attr>

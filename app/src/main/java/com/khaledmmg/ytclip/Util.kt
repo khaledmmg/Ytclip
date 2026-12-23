@@ -66,12 +66,12 @@ fun cleanFileName(s: String): String = Engine.cleanFileName(s)
 /** One CSV field: the value is wrapped in quotes and inner quotes are doubled. */
 fun csvCell(s: String): String = Engine.csvCell(s)
 
-/** Background used for dark mode: midnight, with the blue accent (the YtTheme_2_1 style). */
+/** Background used for dark mode: midnight, with the gold accent (the YtTheme_2_0 style). */
 const val DEFAULT_BG = 2
-/** Accent colour: blue. */
-const val DEFAULT_ACCENT = 1
-/** Background mode by default: 4 = follow the system (dark when the phone is dark, light otherwise). */
-const val DEFAULT_MODE = 4
+/** Accent colour: gold. */
+const val DEFAULT_ACCENT = 0
+/** Background mode by default: 2 = midnight dark (the gold-accented YtTheme_2_0 style). */
+const val DEFAULT_MODE = 2
 
 /**
  * A number written by the engine (digits and a decimal point) in the digits and decimal separator

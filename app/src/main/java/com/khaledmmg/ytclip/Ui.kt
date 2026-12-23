@@ -13,6 +13,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
@@ -21,7 +22,19 @@ import android.widget.Toast
 
 // =====================  animations  =====================
 
-internal fun MainActivity.anim() = prefs.getBoolean("anim", true)
+/**
+ * Whether the interface moves. False when the user turned animations off in the settings, or when
+ * the system "Remove animations" accessibility setting is on (the OS then reports a zero duration
+ * scale). Every animation in the app checks this first, so a phone that prefers less motion stays still.
+ */
+internal fun MainActivity.anim(): Boolean {
+    if (!prefs.getBoolean("anim", true)) return false
+    return try {
+        Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
+    } catch (_: Settings.SettingNotFoundException) {
+        true
+    }
+}
 
 internal fun MainActivity.fadeIn(v: View) {
     v.visibility = View.VISIBLE

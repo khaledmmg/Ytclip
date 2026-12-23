@@ -555,4 +555,12 @@
         <item>• YtClip हर साइट पर आपके पिछले विकल्प याद रखता है और अगली बार उन्हें पहले से चुन लेता है।</item>
         <item>• अरबी इंटरफ़ेस: यह आपके फ़ोन की भाषा का अनुसरण करता है और दाएँ से बाएँ दिखता है।</item>
     </string-array>
+    <string-array name="changelog_13_6">
+        <item>13.6</item>
+        <item>• Exact sizes only: the download sheet shows the byte size YouTube reports for each stream, or a question mark. No estimate is shown as if it were real.</item>
+        <item>• A video with no M4A stream is complete as soon as its other rows are sized.</item>
+        <item>• New gold app icon, a midnight dark theme by default, and a more polished, consistent interface.</item>
+        <item>• Subtle animations for the sheet, the player and dialogs. They stop when animations are turned off.</item>
+        <item>• The player hides its controls while playing and brings them back on a tap, keeping them up while paused.</item>
+    </string-array>
 </resources>
