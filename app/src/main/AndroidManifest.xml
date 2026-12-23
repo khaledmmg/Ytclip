@@ -14,7 +14,7 @@
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:supportsRtl="true"
-        android:theme="@style/YtTheme_2_1">
+        android:theme="@style/YtTheme_2_0">
         <!-- "locale" and "layoutDirection" are deliberately not handled here: the activity is recreated when the
              language changes (system language or the in-app choice), so the interface is rebuilt in the new language. -->
         <!-- The screens are drawn from what the Rust core describes; a downloaded file is played inside the app

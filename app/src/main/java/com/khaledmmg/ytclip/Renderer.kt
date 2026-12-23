@@ -153,8 +153,13 @@ internal class Renderer(private val host: MainActivity) {
     /** What changed, newest first, as the changelog shows it. */
     private val changelog: JSONArray by lazy {
         JSONArray(
-            listOf(R.array.changelog_12_1, R.array.changelog_12_0, R.array.changelog_11_1, R.array.changelog_11_0)
-                .flatMap { host.resources.getStringArray(it).toList() }
+            listOf(
+                R.array.changelog_13_6,
+                R.array.changelog_12_1,
+                R.array.changelog_12_0,
+                R.array.changelog_11_1,
+                R.array.changelog_11_0
+            ).flatMap { host.resources.getStringArray(it).toList() }
         )
     }
 
@@ -369,8 +374,15 @@ internal class Renderer(private val host: MainActivity) {
         val box = overlay
         if (node == null) {
             if (box != null) {
-                (box.parent as? ViewGroup)?.removeView(box)
                 overlay = null
+                // a quiet fade-out, unless the user or the system prefers no motion
+                if (host.anim()) {
+                    box.animate().alpha(0f).setDuration(160).withEndAction {
+                        (box.parent as? ViewGroup)?.removeView(box)
+                    }.start()
+                } else {
+                    (box.parent as? ViewGroup)?.removeView(box)
+                }
             }
             return
         }
@@ -393,6 +405,13 @@ internal class Renderer(private val host: MainActivity) {
             ViewCompat.requestApplyInsets(it)
             // a window that is built again (the theme changed) comes back the way the player left it
             fullscreen(node.optBoolean("fullscreen", false))
+            // the player eases in, unless motion is off
+            if (host.anim()) {
+                it.alpha = 0f
+                it.scaleX = 0.98f
+                it.scaleY = 0.98f
+                it.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220).start()
+            }
         }
         draw(target, node)
     }
@@ -1049,7 +1068,9 @@ internal class Renderer(private val host: MainActivity) {
         val kind = e.optString("kind", "")
         if (kind == "time") {
             val picked = TimePickerDialog.OnTimeSetListener { _, h, m -> answer(id, "ok", JSONObject().put("h", h).put("m", m)) }
-            TimePickerDialog(host, picked, e.optInt("hour", 0), e.optInt("minute", 0), true).show()
+            val timeDialog = TimePickerDialog(host, picked, e.optInt("hour", 0), e.optInt("minute", 0), true)
+            timeDialog.window?.setWindowAnimations(R.style.DialogAnimation)
+            timeDialog.show()
             return
         }
         val builder = MaterialAlertDialogBuilder(host).setTitle(e.optString("title", ""))
@@ -1090,7 +1111,9 @@ internal class Renderer(private val host: MainActivity) {
                 "neu" -> builder.setNeutralButton(label, if (hold) null else click)
             }
         }
-        val dialog = builder.show()
+        val dialog = builder.create()
+        dialog.window?.setWindowAnimations(R.style.DialogAnimation)
+        dialog.show()
         if (hold) {
             for (i in 0 until buttons.length()) {
                 val b = buttons.optJSONObject(i) ?: continue

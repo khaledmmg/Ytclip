@@ -15,6 +15,11 @@ static SPEEDS: &[f64] = &[0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
 /// The speed a file starts with (1×).
 const NORMAL: usize = 2;
 
+/// How many times the player has said where it is while playing before the controls hide. The
+/// Kotlin player reports its place every half second while it plays, so six reports are about
+/// three seconds of playback without the user touching the screen.
+const HIDE_TICKS: i32 = 6;
+
 /// What the player remembers between two calls.
 #[derive(Clone, Default)]
 pub(crate) struct Player {
@@ -38,6 +43,9 @@ pub(crate) struct Player {
     pub(crate) fullscreen: bool,
     /// The controls are shown; a tap on the picture hides or shows them.
     pub(crate) controls: bool,
+    /// How many playback reports came in while playing and the controls were shown; at [HIDE_TICKS]
+    /// the controls go away on their own. Reset to zero on any tap, on pause and on open.
+    pub(crate) controls_ticks: i32,
     /// Goes up with every place the player has to jump to.
     pub(crate) rev: i64,
 }
@@ -165,6 +173,7 @@ impl Core {
                     .i("max", 1)
                     .b("ell", true)
                     .b("shadow", true)
+                    .show(p.controls)
                     .done(),
             )
             .kid(
@@ -177,6 +186,7 @@ impl Core {
                     .s("lg", "top|start")
                     .s("bg", "borderless")
                     .l("fg", white)
+                    .show(p.controls)
                     .tap()
                     .done(),
             )
@@ -204,6 +214,7 @@ impl Core {
                     speed: NORMAL,
                     fullscreen: false,
                     controls: true,
+                    controls_ticks: 0,
                     rev: 0,
                 };
             }
@@ -214,6 +225,9 @@ impl Core {
                     p.resume = true;
                     p.playing = false;
                 }
+                // the controls stay up while the file is paused
+                p.controls = true;
+                p.controls_ticks = 0;
             }
             ("player", "resume") => {
                 let p = &mut self.ui.player;
@@ -221,16 +235,25 @@ impl Core {
                     p.resume = false;
                     p.playing = true;
                 }
+                // playing again: the three-second count starts fresh
+                p.controls_ticks = 0;
             }
             ("video", "tap") => {
                 let p = &mut self.ui.player;
                 p.controls = !p.controls;
+                // a tap that brings the controls back starts the three-second count again
+                if p.controls {
+                    p.controls_ticks = 0;
+                }
             }
             ("video", "state") => return self.player_state(a),
             ("playerPlay", _) => {
                 let p = &mut self.ui.player;
                 p.playing = !p.playing;
                 p.resume = false;
+                // a tap on play or pause keeps the controls where the user can reach them
+                p.controls = true;
+                p.controls_ticks = 0;
             }
             ("playerSeek", "change") => {
                 let p = &mut self.ui.player;
@@ -271,12 +294,24 @@ impl Core {
         let p = &mut self.ui.player;
         // A player that is not ready (the file is still being opened) has nothing to say yet.
         if v.opt_bool("ready", false) {
+            let playing_now = v.opt_bool("playing", p.playing);
             p.dur = v.opt_long("dur", p.dur).max(0);
             p.video = v.opt_int("h", 0) > 0;
             p.pos = v.opt_long("pos", p.pos).clamp(0, p.dur);
             if v.opt_bool("ended", false) {
                 p.playing = false;
                 p.resume = false;
+            }
+            // While the file plays and the user leaves the controls alone, they step back after
+            // about three seconds; a pause (or the end of the file) brings them back at once.
+            if playing_now {
+                p.controls_ticks = p.controls_ticks.saturating_add(1);
+                if p.controls_ticks >= HIDE_TICKS {
+                    p.controls = false;
+                }
+            } else {
+                p.controls = true;
+                p.controls_ticks = 0;
             }
         }
         true
@@ -532,4 +567,39 @@ mod tests {
         assert_eq!(badge.opt_int("n", 0), 1);
         assert!(opened(&answer), "the file is still open");
     }
+    #[test]
+    fn the_controls_hide_while_playing_and_return_on_tap_or_pause() {
+        let mut c = named_core();
+        ui(&mut c, OPEN);
+        // a few playback reports keep the controls up for less than three seconds
+        let tree = overlay(&ui(&mut c, READY));
+        assert!(visible(&tree, "playerControls"));
+        assert!(visible(&tree, "playerClose"));
+        let tree = overlay(&ui(&mut c, READY));
+        assert!(visible(&tree, "playerControls"));
+        // after about three seconds of undisturbed playback they step back, with the title and close
+        for _ in 0..5 {
+            ui(&mut c, READY);
+        }
+        let tree = overlay(&ui(&mut c, READY));
+        assert!(!visible(&tree, "playerControls"));
+        assert!(!visible(&tree, "playerClose"));
+        // a tap on the picture brings them back and the three-second count starts again
+        let tree = overlay(&ui(&mut c, "\"id\":\"video\",\"ev\":\"tap\""));
+        assert!(visible(&tree, "playerControls"));
+        for _ in 0..5 {
+            ui(&mut c, READY);
+        }
+        let tree = overlay(&ui(&mut c, READY));
+        assert!(!visible(&tree, "playerControls"));
+        // pausing shows the controls and keeps them up while the file is not playing
+        let tree = overlay(&ui(
+            &mut c,
+            "\"id\":\"video\",\"ev\":\"state\",\"v\":{\"ready\":true,\"playing\":false,\"pos\":5000,\"dur\":20000,\"w\":320,\"h\":240}"
+        ));
+        assert!(visible(&tree, "playerControls"));
+        let tree = overlay(&ui(&mut c, READY));
+        assert!(visible(&tree, "playerControls"));
+    }
+
 }
