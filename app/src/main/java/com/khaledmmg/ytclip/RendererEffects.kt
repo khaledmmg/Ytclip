@@ -157,7 +157,7 @@ private fun Renderer.meta(e: JSONObject) {
  * Hides the bars of the window (a picture that fills the screen) or shows them again. The player
  * goes to landscape for it, as it did when it was a screen of its own.
  */
-private fun Renderer.fullscreen(on: Boolean) {
+internal fun Renderer.fullscreen(on: Boolean) {
     val controller = WindowCompat.getInsetsController(host.window, host.window.decorView)
     WindowCompat.setDecorFitsSystemWindows(host.window, !on)
     if (on) {
