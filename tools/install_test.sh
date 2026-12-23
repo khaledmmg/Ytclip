@@ -290,9 +290,11 @@ for attempt in 1 2 3; do
     adb shell am start -a android.settings.SETTINGS >/dev/null 2>&1 || true
     sleep 3
     adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
-    adb shell screenrecord --time-limit 20 --size 320x240 "$rec" >/dev/null 2>&1 &
+    # Keep the fallback clip as long as the generated one: the player checks can take longer than
+    # twenty seconds while uiautomator waits for a playing screen to become idle.
+    adb shell screenrecord --time-limit 60 --size 320x240 "$rec" >/dev/null 2>&1 &
     taking=$!
-    for move in $(seq 1 12); do
+    for move in $(seq 1 36); do
         sleep 1
         if [ $((move % 2)) -eq 0 ]; then
             adb shell input swipe $((SW / 2)) $((SH * 70 / 100)) $((SW / 2)) $((SH * 30 / 100)) 600 >/dev/null 2>&1 || true
@@ -319,11 +321,12 @@ if [ -z "$clip" ]; then
 $(adb shell ls -l "$rec" 2>&1 | tr -d '\r' || true)"
 fi
 # When the runner has ffmpeg, the player gets a clip made with it instead of the recording: a test
-# pattern of fifteen pictures a second, a new picture every second, twenty seconds long and without
+# pattern of fifteen pictures a second, a new picture every second, sixty seconds long and without
 # sound. Its pictures lie where they say they do, which a recording of the emulator's screen need not.
+# The extra length keeps a slow emulator dump from letting the file finish during the player checks.
 made=""
 if command -v ffmpeg >/dev/null 2>&1; then
-    if ffmpeg -hide_banner -loglevel error -y -f lavfi -i "testsrc=size=320x240:rate=15:duration=20" \
+    if ffmpeg -hide_banner -loglevel error -y -f lavfi -i "testsrc=size=320x240:rate=15:duration=60" \
         -c:v libx264 -preset veryfast -profile:v baseline -pix_fmt yuv420p -g 15 -bf 0 -movflags +faststart \
         "$dir/ytclip-made.mp4" >/dev/null 2>&1 && [ -s "$dir/ytclip-made.mp4" ]; then
         made="$dir/ytclip-made.mp4"
@@ -789,13 +792,17 @@ need "$ID/title" "The clip of the test in the library"
 # The player says in its log when the file is ready, and it plays at once then. A file that plays
 # cannot be dumped: the player moves the place it shows and its bar twice a second, and uiautomator
 # gives up when the screen does not come to rest for a second within ten (it then says "ERROR:
-# could not get idle state."). The app is therefore left alone for three seconds, and its pause
-# button is then tapped where the activity itself says that it is.
+# could not get idle state."). The app is therefore left alone long enough for the controls to
+# auto-hide. A tap on the picture reveals them again; only then is the pause button tapped where
+# the activity itself says that it is. Tapping the hidden button's old place would just toggle the
+# picture and leave the file playing.
 for look in $(seq 1 20); do
     if [ "$(player_lines "prepared")" -gt 0 ]; then break; fi
     sleep 1
 done
-sleep 3
+sleep 5
+adb shell input tap $((SW / 2)) $((SH / 2))
+sleep 1
 at=$(live_middle "$ID/playerPlay" || true)
 if [ -z "$at" ]; then
     player_report
@@ -833,8 +840,32 @@ if [ "$first" != "$second" ]; then
     player_report
     fail "The player goes on after its pause button was tapped." "the place it shows: '$first', then '${second:-nothing}'"
 fi
-# The same button starts it again. The player writes to the log where it is while it plays; a tap
-# can be lost, so it is repeated until a new line of a playing player is there (three taps at most).
+# While it is paused, the speed button can be checked without uiautomator having to dump a moving
+# screen. One tap makes it 1.25×; a tap can be lost, so it is looked at and repeated.
+speed=""
+for try in 1 2 3; do
+    need "$ID/playerSpeed" "The speed button of the player"
+    sleep 1
+    if dump_ui && [ -n "$(middle_of "1.25×" text)" ]; then speed=1; break; fi
+done
+if [ -z "$speed" ]; then
+    player_report
+    fail "The speed button of the player does not show 1.25×." "$(screen_dump 14)"
+fi
+# Changing speed must not start the paused file.
+fourth=$(text_of "$ID/playerPos")
+if [ "$fourth" != "$second" ]; then
+    player_report
+    fail "The player went on when its speed was changed while it is paused." "the place it shows: '$second' before, '${fourth:-nothing}' after"
+fi
+# The picture still toggles the controls while paused. Both dumps are possible in this state.
+tap_until resource-id "$ID/video" resource-id "$ID/playerControls" gone \
+    "A tap on the picture does not hide the controls of the player."
+tap_until resource-id "$ID/video" resource-id "$ID/playerControls" shown \
+    "A tap on the picture does not show the controls of the player again."
+# Resume last. The player writes to the log where it is while it plays; a tap can be lost, so it is
+# repeated until a new line of a playing player is there (three taps at most). Back then closes the
+# player directly, without asking a moving screen to become idle for another pause-button dump.
 at=$(middle_of "$ID/playerPlay" resource-id)
 if [ -z "$at" ]; then
     player_report
@@ -854,42 +885,6 @@ if [ -z "$playing" ]; then
     fail "The player does not play on after its play button was tapped." "the place it shows: '$first' when it was paused
 $(player_log 12)"
 fi
-# And the same button stops it again. The tap can be lost while it plays, so it is repeated until
-# the screen can be dumped; the place it shows has to be further than before.
-sleep 1
-for try in 1 2 3; do
-    adb shell input tap $at
-    sleep 1
-    if dump_ui; then break; fi
-done
-need_dump "after it played on and was paused again"
-third=$(text_of "$ID/playerPos")
-if [ "$(seconds "$third")" -le "$(seconds "$first")" ]; then
-    player_report
-    fail "The player does not play on after its play button was tapped." \
-        "the place it shows: '$first' when it was paused, '${third:-nothing}' after it played on"
-fi
-# The speed button: one tap makes it 1.25×. A tap can be lost, so it is looked at and repeated.
-speed=""
-for try in 1 2 3; do
-    need "$ID/playerSpeed" "The speed button of the player"
-    sleep 1
-    if dump_ui && [ -n "$(middle_of "1.25×" text)" ]; then speed=1; break; fi
-done
-if [ -z "$speed" ]; then
-    player_report
-    fail "The speed button of the player does not show 1.25×." "$(screen_dump 14)"
-fi
-# The speed was changed while the file is paused: it stays where it is.
-fourth=$(text_of "$ID/playerPos")
-if [ "$fourth" != "$third" ]; then
-    player_report
-    fail "The player went on when its speed was changed while it is paused." "the place it shows: '$third' before, '${fourth:-nothing}' after"
-fi
-tap_until resource-id "$ID/video" resource-id "$ID/playerControls" gone \
-    "A tap on the picture does not hide the controls of the player."
-tap_until resource-id "$ID/video" resource-id "$ID/playerControls" shown \
-    "A tap on the picture does not show the controls of the player again."
 alive "the player"
 adb shell input keyevent KEYCODE_BACK
 sleep 2
