@@ -534,6 +534,7 @@ internal object Res {
 
     /** The string arrays of the app, by resource name. */
     val arrays: List<Pair<String, Int>> = listOf(
+        "changelog_13_6" to R.array.changelog_13_6,
         "changelog_12_1" to R.array.changelog_12_1,
         "changelog_12_0" to R.array.changelog_12_0,
         "changelog_11_1" to R.array.changelog_11_1,

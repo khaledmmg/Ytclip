@@ -516,6 +516,14 @@
     <string name="youtube_engine">YouTube 引擎</string>
     <string name="yt_dlp_update_channel">yt-dlp 更新通道</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_13_6">
+        <item>13.6</item>
+        <item>• Exact sizes only: the download sheet shows the byte size YouTube reports for each stream, or a question mark. No estimate is shown as if it were real.</item>
+        <item>• A video with no M4A stream is complete as soon as its other rows are sized.</item>
+        <item>• New gold app icon, a midnight dark theme by default, and a more polished, consistent interface.</item>
+        <item>• Subtle animations for the sheet, the player and dialogs. They stop when animations are turned off.</item>
+        <item>• The player hides its controls while playing and brings them back on a tap, keeping them up while paused.</item>
+    </string-array>
     <string-array name="changelog_12_1">
         <item>12.1</item>
         <item>• 修复正式版启动时崩溃的问题；设置中现在会显示 Rust 引擎自检的结果。</item>
@@ -554,13 +562,5 @@
         <item>• 预设：保存你常用的画质、字幕和附加功能，一键应用。</item>
         <item>• YtClip 会记住你在每个网站上使用的上次选项，并在下次预先选择。</item>
         <item>• 阿拉伯语界面：跟随手机语言，并从右到左显示。</item>
-    </string-array>
-    <string-array name="changelog_13_6">
-        <item>13.6</item>
-        <item>• Exact sizes only: the download sheet shows the byte size YouTube reports for each stream, or a question mark. No estimate is shown as if it were real.</item>
-        <item>• A video with no M4A stream is complete as soon as its other rows are sized.</item>
-        <item>• New gold app icon, a midnight dark theme by default, and a more polished, consistent interface.</item>
-        <item>• Subtle animations for the sheet, the player and dialogs. They stop when animations are turned off.</item>
-        <item>• The player hides its controls while playing and brings them back on a tap, keeping them up while paused.</item>
     </string-array>
 </resources>
