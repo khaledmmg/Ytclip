@@ -123,6 +123,12 @@ internal class Renderer(private val host: MainActivity) {
     /** What lies over the screens (the player), once the core asked for it. */
     private var overlay: FrameLayout? = null
 
+    /** The panes change together, so an old hide animation cannot hide a pane that just opened. */
+    private val panelWanted = WeakHashMap<View, Boolean>()
+    private val panelRunning = WeakHashMap<View, Boolean>()
+    private val panelGeneration = WeakHashMap<View, Int>()
+    private var panelUpdate = false
+
     /** The bars that are being slid by the user: the tree must not put their value back meanwhile. */
     private val sliding = WeakHashMap<SeekBar, Boolean>()
 
@@ -154,6 +160,7 @@ internal class Renderer(private val host: MainActivity) {
     private val changelog: JSONArray by lazy {
         JSONArray(
             listOf(
+                R.array.changelog_13_7,
                 R.array.changelog_13_6,
                 R.array.changelog_12_1,
                 R.array.changelog_12_0,
@@ -170,8 +177,12 @@ internal class Renderer(private val host: MainActivity) {
         show(ask(JSONObject().put("op", "render")))
     }
 
-    /** The back button: true when the core handled it. */
-    fun back(): Boolean = ask(JSONObject().put("op", "back")).optJSONObject("v")?.optBoolean("handled", false) == true
+    /** The back button: draw the screen the core answers with, and say whether it handled it. */
+    fun back(): Boolean {
+        val answer = ask(JSONObject().put("op", "back"))
+        show(answer)
+        return answer.optJSONObject("v")?.optBoolean("handled", false) == true
+    }
 
     /** A tap on the element [id] of the screens, as if the user had tapped it (the old layout has buttons for some). */
     fun tap(id: String) {
@@ -361,12 +372,96 @@ internal class Renderer(private val host: MainActivity) {
     private fun legacy(root: JSONObject) {
         val panes = root.optJSONObject("panes") ?: JSONObject()
         val replace = root.optJSONObject("replace") ?: JSONObject()
-        for (name in replace.keys()) {
-            val node = replace.optJSONObject(name)
-            if (node != null) swap(name, node)
+        // On the first answer the XML panes are replaced. After that they are renderer views, and
+        // their visibility is changed as one transition rather than one view at a time.
+        val animate = panelViews().any { it.tag is String }
+        panelUpdate = animate
+        try {
+            for (name in replace.keys()) {
+                val node = replace.optJSONObject(name)
+                if (node != null) swap(name, node)
+            }
+        } finally {
+            panelUpdate = false
         }
-        pane(host.ui.browsePane, panes.optBoolean("browsePane", false))
+        if (animate) transitionPanels(panes, replace)
+        else pane(host.ui.browsePane, panes.optBoolean("browsePane", false))
         over(root.optJSONObject("overlay"))
+    }
+
+    /** The three panes below the bar, including the old Browse pane. Look them up live: binding
+     * keeps the XML pane that `swap` removed, not the renderer's replacement. */
+    private fun panelViews(): List<View> {
+        val root = host.ui.root as? ViewGroup ?: return emptyList()
+        return listOfNotNull(
+            root.findViewById<View>(R.id.browsePane),
+            root.findViewById<View>(R.id.downloadsPane),
+            root.findViewById<View>(R.id.settingsPane)
+        )
+    }
+
+    /** The visibility a pane's node asks for; `keep` without `show` leaves it where it is. */
+    private fun panelShow(node: JSONObject?, view: View): Boolean {
+        if (node == null) return view.visibility == View.VISIBLE
+        if (node.optBoolean("keep", false) && !node.has("show")) return view.visibility == View.VISIBLE
+        return node.optBoolean("show", true)
+    }
+
+    /** Cross-fades the old and new panes, and cancels stale end actions on a quick tab change. */
+    private fun transitionPanels(panes: JSONObject, replace: JSONObject) {
+        val wanted = panelViews().associate { view ->
+            val show = when (view.id) {
+                R.id.browsePane -> panes.optBoolean("browsePane", view.visibility == View.VISIBLE)
+                R.id.downloadsPane -> panelShow(replace.optJSONObject("downloadsPane"), view)
+                R.id.settingsPane -> panelShow(replace.optJSONObject("settingsPane"), view)
+                else -> view.visibility == View.VISIBLE
+            }
+            view to show
+        }
+        for ((view, show) in wanted) animatePanel(view, show)
+    }
+
+    private fun animatePanel(view: View, show: Boolean) {
+        val previous = panelWanted[view]
+        val running = panelRunning[view] == true
+        panelWanted[view] = show
+        // A playback report can redraw the same panes while their fade is running. Leave that fade
+        // alone; only a new desired state (or a view changed outside this transition) starts one.
+        if (host.anim() && previous == show && running) return
+        // Increment before cancelling: an old end action must not finish the new animation.
+        val generation = (panelGeneration[view] ?: 0) + 1
+        panelGeneration[view] = generation
+        view.animate().cancel()
+        panelRunning[view] = false
+        val visible = view.visibility == View.VISIBLE
+        if (!host.anim() || visible == show) {
+            view.visibility = if (show) View.VISIBLE else View.GONE
+            view.alpha = 1f
+            view.translationY = 0f
+            return
+        }
+        if (show) {
+            view.visibility = View.VISIBLE
+            view.alpha = 0f
+            view.translationY = host.dp(8).toFloat()
+            panelRunning[view] = true
+            view.animate().alpha(1f).translationY(0f).setDuration(180).withEndAction {
+                if (panelGeneration[view] == generation) panelRunning[view] = false
+            }.start()
+        } else {
+            panelRunning[view] = true
+            view.animate().alpha(0f).translationY(-host.dp(8).toFloat()).setDuration(160).withEndAction {
+                if (panelGeneration[view] == generation) {
+                    panelRunning[view] = false
+                    // A newer answer may already have asked for this pane to stay open.
+                    if (panelWanted[view] == false) {
+                        view.visibility = View.GONE
+                        view.alpha = 1f
+                        view.translationY = 0f
+                    }
+                }
+            }.start()
+        }
     }
 
     /** Draws what lies over the screens in a box above the layout, or takes the box away. */
@@ -643,15 +738,18 @@ internal class Renderer(private val host: MainActivity) {
         ) return
         seen[view] = signature
         val shown = node.optBoolean("show", true)
+        val panel = panelUpdate && (view.id == R.id.browsePane || view.id == R.id.downloadsPane || view.id == R.id.settingsPane)
         if (node.optBoolean("keep", false)) {
             // the core leaves the element as it is (a tab that is not open, a screen under the player)
-            view.visibility = if (shown) View.VISIBLE else View.GONE
+            if (!panel) view.visibility = if (shown) View.VISIBLE else View.GONE
             return
         }
         val wasShown = view.visibility == View.VISIBLE
-        view.alpha = node.optDouble("alpha", 1.0).toFloat()
-        view.visibility = if (shown) View.VISIBLE else View.GONE
-        if (shown && !wasShown && node.optString("fx", "") == "fade") host.fadeIn(view)
+        if (!panel) {
+            view.alpha = node.optDouble("alpha", 1.0).toFloat()
+            view.visibility = if (shown) View.VISIBLE else View.GONE
+            if (shown && !wasShown && node.optString("fx", "") == "fade") host.fadeIn(view)
+        }
         if (node.has("pad")) {
             val p = node.getJSONArray("pad")
             view.setPaddingRelative(host.dp(p.getInt(0)), host.dp(p.getInt(1)), host.dp(p.getInt(2)), host.dp(p.getInt(3)))
@@ -1017,6 +1115,9 @@ internal class Renderer(private val host: MainActivity) {
 
     /** The bar with the tabs: the tabs of the tree, the one that is open, the number on one of them. */
     private fun bar(view: BottomNavigationView, node: JSONObject) {
+        // Changing the menu or the selected item is a redraw, not a user tap. Detach the listener
+        // while doing it, or the first tap can be answered by an older selection and then lost.
+        view.setOnItemSelectedListener(null)
         val items = node.optJSONArray("items") ?: JSONArray()
         var same = view.menu.size() == items.length()
         for (i in 0 until items.length()) {
@@ -1035,8 +1136,11 @@ internal class Renderer(private val host: MainActivity) {
                 view.menu.add(Menu.NONE, id, i, item.optString("title", "")).setIcon(Res.drawables[item.optString("icon", "")] ?: 0)
             }
         }
-        val on = Res.ids[node.optString("on", "")] ?: 0
-        if (view.selectedItemId != on) view.selectedItemId = on
+        // The core names tabs `browse`, `downloads`, `settings`; the resource ids have `nav_`.
+        // Accept both forms, and never turn an unknown name into item 0 (which clears the selection).
+        val onName = node.optString("on", "")
+        val on = Res.ids[onName] ?: Res.ids["nav_$onName"]
+        if (on != null && view.selectedItemId != on) view.selectedItemId = on
         for (i in 0 until view.menu.size()) view.removeBadge(view.menu.getItem(i).itemId)
         val badge = node.optJSONObject("badge")
         if (badge != null) Res.ids[badge.optString("id", "")]?.let { view.getOrCreateBadge(it).number = badge.optInt("n", 0) }

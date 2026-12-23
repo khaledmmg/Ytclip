@@ -516,6 +516,13 @@
     <string name="youtube_engine">YouTube انجن</string>
     <string name="yt_dlp_update_channel">yt-dlp اپ ڈیٹ چینل</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_13_7">
+        <item>13.7</item>
+        <item>• پلیئر پر ماؤس حرکت کرنے سے اس کے کنٹرول نظر آتے ہیں؛ ٹیپ اب بھی انہیں بدلتی ہے۔</item>
+        <item>• اسکرین اور پینل کی تبدیلی اب نرم دھندلاہٹ کے ساتھ ہوتی ہے، اور motion کم کرنے کی سیٹنگ اب بھی اینیمیشن بند رکھتی ہے۔</item>
+        <item>• اب ٹیب پر پہلی ٹیپ اور بیک بٹن صحیح اسکرین کھولتے ہیں۔</item>
+        <item>• ڈاؤن لوڈ شیٹ صرف بغیر ٹرم کیے پوری فائل کے درست سائز دکھاتی ہے اور غیر مطابقت پذیر ریڈ دوبارہ استعمال نہیں کرتی۔</item>
+    </string-array>
     <string-array name="changelog_13_6">
         <item>13.6</item>
         <item>• Exact sizes only: the download sheet shows the byte size YouTube reports for each stream, or a question mark. No estimate is shown as if it were real.</item>

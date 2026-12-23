@@ -516,6 +516,13 @@
     <string name="youtube_engine">YouTube ইঞ্জিন</string>
     <string name="yt_dlp_update_channel">yt-dlp আপডেট চ্যানেল</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_13_7">
+        <item>13.7</item>
+        <item>• প্লেয়ারের ওপর মाउस সরালে এর কন্ট্রোল দেখা যায়; ট্যাপ এখনো সেগুলো বদলায়।</item>
+        <item>• স্ক্রিন ও প্যানেলের পরিবর্তন এখন মৃদুভাবে ফেড হয়, এবং মোশন কমানোর সেটিং অ্যানিমেশন বন্ধ রাখে।</item>
+        <item>• এখন ট্যাবে প্রথম ট্যাপ এবং ব্যাক বোতাম সঠিক স্ক্রিন খোলে।</item>
+        <item>• ডাউনলোড শিট শুধু ট্রিম না করা সম্পূর্ণ ফাইলের সঠিক আকার দেখায় এবং অসঙ্গত রিড আবার ব্যবহার করে না।</item>
+    </string-array>
     <string-array name="changelog_13_6">
         <item>13.6</item>
         <item>• Exact sizes only: the download sheet shows the byte size YouTube reports for each stream, or a question mark. No estimate is shown as if it were real.</item>

@@ -516,6 +516,13 @@
     <string name="youtube_engine">محرك YouTube</string>
     <string name="yt_dlp_update_channel">قناة تحديث yt-dlp</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_13_7">
+        <item>13.7</item>
+        <item>• تحريك المؤشر فوق المشغّل يُظهر أدوات التحكم؛ تبقى النقرة تبدّلها.</item>
+        <item>• تنتقل الشاشات واللوحات بتلاشي لطيف، وتظل إعدادات تقليل الحركة توقف المتحركات.</item>
+        <item>• أصبحت النقرة الأولى على علامة التبويب وزر الرجوع تفتحان الشاشة الصحيحة.</item>
+        <item>• تعرض ورقة التنزيل الأحجام الدقيقة للملفات الكاملة غير المقصوصة فقط، ولا تعيد استخدام قراءة غير متوافقة.</item>
+    </string-array>
     <string-array name="changelog_13_6">
         <item>13.6</item>
         <item>• Exact sizes only: the download sheet shows the byte size YouTube reports for each stream, or a question mark. No estimate is shown as if it were real.</item>

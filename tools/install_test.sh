@@ -906,24 +906,18 @@ device_says() {
 }
 
 # The Settings tab is drawn from what the core answers: its rows are there, a row opens its dialog,
-# and the search box hides the rows whose title does not contain what is typed. A tap can be lost
-# (the run of 18 December lost the first one after the player had closed), so the tab is looked at
-# and the tap repeated; how many taps it took is written down.
-opened=""
-for try in 1 2 3; do
-    need "$ID/nav_settings" "The Settings tab"
-    sleep 2
-    if dump_ui && [ -n "$(middle_of "$ID/settingsSearch" resource-id)" ]; then opened=$try; break; fi
-done
-if [ -z "$opened" ]; then
+# and the search box hides the rows whose title does not contain what is typed. The first tap must
+# open it: repeating a lost tap here would hide a navigation regression instead of catching it.
+need "$ID/nav_settings" "The Settings tab"
+sleep 2
+if ! dump_ui || [ -z "$(middle_of "$ID/settingsSearch" resource-id)" ]; then
     annotate notice "install test: what the device says" "$(device_says)"
-    fail "The search box of the Settings tab is not on the screen." \
+    fail "The first tap on the Settings tab did not open its search box." \
         "--- what the app wrote:
 $(adb logcat -d -s YtClip:I YtClip:E 2>/dev/null | tr -d '\r' | tail -n 12 | cut -c1-200)
 --- the screen:
 $(screen_dump 50)"
 fi
-[ "$opened" = 1 ] || annotate notice "install test: the Settings tab" "the tab opened after $opened taps on it"
 # The pane the core describes takes the place of the old one, above the bar.
 if dump_ui && [ "$(below "$ID/nav" "$ID/settingsPane")" = "no" ]; then
     fail "The bar is not below the Settings tab." "$(screen_dump)"

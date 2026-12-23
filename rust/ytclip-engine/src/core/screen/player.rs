@@ -41,10 +41,10 @@ pub(crate) struct Player {
     /// The place in `SPEEDS`.
     pub(crate) speed: usize,
     pub(crate) fullscreen: bool,
-    /// The controls are shown; a tap on the picture hides or shows them.
+    /// The controls are shown; a tap toggles them and mouse movement reveals them.
     pub(crate) controls: bool,
     /// How many playback reports came in while playing and the controls were shown; at [HIDE_TICKS]
-    /// the controls go away on their own. Reset to zero on any tap, on pause and on open.
+    /// the controls go away on their own. Reset to zero on a tap or mouse movement, on pause and on open.
     pub(crate) controls_ticks: i32,
     /// Goes up with every place the player has to jump to.
     pub(crate) rev: i64,
@@ -245,6 +245,16 @@ impl Core {
                 if p.controls {
                     p.controls_ticks = 0;
                 }
+            }
+            ("video", "hover") => {
+                // A mouse moving over the picture is not a tap: it reveals the controls, but never
+                // hides them again. Moving the pointer also starts the idle count afresh.
+                let p = &mut self.ui.player;
+                if !p.open {
+                    return false;
+                }
+                p.controls = true;
+                p.controls_ticks = 0;
             }
             ("video", "state") => return self.player_state(a),
             ("playerPlay", _) => {
@@ -599,6 +609,27 @@ mod tests {
         ));
         assert!(visible(&tree, "playerControls"));
         let tree = overlay(&ui(&mut c, READY));
+        assert!(visible(&tree, "playerControls"));
+    }
+
+    #[test]
+    fn mouse_movement_reveals_the_controls_without_toggling_them() {
+        let mut c = named_core();
+        ui(&mut c, OPEN);
+        // Let an undisturbed player hide its controls first.
+        for _ in 0..7 {
+            ui(&mut c, READY);
+        }
+        let tree = overlay(&ui(&mut c, READY));
+        assert!(!visible(&tree, "playerControls"));
+
+        // Moving the pointer brings them back and restarts the idle count.
+        let tree = overlay(&ui(&mut c, "\"id\":\"video\",\"ev\":\"hover\""));
+        assert!(visible(&tree, "playerControls"));
+        assert!(visible(&tree, "playerClose"));
+        assert_eq!(c.0.ui.player.controls_ticks, 0);
+        // Another movement while they are already visible must not hide them again.
+        let tree = overlay(&ui(&mut c, "\"id\":\"video\",\"ev\":\"hover\""));
         assert!(visible(&tree, "playerControls"));
     }
 

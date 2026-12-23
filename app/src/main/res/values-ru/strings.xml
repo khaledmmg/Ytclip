@@ -516,6 +516,13 @@
     <string name="youtube_engine">Движок YouTube</string>
     <string name="yt_dlp_update_channel">Канал обновлений yt-dlp</string>
     <string name="zero_speed">0 КБ/с</string>
+    <string-array name="changelog_13_7">
+        <item>13.7</item>
+        <item>• Движение мыши над плеером показывает его элементы управления; касание по-прежнему переключает их.</item>
+        <item>• Переходы между экранами и панелями теперь плавно затухают, а настройка уменьшения анимации по-прежнему отключает их.</item>
+        <item>• Теперь первое касание вкладки и кнопка «Назад» открывают нужный экран.</item>
+        <item>• Лист загрузки показывает точные размеры только для цельных файлов без обрезки и не использует несовместимые результаты чтения.</item>
+    </string-array>
     <string-array name="changelog_13_6">
         <item>13.6</item>
         <item>• Exact sizes only: the download sheet shows the byte size YouTube reports for each stream, or a question mark. No estimate is shown as if it were real.</item>

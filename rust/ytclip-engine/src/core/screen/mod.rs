@@ -38,7 +38,7 @@
 //! | `render` | nothing: the window as it is |
 //! | `event` | `id`, `ev` (`tap`, `long`, `change`, `submit`) and `v`, the value |
 //! | `back` | nothing: the back button (closes the player, then leaves a tab) |
-//! | (player) | `id` `player`: `open` (with `v`: `uri`, `title`, `mime`), `close`, `pause`, `resume`; `id` `video`: `state` (with `v`: `ready`, `playing`, `pos`, `dur`, `w`, `h`, `ended`, `error`); `id` `playerSeek`: `change` and `commit` (with `v`, a place in milliseconds) |
+//! | (player) | `id` `player`: `open` (with `v`: `uri`, `title`, `mime`), `close`, `pause`, `resume`; `id` `video`: `tap`, `hover` (mouse movement reveals the controls), `state` (with `v`: `ready`, `playing`, `pos`, `dur`, `w`, `h`, `ended`, `error`); `id` `playerSeek`: `change` and `commit` (with `v`, a place in milliseconds) |
 //! | `dialog` | `id`, `which` (a button, `item`, `check` or `ok`), `i`, `v`, `text`, `h`, `m` |
 //! | `result` | `id`, `ok` and what an effect found out |
 //!

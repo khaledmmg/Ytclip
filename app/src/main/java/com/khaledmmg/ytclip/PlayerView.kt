@@ -15,8 +15,10 @@ import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.WindowManager
@@ -56,6 +58,7 @@ internal class PlayerView(
     private var lastAt = -1         // where the last look found the picture
     private var still = 0           // how many looks in a row found it where the one before did
     private var looks = 0           // how many looks there were
+    private var lastHover = 0L      // the last mouse/hover event sent to the core
 
     private val update = object : Runnable {
         override fun run() {
@@ -77,6 +80,8 @@ internal class PlayerView(
     }
 
     init {
+        // Hover delivery uses the clickable path on Android; the renderer also gives this view its tap.
+        isClickable = true
         addView(surface, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, Gravity.CENTER))
         surface.holder.addCallback(object : SurfaceHolder.Callback {
             override fun surfaceCreated(holder: SurfaceHolder) {
@@ -97,6 +102,27 @@ internal class PlayerView(
     }
 
     private fun log(what: String) = Log.i("YtClip", "player: $what")
+
+    /**
+     * A mouse or a trackpad moving over the picture is not a tap: it must bring the controls back,
+     * never toggle them off. The core owns that state, so the event goes through the same path as a
+     * tap. Mouse movement can arrive many times a second; only an enter or one move in 400 ms is
+     * sent, which keeps the controls up while the pointer moves without redrawing on every pixel.
+     */
+    private fun hover(event: MotionEvent) {
+        val action = event.actionMasked
+        if (action != MotionEvent.ACTION_HOVER_ENTER && action != MotionEvent.ACTION_HOVER_MOVE) return
+        val now = SystemClock.uptimeMillis()
+        if (action != MotionEvent.ACTION_HOVER_ENTER && now - lastHover < 400) return
+        lastHover = now
+        send("hover", JSONObject())
+    }
+
+    /** Hover events can be aimed at the SurfaceView rather than at this layout. */
+    override fun dispatchHoverEvent(event: MotionEvent): Boolean {
+        hover(event)
+        return super.dispatchHoverEvent(event)
+    }
 
     /** Makes the player what [node] says. */
     fun apply(node: JSONObject) {
