@@ -80,7 +80,7 @@ internal class PlayerView(
     }
 
     init {
-        isHoverable = true // a mouse moving over the picture must reach [hover]
+        setHoverable(true) // a mouse moving over the picture must reach [hover]
         addView(surface, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, Gravity.CENTER))
         surface.holder.addCallback(object : SurfaceHolder.Callback {
             override fun surfaceCreated(holder: SurfaceHolder) {

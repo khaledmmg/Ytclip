@@ -125,6 +125,8 @@ internal class Renderer(private val host: MainActivity) {
 
     /** The panes change together, so an old hide animation cannot hide a pane that just opened. */
     private val panelWanted = WeakHashMap<View, Boolean>()
+    private val panelRunning = WeakHashMap<View, Boolean>()
+    private val panelGeneration = WeakHashMap<View, Int>()
     private var panelUpdate = false
 
     /** The bars that are being slid by the user: the tree must not put their value back meanwhile. */
@@ -420,12 +422,16 @@ internal class Renderer(private val host: MainActivity) {
 
     private fun animatePanel(view: View, show: Boolean) {
         val previous = panelWanted[view]
-        val running = view.animate().isRunning
+        val running = panelRunning[view] == true
         panelWanted[view] = show
         // A playback report can redraw the same panes while their fade is running. Leave that fade
         // alone; only a new desired state (or a view changed outside this transition) starts one.
         if (host.anim() && previous == show && running) return
+        // Increment before cancelling: an old end action must not finish the new animation.
+        val generation = (panelGeneration[view] ?: 0) + 1
+        panelGeneration[view] = generation
         view.animate().cancel()
+        panelRunning[view] = false
         val visible = view.visibility == View.VISIBLE
         if (!host.anim() || visible == show) {
             view.visibility = if (show) View.VISIBLE else View.GONE
@@ -437,14 +443,21 @@ internal class Renderer(private val host: MainActivity) {
             view.visibility = View.VISIBLE
             view.alpha = 0f
             view.translationY = host.dp(8).toFloat()
-            view.animate().alpha(1f).translationY(0f).setDuration(180).start()
+            panelRunning[view] = true
+            view.animate().alpha(1f).translationY(0f).setDuration(180).withEndAction {
+                if (panelGeneration[view] == generation) panelRunning[view] = false
+            }.start()
         } else {
+            panelRunning[view] = true
             view.animate().alpha(0f).translationY(-host.dp(8).toFloat()).setDuration(160).withEndAction {
-                // A newer answer may already have asked for this pane to stay open.
-                if (panelWanted[view] == false) {
-                    view.visibility = View.GONE
-                    view.alpha = 1f
-                    view.translationY = 0f
+                if (panelGeneration[view] == generation) {
+                    panelRunning[view] = false
+                    // A newer answer may already have asked for this pane to stay open.
+                    if (panelWanted[view] == false) {
+                        view.visibility = View.GONE
+                        view.alpha = 1f
+                        view.translationY = 0f
+                    }
                 }
             }.start()
         }
