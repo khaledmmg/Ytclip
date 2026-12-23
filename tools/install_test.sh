@@ -290,9 +290,11 @@ for attempt in 1 2 3; do
     adb shell am start -a android.settings.SETTINGS >/dev/null 2>&1 || true
     sleep 3
     adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
-    adb shell screenrecord --time-limit 20 --size 320x240 "$rec" >/dev/null 2>&1 &
+    # Keep the fallback clip as long as the generated one: the player checks can take longer than
+    # twenty seconds while uiautomator waits for a playing screen to become idle.
+    adb shell screenrecord --time-limit 60 --size 320x240 "$rec" >/dev/null 2>&1 &
     taking=$!
-    for move in $(seq 1 12); do
+    for move in $(seq 1 36); do
         sleep 1
         if [ $((move % 2)) -eq 0 ]; then
             adb shell input swipe $((SW / 2)) $((SH * 70 / 100)) $((SW / 2)) $((SH * 30 / 100)) 600 >/dev/null 2>&1 || true
