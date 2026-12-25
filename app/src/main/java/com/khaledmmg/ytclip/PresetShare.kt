@@ -14,8 +14,9 @@ import java.util.Base64
 
 /**
  * Encodes and decodes single download [Preset] objects as versioned JSON or
- * compact shareable `ytclip-preset:` codes so users can share presets without
- * exporting all app settings.
+ * compact shareable `ytclip-preset:` codes. Delegates serialization and validation
+ * to the Rust core (`presets.export` / `presets.import`) when available, with a
+ * matching Kotlin fallback for host tests running without the native library.
  */
 object PresetShare {
     const val FORMAT_VERSION = 1
@@ -24,10 +25,18 @@ object PresetShare {
     private const val MAX_INPUT_LEN = 8 * 1024
 
     /** Serializes [preset] as a versioned JSON string. */
-    fun toJson(preset: Preset): String = JSONObject()
-        .put("v", FORMAT_VERSION)
-        .put("preset", preset.args())
-        .toString()
+    fun toJson(preset: Preset): String {
+        if (Core.available) {
+            runCatching {
+                val out = Core.call("presets.export", preset.args(), settings = false)
+                out.optString("v", "").takeIf { it.isNotEmpty() }?.let { return it }
+            }
+        }
+        return JSONObject()
+            .put("v", FORMAT_VERSION)
+            .put("preset", preset.args())
+            .toString()
+    }
 
     /** Serializes [preset] as a compact URL-safe share code. */
     fun toCode(preset: Preset): String {
@@ -49,6 +58,13 @@ object PresetShare {
             }.getOrNull() ?: return null
         } else {
             trimmed
+        }
+        if (Core.available) {
+            val coreResult = runCatching {
+                val out = Core.call("presets.import", JSONObject().put("text", jsonText), settings = false)
+                out.optJSONObject("v")?.let { Preset.of(it) }
+            }
+            if (coreResult.isSuccess) return coreResult.getOrNull()
         }
         return runCatching {
             val root = JSONObject(jsonText)

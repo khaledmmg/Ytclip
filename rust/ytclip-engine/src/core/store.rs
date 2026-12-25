@@ -145,6 +145,102 @@ impl Core {
         }
         Ok(Json::Null)
     }
+
+    /// Exports a single preset as versioned JSON (`{"v":1,"preset":{...}}`).
+    pub(crate) fn presets_export_cmd(&self, a: &Json) -> Result<Json, String> {
+        let p = Preset::from_args(a);
+        let payload = jx::obj(vec![("v", jx::i(1)), ("preset", p.to_json())]);
+        Ok(jx::s(payload.to_compact().unwrap_or_default()))
+    }
+
+    /// Parses and validates a single preset JSON payload (versioned envelope or bare preset).
+    /// Returns `null` when malformed, oversized, unsupported version, or missing `name`/`q`.
+    pub(crate) fn presets_import_cmd(&self, a: &Json) -> Result<Json, String> {
+        const MAX_INPUT_LEN: usize = 8 * 1024;
+        const MAX_NAME_LEN: usize = 80;
+        let raw = a.opt_string("text", "");
+        let trimmed = raw.trim();
+        if trimmed.is_empty() || trimmed.len() > MAX_INPUT_LEN {
+            return Ok(Json::Null);
+        }
+        let Ok(root) = jx::parse_object(trimmed) else {
+            return Ok(Json::Null);
+        };
+        let version = root.opt_int("v", 1);
+        if version != 1 {
+            return Ok(Json::Null);
+        }
+        let obj = match root.get("preset") {
+            Some(inner) => {
+                if inner.is_obj() {
+                    inner
+                } else {
+                    return Ok(Json::Null);
+                }
+            }
+            None => &root,
+        };
+        let name: String = obj
+            .opt_string("name", "")
+            .trim()
+            .chars()
+            .take(MAX_NAME_LEN)
+            .collect();
+        let quality = obj.opt_string("q", "").trim().to_string();
+        if name.is_empty() || quality.is_empty() {
+            return Ok(Json::Null);
+        }
+        let lang = obj.opt_string("lang", ".*-orig");
+        let preset = Preset {
+            name,
+            quality,
+            precise: obj.opt_bool("precise", false),
+            subs: obj.opt_bool("subs", false),
+            sub_lang: if lang.is_empty() { ".*-orig".to_string() } else { lang },
+            embed_subs: obj.opt_bool("embed", false),
+            subs_only: obj.opt_bool("only", false),
+            sponsor: obj.opt_bool("sponsor", false),
+        };
+        Ok(preset.to_json())
+    }
+
+    /// Categorizes library items by MIME prefix and sums temp/cache sizes.
+    pub(crate) fn storage_breakdown_cmd(&self, a: &Json) -> Result<Json, String> {
+        let mut videos: i64 = 0;
+        let mut audio: i64 = 0;
+        let mut subs: i64 = 0;
+        if let Some(items) = a.opt_arr("items") {
+            for item in items.items() {
+                let size = item.opt_long("size", 0);
+                if size <= 0 {
+                    continue;
+                }
+                let mime = item.opt_string("mime", "").to_ascii_lowercase();
+                if mime.starts_with("video/") {
+                    videos += size;
+                } else if mime.starts_with("audio/") {
+                    audio += size;
+                } else {
+                    subs += size;
+                }
+            }
+        }
+        let temp = a.opt_long("tempBytes", 0).max(0);
+        let cache = a.opt_long("cacheBytes", 0).max(0);
+        let library = videos + audio + subs;
+        let cleanable = temp + cache;
+        let total = library + cleanable;
+        Ok(jx::obj(vec![
+            ("videosBytes", jx::l(videos)),
+            ("audioBytes", jx::l(audio)),
+            ("subtitlesBytes", jx::l(subs)),
+            ("libraryBytes", jx::l(library)),
+            ("tempBytes", jx::l(temp)),
+            ("cacheBytes", jx::l(cache)),
+            ("cleanableBytes", jx::l(cleanable)),
+            ("totalBytes", jx::l(total)),
+        ]))
+    }
 }
 
 // ---- history ----------------------------------------------------------------------------------
@@ -956,5 +1052,52 @@ mod tests {
         assert_eq!(stamp_at(1_709_249_400_000, 120), "2024-03-01 01:30:00");
         assert_eq!(stamp_at(1_709_249_400_000, -300), "2024-02-29 18:30:00");
         assert_eq!(stamp_at(-1, 0), "1969-12-31 23:59:59");
+    }
+
+    #[test]
+    fn presets_export_and_import_round_trip_and_validate() {
+        let mut c = no_prefs();
+        let exported = text(&c.value(
+            "presets.export",
+            r#"{"name":"Podcast MP3","q":"a128","precise":true,"subs":true,"lang":"en","embed":false,"only":false,"sponsor":true}"#,
+        ));
+        let args = jx::obj(vec![("text", jx::s(exported))]).to_compact().unwrap_or_default();
+        let imported = c.value("presets.import", &args);
+        assert_eq!(imported.opt_string("name", ""), "Podcast MP3");
+        assert_eq!(imported.opt_string("q", ""), "a128");
+        assert_eq!(imported.opt_bool("precise", false), true);
+        assert_eq!(imported.opt_bool("subs", false), true);
+        assert_eq!(imported.opt_string("lang", ""), "en");
+        assert_eq!(imported.opt_bool("sponsor", false), true);
+
+        // Rejects empty, malformed, unsupported version, or missing name/q
+        assert_eq!(c.value("presets.import", r#"{"text":""}"#), Json::Null);
+        assert_eq!(c.value("presets.import", r#"{"text":"nope"}"#), Json::Null);
+        assert_eq!(c.value("presets.import", r#"{"text":"{\"v\":99,\"preset\":{\"name\":\"X\",\"q\":\"v720\"}}"}"#), Json::Null);
+        assert_eq!(c.value("presets.import", r#"{"text":"{\"v\":1,\"preset\":{\"name\":\"\",\"q\":\"v720\"}}"}"#), Json::Null);
+        assert_eq!(c.value("presets.import", r#"{"text":"{\"v\":1,\"preset\":{\"name\":\"NoQ\",\"q\":\"\"}}"}"#), Json::Null);
+
+        // Accepts bare preset object and fills default language
+        let bare = c.value("presets.import", r#"{"text":"{\"name\":\"Quick 720p\",\"q\":\"v720\"}"}"#);
+        assert_eq!(bare.opt_string("name", ""), "Quick 720p");
+        assert_eq!(bare.opt_string("q", ""), "v720");
+        assert_eq!(bare.opt_string("lang", ""), ".*-orig");
+    }
+
+    #[test]
+    fn storage_breakdown_categorizes_by_mime() {
+        let mut c = no_prefs();
+        let out = c.value(
+            "storage.breakdown",
+            r#"{"items":[{"mime":"video/mp4","size":100},{"mime":"VIDEO/webm","size":50},{"mime":"audio/mpeg","size":30},{"mime":"audio/mp4","size":20},{"mime":"application/x-subrip","size":5},{"mime":"video/mp4","size":0}],"tempBytes":10,"cacheBytes":25}"#,
+        );
+        assert_eq!(out.opt_long("videosBytes", -1), 150);
+        assert_eq!(out.opt_long("audioBytes", -1), 50);
+        assert_eq!(out.opt_long("subtitlesBytes", -1), 5);
+        assert_eq!(out.opt_long("libraryBytes", -1), 205);
+        assert_eq!(out.opt_long("tempBytes", -1), 10);
+        assert_eq!(out.opt_long("cacheBytes", -1), 25);
+        assert_eq!(out.opt_long("cleanableBytes", -1), 35);
+        assert_eq!(out.opt_long("totalBytes", -1), 240);
     }
 }
