@@ -516,6 +516,13 @@
     <string name="youtube_engine">YouTube 引擎</string>
     <string name="yt_dlp_update_channel">yt-dlp 更新通道</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_13_8">
+        <item>13.8</item>
+        <item>• 添加画中画和后台音频播放基础支持。</item>
+        <item>• 添加存储使用、预设分享以及播放列表/频道自动观看的基础功能。</item>
+        <item>• 将下载质量、裁剪、缩略图、预设和存储规则迁移到 Rust 核心。</item>
+        <item>• 更新 Gradle、目标 SDK 和 mimalloc 依赖，并重构界面和测试代码以提高可维护性。</item>
+    </string-array>
     <string-array name="changelog_13_7">
         <item>13.7</item>
         <item>• 鼠标在播放器上方移动会显示控制按钮；点击仍可切换它们。</item>

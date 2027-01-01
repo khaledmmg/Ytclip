@@ -516,6 +516,13 @@
     <string name="youtube_engine">YouTube इंजन</string>
     <string name="yt_dlp_update_channel">yt-dlp अपडेट चैनल</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_13_8">
+        <item>13.8</item>
+        <item>• पिक्चर-इन-पिक्चर और बैकग्राउंड ऑडियो प्लेबैक की बुनियाद जोड़ी गई है।</item>
+        <item>• स्टोरेज उपयोग, प्रीसेट साझा करने और प्लेलिस्ट/चैनल ऑटो-वॉच के लिए आधार जोड़े गए हैं।</item>
+        <item>• डाउनलोड क्वालिटी, क्लिपिंग, थंबनेल, प्रीसेट और स्टोरेज नियम Rust कोर में ले जाए गए हैं।</item>
+        <item>• Gradle, टारगेट SDK और mimalloc निर्भरता अपडेट की गई है; UI और टेस्ट कोड को आसानी से बनाए रखने के लिए रिफैक्टर किया गया है।</item>
+    </string-array>
     <string-array name="changelog_13_7">
         <item>13.7</item>
         <item>• प्लेयर पर माउस घुमाने से उसके कंट्रोल दिखते हैं; टैप से अब भी उन्हें बदला जा सकता है।</item>
