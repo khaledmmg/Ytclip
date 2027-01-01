@@ -48,44 +48,47 @@ class MainActivity : AppCompatActivity() {
     internal val W = ViewGroup.LayoutParams.WRAP_CONTENT
     internal var incognito = false              // browser incognito mode; never saved, so it is off at every start
 
-    // download-sheet state
-    internal var link = ""
-    internal var gen = 0
-    internal var duration = 0
-    internal var selStart = 0
-    internal var selEnd = 0 // 0 = until the end of the video
-    internal var infoFile: File? = null
-    internal var customSub = ""
+    internal val vm by lazy { androidx.lifecycle.ViewModelProvider(this)[MainViewModel::class.java] }
+    internal val sheetState get() = vm.sheet
+
+    // download-sheet state (backed by MainViewModel so it survives configuration changes)
+    internal var link get() = sheetState.link; set(v) { sheetState.link = v }
+    internal var gen get() = sheetState.gen; set(v) { sheetState.gen = v }
+    internal var duration get() = sheetState.duration; set(v) { sheetState.duration = v }
+    internal var selStart get() = sheetState.selStart; set(v) { sheetState.selStart = v }
+    internal var selEnd get() = sheetState.selEnd; set(v) { sheetState.selEnd = v }
+    internal var infoFile get() = sheetState.infoFile; set(v) { sheetState.infoFile = v }
+    internal var customSub get() = sheetState.customSub; set(v) { sheetState.customSub = v }
     private var night = false
     private var startTab = 0
     private var pasteRequest = false
     private var pasteAudio = false
     internal val suggestRun = Runnable { fetchSuggestions(ui.searchBox.text.toString().trim()) }
-    internal val previews = ConcurrentHashMap<String, Triple<String, Bitmap?, String>>()
-    internal val lens = ConcurrentHashMap<String, Int>()
-    internal val qualityRows = ArrayList<QRow>()
-    internal var fmtH = mapOf<String, Int>()                         // stream key ("f137") -> its height
-    internal var filling = false
-    internal var qOpts = listOf<QOpt>()
-    internal var selKey = ""
-    internal var wantKey = "" // the quality the user (or a preset) asked for; the closest offered one is selected
-    internal var infoJob: Deferred<File>? = null   // the read of the video's details, shared with the download
-    internal var metaReady = false                 // the quick list from YouTube's player API is on screen
-    internal var infoFailed = false                // every read failed: the sheet says why and stops counting
-    internal var listRank = 0                      // how much the list on screen can be trusted (see Qualities.rankOf)
-    internal var listKnown = 0                     // how many of its rows have an exact size
-    internal var listSized = false                 // every standard row of the list on screen has an exact size
-    internal var thumbUrl = ""                     // best thumbnail address found for the open sheet
+    internal val previews get() = vm.previews
+    internal val lens get() = vm.lens
+    internal val qualityRows get() = sheetState.qualityRows
+    internal var fmtH get() = sheetState.fmtH; set(v) { sheetState.fmtH = v }
+    internal var filling get() = sheetState.filling; set(v) { sheetState.filling = v }
+    internal var qOpts get() = sheetState.qOpts; set(v) { sheetState.qOpts = v }
+    internal var selKey get() = sheetState.selKey; set(v) { sheetState.selKey = v }
+    internal var wantKey get() = sheetState.wantKey; set(v) { sheetState.wantKey = v }
+    internal var infoJob get() = sheetState.infoJob; set(v) { sheetState.infoJob = v }
+    internal var metaReady get() = sheetState.metaReady; set(v) { sheetState.metaReady = v }
+    internal var infoFailed get() = sheetState.infoFailed; set(v) { sheetState.infoFailed = v }
+    internal var listRank get() = sheetState.listRank; set(v) { sheetState.listRank = v }
+    internal var listKnown get() = sheetState.listKnown; set(v) { sheetState.listKnown = v }
+    internal var listSized get() = sheetState.listSized; set(v) { sheetState.listSized = v }
+    internal var thumbUrl get() = sheetState.thumbUrl; set(v) { sheetState.thumbUrl = v }
     internal lateinit var typeFields: List<EditText>
 
-    internal var browseUrl = ""
-    internal var pendingUrl: String? = null
+    internal var browseUrl get() = vm.browseUrl; set(v) { vm.browseUrl = v }
+    internal var pendingUrl get() = vm.pendingUrl; set(v) { vm.pendingUrl = v }
     internal var webReady = false                // the browser is set up the first time a site is opened
     private var sharedLinks = listOf<String>()
     private var lastClip = ""
     private var lastClipTs = -1L
-    internal var sheetGen = 0
-    internal val urlThumbs = LruCache<String, Bitmap>(40)
+    internal var sheetGen get() = sheetState.sheetGen; set(v) { sheetState.sheetGen = v }
+    internal val urlThumbs get() = vm.urlThumbs
 
     /** Loads a thumbnail from the web off the main thread; [done] runs on the main thread (null when it failed). */
     internal fun loadThumb(url: String, done: (Bitmap?) -> Unit) {
@@ -117,7 +120,7 @@ class MainActivity : AppCompatActivity() {
                 .onFailure { say(getString(R.string.couldn_t_import, it.message)) }
         }
     }
-    private val warmed = java.util.Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
+    private val warmed get() = vm.warmed
     /**
      * Reads what the sheet shows first, before it is opened: the title and the thumbnail from
      * YouTube's public pages, and the list with the real sizes from its player API. When that has
@@ -246,7 +249,22 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
-        if (treeReady() && tree.playerOpen) tree.playerPause()
+        if (treeReady() && tree.playerOpen && !isInPictureInPictureMode) tree.playerPause()
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (treeReady() && tree.playerOpen && prefs.getBoolean("pipAuto", false)) {
+            enterPip()
+        }
+    }
+
+    internal fun enterPip() {
+        if (!treeReady() || !tree.playerOpen) return
+        runCatching {
+            val params = android.app.PictureInPictureParams.Builder().build()
+            enterPictureInPictureMode(params)
+        }
     }
 
     override fun onDestroy() {

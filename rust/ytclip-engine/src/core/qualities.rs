@@ -295,6 +295,80 @@ impl Core {
     pub(crate) fn q_list_cmd(&mut self, a: &Json) -> Result<Json, String> {
         quality_rows(a.get("formats"))
     }
+
+    /// Picks the offered quality closest to `key`, matching `DownloadSheet.qualityKeyFor` / `bestVideoKey`.
+    pub(crate) fn q_select_cmd(&self, a: &Json) -> Result<Json, String> {
+        let key = a.opt_string("key", "");
+        let opts = a.opt_arr("opts").map(|o| o.items()).unwrap_or(&[]);
+        if opts.iter().any(|o| o.opt_string("key", "") == key) {
+            return Ok(jx::s(key));
+        }
+        let best_video = || -> String {
+            opts.iter()
+                .rev()
+                .find(|o| !o.opt_bool("audio", false) && o.opt_string("fid", "").is_empty())
+                .or_else(|| opts.first())
+                .map(|o| o.opt_string("key", ""))
+                .unwrap_or_default()
+        };
+        let target_h: Option<i32> = if key.starts_with('f') {
+            a.opt_obj("fmtH")
+                .and_then(|m| m.get(&key))
+                .and_then(Json::to_integer)
+        } else {
+            key.strip_prefix('v').and_then(|s| s.parse::<i32>().ok())
+        };
+        let Some(h) = target_h else {
+            return Ok(jx::s(best_video()));
+        };
+        let mut hs: Vec<i32> = opts
+            .iter()
+            .filter(|o| !o.opt_bool("audio", false) && o.opt_string("fid", "").is_empty())
+            .map(|o| o.opt_int("h", 0))
+            .collect();
+        hs.sort_unstable();
+        let chosen = hs
+            .iter()
+            .copied()
+            .filter(|&v| v <= h)
+            .max()
+            .or_else(|| hs.iter().copied().min())
+            .unwrap_or(360);
+        Ok(jx::s(format!("v{chosen}")))
+    }
+
+    /// Computes clip fraction and whether the download takes a whole unmodified file.
+    pub(crate) fn q_clip_fraction_cmd(&self, a: &Json) -> Result<Json, String> {
+        let trim = a.opt_bool("trim", false);
+        let duration = a.opt_int("duration", 0);
+        let sel_start = a.opt_int("selStart", 0);
+        let sel_end = a.opt_int("selEnd", 0);
+        let extras_only = a.opt_bool("extrasOnly", false);
+        let subs = a.opt_bool("subs", false);
+
+        let fraction = if !trim || duration <= 1 {
+            1.0
+        } else {
+            let end = if sel_end > 0 { sel_end } else { duration };
+            ((end - sel_start).max(1) as f64) / (duration as f64)
+        };
+        let whole = !trim && fraction >= 0.999 && !(extras_only && subs);
+        Ok(jx::obj(vec![
+            ("fraction", Json::Double(fraction)),
+            ("whole", jx::b(whole)),
+        ]))
+    }
+
+    /// Returns the direct YouTube thumbnail URL for `link`, or empty string if not a YouTube video.
+    pub(crate) fn meta_thumb_cmd(&self, a: &Json) -> Result<Json, String> {
+        let link = a.opt_string("link", "");
+        let id = port::meta_video_id(link)?;
+        if id.is_empty() {
+            Ok(jx::s(""))
+        } else {
+            Ok(jx::s(format!("https://i.ytimg.com/vi/{id}/hqdefault.jpg")))
+        }
+    }
 }
 
 #[cfg(test)]
@@ -568,5 +642,51 @@ mod tests {
         assert_eq!(parts(title), vec!["AAC", "2.6 Mbps"]);
         assert!(title.at(1).unwrap().opt_bool("loc", false));
         assert!(!title.at(0).unwrap().opt_bool("loc", true));
+    }
+
+    #[test]
+    fn q_select_picks_exact_or_closest_standard_video() {
+        let mut c = TestCore::new();
+        let opts = r#"[
+            {"key":"v360","audio":false,"fid":"","h":360},
+            {"key":"v720","audio":false,"fid":"","h":720},
+            {"key":"v1080","audio":false,"fid":"","h":1080},
+            {"key":"a_m4a","audio":true,"fid":"","h":0},
+            {"key":"f137","audio":false,"fid":"137","h":1080}
+        ]"#;
+        let call = |c: &mut TestCore, key: &str, fmt_h: &str| {
+            let args = format!(r#"{{"key":"{key}","opts":{opts},"fmtH":{fmt_h}}}"#);
+            match c.value("q.select", &args) {
+                Json::Str(s) => s,
+                _ => String::new(),
+            }
+        };
+        assert_eq!(call(&mut c, "a_m4a", "{}"), "a_m4a");
+        assert_eq!(call(&mut c, "v480", "{}"), "v360");
+        assert_eq!(call(&mut c, "v2160", "{}"), "v1080");
+        assert_eq!(call(&mut c, "v144", "{}"), "v360");
+        assert_eq!(call(&mut c, "f999", r#"{"f999":720}"#), "v720");
+        assert_eq!(call(&mut c, "unknown", "{}"), "v1080");
+    }
+
+    #[test]
+    fn q_clip_fraction_and_whole_file_rules() {
+        let mut c = TestCore::new();
+        let full = c.value("q.clipFraction", r#"{"trim":false,"duration":120,"selStart":10,"selEnd":50,"extrasOnly":false,"subs":false}"#);
+        assert_eq!(full.opt_bool("whole", false), true);
+        let cut = c.value("q.clipFraction", r#"{"trim":true,"duration":100,"selStart":20,"selEnd":45,"extrasOnly":false,"subs":false}"#);
+        assert_eq!(cut.opt_bool("whole", true), false);
+        assert!((cut.get("fraction").and_then(Json::to_double).unwrap_or(0.0) - 0.25).abs() < 1e-6);
+        let subs_only = c.value("q.clipFraction", r#"{"trim":false,"duration":100,"selStart":0,"selEnd":0,"extrasOnly":true,"subs":true}"#);
+        assert_eq!(subs_only.opt_bool("whole", true), false);
+    }
+
+    #[test]
+    fn meta_thumb_builds_youtube_hqdefault_url() {
+        let mut c = TestCore::new();
+        let yt = c.value("meta.thumb", r#"{"link":"https://youtu.be/dQw4w9WgXcQ"}"#);
+        assert_eq!(yt, jx::s("https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"));
+        let other = c.value("meta.thumb", r#"{"link":"https://example.com/video"}"#);
+        assert_eq!(other, jx::s(""));
     }
 }

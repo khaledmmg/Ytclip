@@ -560,4 +560,67 @@ mod tests {
         assert!(blank("  \u{a0}"));
         assert!(!blank(" x "));
     }
+
+    const VALID_KINDS: &[&str] = &[
+        "col", "row", "frame", "scroll", "hscroll", "card", "text", "input", "switch",
+        "check", "chip", "bar", "image", "graph", "list", "dot", "divider", "button",
+        "seek", "player", "nav", "overlay", "legacy",
+    ];
+
+    fn check_tree_contract(tree: &Json, screen_name: &str) {
+        let nodes = all(tree);
+        assert!(!nodes.is_empty(), "{screen_name}: emitted empty tree");
+        for n in &nodes {
+            let kind = n.opt_string("t", "");
+            assert!(
+                VALID_KINDS.contains(&kind.as_str()),
+                "{screen_name}: unknown element kind '{kind}' in node {n:?}"
+            );
+            if kind == "list" {
+                let mut seen_keys = std::collections::HashSet::new();
+                for row in n.opt_arr("rows").map(|r| r.items()).unwrap_or(&[]) {
+                    let k = row.opt_string("key", "");
+                    let id = row.opt_string("id", "");
+                    let effective = if !k.is_empty() { k } else { id };
+                    assert!(
+                        !effective.is_empty(),
+                        "{screen_name}: list row missing both key and id"
+                    );
+                    assert!(
+                        seen_keys.insert(effective.clone()),
+                        "{screen_name}: duplicate list row key '{effective}'"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn all_screens_satisfy_tree_contract_and_are_deterministic() {
+        let mut c = named_core();
+        c.ok("queue.add", "{\"id\":1,\"link\":\"https://site/v1\",\"title\":\"One\",\"dir\":\"/tmp/t1\"}");
+        c.ok("queue.add", "{\"id\":2,\"link\":\"https://site/v2\",\"title\":\"Two\",\"dir\":\"/tmp/t2\"}");
+
+        let tabs = [("browse", "nav_browse"), ("downloads", "nav_downloads"), ("settings", "nav_settings")];
+        for (name, nav_id) in tabs {
+            c.ok("ui", &format!("{{\"op\":\"event\",\"id\":\"nav\",\"ev\":\"change\",\"v\":\"{nav_id}\"}}"));
+            let first = window(&mut c, "{}");
+            let second = window(&mut c, "{}");
+            assert_eq!(first, second, "{name}: tree rendering is not deterministic");
+            if let Some(replace) = first.opt_obj("replace") {
+                for pane in ["downloadsPane", "settingsPane", "nav"] {
+                    if let Some(node) = replace.opt_obj(pane) {
+                        check_tree_contract(node, &format!("{name}/{pane}"));
+                    }
+                }
+            }
+        }
+
+        // Player overlay contract
+        c.ok("ui", "{\"op\":\"event\",\"id\":\"player\",\"ev\":\"open\",\"v\":{\"uri\":\"content://media/1\",\"title\":\"Sample\",\"mime\":\"video/mp4\"}}");
+        let with_player = window(&mut c, "{}");
+        let overlay = with_player.opt_obj("overlay").expect("player overlay should be present");
+        check_tree_contract(overlay, "player/overlay");
+        assert_eq!(with_player, window(&mut c, "{}"), "player overlay must be deterministic");
+    }
 }

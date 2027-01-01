@@ -298,6 +298,9 @@ impl Core {
             "presets.delete" => self.presets_delete_cmd(a),
             "presets.site" => self.presets_site_cmd(a),
             "presets.saveSite" => self.presets_save_site_cmd(a),
+            "presets.export" => self.presets_export_cmd(a),
+            "presets.import" => self.presets_import_cmd(a),
+            "storage.breakdown" => self.storage_breakdown_cmd(a),
             "history.all" => self.history_all_cmd(),
             "history.add" => self.history_add_cmd(a),
             "history.clear" => self.history_clear_cmd(),
@@ -322,6 +325,9 @@ impl Core {
             "folder.name" => Ok(jx::s(self.folder_name())),
             "cookies.plan" => self.cookies_plan_cmd(a),
             "q.list" => self.q_list_cmd(a),
+            "q.select" => self.q_select_cmd(a),
+            "q.clipFraction" => self.q_clip_fraction_cmd(a),
+            "meta.thumb" => self.meta_thumb_cmd(a),
             "msg.of" => {
                 let fallback = a.opt_string("fallback", "");
                 Ok(jx::s(match opt_text(a, "message") {

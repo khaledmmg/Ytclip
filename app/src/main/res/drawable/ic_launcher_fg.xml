@@ -1,6 +1,48 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <!-- the play triangle at the centre of the tile: a video that is ready to play -->
-    <path android:fillColor="#0B1020" android:pathData="M38,36L38,72L70,54Z"
-        android:strokeColor="#0B1020" android:strokeWidth="6" android:strokeLineJoin="round" />
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Rounded play triangle (video) with a coral-to-amber gradient -->
+    <path
+        android:pathData="M40,30L72,48L40,66Z"
+        android:strokeWidth="6"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="38"
+                android:startY="28"
+                android:endX="74"
+                android:endY="68">
+                <item android:color="#FF4D6D" android:offset="0.0" />
+                <item android:color="#FF7A18" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="38"
+                android:startY="28"
+                android:endX="74"
+                android:endY="68">
+                <item android:color="#FF4D6D" android:offset="0.0" />
+                <item android:color="#FF7A18" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Clean download/clip tray bar beneath the play mark -->
+    <path
+        android:pathData="M34,76L74,76"
+        android:strokeColor="#F8FAFC"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round" />
+    <!-- Subtle clip trim accent tick on the left and right of the bar -->
+    <path
+        android:pathData="M44,76L64,76"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round" />
 </vector>

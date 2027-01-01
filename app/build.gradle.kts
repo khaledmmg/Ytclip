@@ -28,7 +28,7 @@ android {
     defaultConfig {
         applicationId = "com.khaledmmg.ytclip"
         minSdk = 29
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 33
         versionName = "13.7"
         ndk { abiFilters += abis }
