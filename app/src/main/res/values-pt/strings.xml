@@ -516,6 +516,13 @@
     <string name="youtube_engine">Motor do YouTube</string>
     <string name="yt_dlp_update_channel">Canal de atualização do yt-dlp</string>
     <string name="zero_speed">0 KB/s</string>
+    <string-array name="changelog_13_8">
+        <item>13.8</item>
+        <item>• Adiciona bases para picture-in-picture e reprodução de áudio em segundo plano.</item>
+        <item>• Adiciona bases para uso de armazenamento, compartilhamento de predefinições e reprodução automática de listas/canais.</item>
+        <item>• Move as regras de qualidade de download, corte, miniaturas, predefinições e armazenamento para o núcleo Rust.</item>
+        <item>• Atualiza Gradle, SDK de destino e dependência mimalloc; refatora a interface e os testes para facilitar a manutenção.</item>
+    </string-array>
     <string-array name="changelog_13_7">
         <item>13.7</item>
         <item>• Mover o mouse sobre o player mostra os controles; o toque ainda os alterna.</item>
