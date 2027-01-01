@@ -28,9 +28,8 @@ object PresetShare {
     fun toJson(preset: Preset): String {
         if (Core.available) {
             runCatching {
-                val out = Core.call("presets.export", preset.args(), settings = false)
-                out.optString("v", "").takeIf { it.isNotEmpty() }?.let { return it }
-            }
+                Core.call("presets.export", preset.args(), settings = false).optString("v", "")
+            }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { return it }
         }
         return JSONObject()
             .put("v", FORMAT_VERSION)

@@ -59,9 +59,8 @@ object StorageUsage {
                     .put("items", arr)
                     .put("tempBytes", tempBytes)
                     .put("cacheBytes", cacheBytes)
-                val v = Core.call("storage.breakdown", args, settings = false).optJSONObject("v")
-                if (v != null) {
-                    return StorageBreakdown(
+                Core.call("storage.breakdown", args, settings = false).optJSONObject("v")?.let { v ->
+                    StorageBreakdown(
                         videosBytes = v.optLong("videosBytes", 0L),
                         audioBytes = v.optLong("audioBytes", 0L),
                         subtitlesBytes = v.optLong("subtitlesBytes", 0L),
@@ -69,7 +68,7 @@ object StorageUsage {
                         cacheBytes = v.optLong("cacheBytes", 0L)
                     )
                 }
-            }
+            }.getOrNull()?.let { return it }
         }
         var videos = 0L
         var audio = 0L
@@ -96,7 +95,7 @@ object StorageUsage {
     fun clearTemp(context: Context): Long {
         val tempDir = File(context.cacheDir, "ytclip-tmp")
         val before = dirSize(tempDir)
-        runCatching { tempDir.deleteRecursively() }
+        runCatching { tempDir.deleteRecursively() }.getOrDefault(false)
         return (before - dirSize(tempDir)).coerceAtLeast(0L)
     }
 
@@ -104,7 +103,7 @@ object StorageUsage {
     fun clearCache(context: Context): Long {
         val cacheDir = File(context.filesDir, "yt-dlp-cache")
         val before = dirSize(cacheDir)
-        runCatching { cacheDir.deleteRecursively() }
+        runCatching { cacheDir.deleteRecursively() }.getOrDefault(false)
         return (before - dirSize(cacheDir)).coerceAtLeast(0L)
     }
 
