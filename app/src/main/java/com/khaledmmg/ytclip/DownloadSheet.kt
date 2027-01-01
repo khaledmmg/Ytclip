@@ -204,8 +204,15 @@ internal fun MainActivity.quickPreview(l: String): Triple<String, Bitmap?, Strin
 }.getOrNull()
 
 /** The address of a YouTube video's thumbnail, known without asking anyone. */
-internal fun youTubeThumb(link: String): String =
-    FastMeta.videoId(link)?.let { "https://i.ytimg.com/vi/$it/hqdefault.jpg" }.orEmpty()
+internal fun youTubeThumb(link: String): String {
+    if (Core.available) {
+        val core = runCatching {
+            Core.call("meta.thumb", JSONObject().put("link", link), settings = false).optString("v", "")
+        }
+        if (core.isSuccess) return core.getOrDefault("")
+    }
+    return FastMeta.videoId(link)?.let { "https://i.ytimg.com/vi/$it/hqdefault.jpg" }.orEmpty()
+}
 
 /** Video length (seconds) straight from the YouTube page, so the trim slider works at once. */
 internal fun MainActivity.lengthOf(l: String): Int {
@@ -253,6 +260,19 @@ internal fun MainActivity.subCode() = when (ui.subGroup.checkedChipId) {
 
 /** The offered quality closest to [key] ("v720", "a_mp3_128", …): the exact one, or the best video not above that height. */
 internal fun MainActivity.qualityKeyFor(key: String): String {
+    if (Core.available) {
+        val core = runCatching {
+            val opts = org.json.JSONArray()
+            for (o in qOpts) {
+                opts.put(JSONObject().put("key", o.key).put("audio", o.audio).put("fid", o.fid).put("h", o.h))
+            }
+            val map = JSONObject()
+            for ((k, v) in fmtH) map.put(k, v)
+            Core.call("q.select", JSONObject().put("key", key).put("opts", opts).put("fmtH", map), settings = false)
+                .optString("v", "")
+        }
+        if (core.isSuccess) return core.getOrDefault("")
+    }
     if (qOpts.any { it.key == key }) return key
     val h = if (key.startsWith("f")) fmtH[key] else key.removePrefix("v").toIntOrNull()
     if (h == null) return bestVideoKey()
@@ -553,6 +573,19 @@ private fun MainActivity.updateQualitySelection() {
 
 /** Share of the video that will be downloaded (1.0 = all of it). */
 internal fun MainActivity.clipFraction(): Double {
+    if (Core.available) {
+        val core = runCatching {
+            val args = JSONObject()
+                .put("trim", ui.trimSwitch.isChecked)
+                .put("duration", duration)
+                .put("selStart", selStart)
+                .put("selEnd", selEnd)
+                .put("extrasOnly", ui.extrasOnly.isChecked)
+                .put("subs", ui.subsSwitch.isChecked)
+            Core.call("q.clipFraction", args, settings = false).optJSONObject("v")?.optDouble("fraction", 1.0)
+        }
+        core.getOrNull()?.let { return it }
+    }
     if (!ui.trimSwitch.isChecked || duration <= 1) return 1.0
     val end = if (selEnd > 0) selEnd else duration
     return ((end - selStart).coerceAtLeast(1)).toDouble() / duration
@@ -562,11 +595,25 @@ internal fun MainActivity.clipFraction(): Double {
  * True when the download takes a whole file as the source has it: no cut, and the media itself (with
  * "extras only" just the subtitles are fetched, and their size is not known either).
  */
-internal fun MainActivity.wholeFile(): Boolean =
+internal fun MainActivity.wholeFile(): Boolean {
+    if (Core.available) {
+        val core = runCatching {
+            val args = JSONObject()
+                .put("trim", ui.trimSwitch.isChecked)
+                .put("duration", duration)
+                .put("selStart", selStart)
+                .put("selEnd", selEnd)
+                .put("extrasOnly", ui.extrasOnly.isChecked)
+                .put("subs", ui.subsSwitch.isChecked)
+            Core.call("q.clipFraction", args, settings = false).optJSONObject("v")?.optBoolean("whole", true)
+        }
+        core.getOrNull()?.let { return it }
+    }
     // A trim is a new encode even when its range happens to cover the whole video, and an unknown
     // duration must never make a trimmed download look like an exact full-file size.
-    !ui.trimSwitch.isChecked && clipFraction() >= 0.999 &&
+    return !ui.trimSwitch.isChecked && clipFraction() >= 0.999 &&
         !(ui.extrasOnly.isChecked && ui.subsSwitch.isChecked)
+}
 
 /**
  * A size is shown only when it is exact: the number of bytes of the whole file, as the source reports it.

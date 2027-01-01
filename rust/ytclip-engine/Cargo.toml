@@ -14,7 +14,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 jni = "0.22"
 regex-lite = "0.1"
-mimalloc = { version = "0.1", features = ["local_dynamic_tls"] }
+mimalloc = { version = "3.7", features = ["local_dynamic_tls"] }
 
 [profile.release]
 lto = true
@@ -30,7 +30,7 @@ unused_lifetimes = "warn"
 trivial_numeric_casts = "warn"
 
 [target.'cfg(target_vendor = "apple")'.dependencies]
-mimalloc = { version = "0.1.49", features = ["v2"] }
+mimalloc = { version = "3.7.3", features = ["v2"] }
 
 [features]
 global-allocator = []

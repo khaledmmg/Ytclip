@@ -75,7 +75,7 @@ tools/ci.sh                     # every check CI runs, a debug APK and the shrun
 tools/ci.sh --release           # the same, and a signed release APK in build/dist/
 ```
 
-Requirements: JDK 17 and the Android SDK (compile SDK 36 with build-tools). Gradle 9.9.3 comes from the wrapper (Android Gradle Plugin 9.5.3, Kotlin 2.5.0), and its download is checked against the official SHA-256 checksum. `tools/ci.sh` also needs Rust (with the `aarch64-linux-android` target), cargo-ndk and an NDK: it builds the Rust engine for the tests and for the APK.
+Requirements: JDK 17 and the Android SDK (compile SDK 36 with build-tools). Gradle 9.9.4 comes from the wrapper (Android Gradle Plugin 9.5.3, Kotlin 2.5.0), and its download is checked against the official SHA-256 checksum. `tools/ci.sh` also needs Rust (with the `aarch64-linux-android` target), cargo-ndk and an NDK: it builds the Rust engine for the tests and for the APK.
 
 *Signing.* Android refuses to install an unsigned package, so the release APK is always signed. Without a key of
 your own it is signed with the public development key in `keystore/ytclip-dev.p12`: anyone who can read the
