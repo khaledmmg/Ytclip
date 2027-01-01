@@ -325,6 +325,9 @@ impl Core {
             "folder.name" => Ok(jx::s(self.folder_name())),
             "cookies.plan" => self.cookies_plan_cmd(a),
             "q.list" => self.q_list_cmd(a),
+            "q.select" => self.q_select_cmd(a),
+            "q.clipFraction" => self.q_clip_fraction_cmd(a),
+            "meta.thumb" => self.meta_thumb_cmd(a),
             "msg.of" => {
                 let fallback = a.opt_string("fallback", "");
                 Ok(jx::s(match opt_text(a, "message") {
