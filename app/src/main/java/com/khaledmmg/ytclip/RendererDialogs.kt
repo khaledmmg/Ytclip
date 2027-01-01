@@ -22,7 +22,9 @@ internal fun Renderer.dialog(e: JSONObject) {
     val kind = e.optString("kind", "")
     if (kind == "time") {
         val picked = TimePickerDialog.OnTimeSetListener { _, h, m -> answer(id, "ok", JSONObject().put("h", h).put("m", m)) }
-        TimePickerDialog(host, picked, e.optInt("hour", 0), e.optInt("minute", 0), true).show()
+        val timeDialog = TimePickerDialog(host, picked, e.optInt("hour", 0), e.optInt("minute", 0), true)
+        timeDialog.window?.setWindowAnimations(R.style.DialogAnimation)
+        timeDialog.show()
         return
     }
     val builder = MaterialAlertDialogBuilder(host).setTitle(e.optString("title", ""))
@@ -63,7 +65,9 @@ internal fun Renderer.dialog(e: JSONObject) {
             "neu" -> builder.setNeutralButton(label, if (hold) null else click)
         }
     }
-    val dialog = builder.show()
+    val dialog = builder.create()
+    dialog.window?.setWindowAnimations(R.style.DialogAnimation)
+    dialog.show()
     if (hold) {
         for (i in 0 until buttons.length()) {
             val b = buttons.optJSONObject(i) ?: continue

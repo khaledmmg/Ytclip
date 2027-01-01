@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.YtClip" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">#2F80FF</item>
-        <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorPrimaryContainer">#16366E</item>
-        <item name="colorOnPrimaryContainer">#82B3FF</item>
-        <item name="colorSecondaryContainer">#16366E</item>
-        <item name="colorOnSecondaryContainer">#82B3FF</item>
-        <item name="android:colorBackground">#080C1C</item>
-        <item name="colorSurface">#080C1C</item>
-        <item name="colorSurfaceContainer">#0F1730</item>
-        <item name="colorSurfaceContainerHighest">#18224A</item>
-        <item name="colorSurfaceVariant">#212C5A</item>
-        <item name="colorOnSurface">#EEF2FF</item>
-        <item name="colorOnSurfaceVariant">#A5B4E0</item>
+        <item name="colorPrimary">#FFD60A</item>
+        <item name="colorOnPrimary">#000000</item>
+        <item name="colorPrimaryContainer">#615516</item>
+        <item name="colorOnPrimaryContainer">#FFE66C</item>
+        <item name="colorSecondaryContainer">#615516</item>
+        <item name="colorOnSecondaryContainer">#FFE66C</item>
+        <item name="android:colorBackground">#060A16</item>
+        <item name="colorSurface">#0A0F1F</item>
+        <item name="colorSurfaceContainer">#101830</item>
+        <item name="colorSurfaceContainerHighest">#1A2850</item>
+        <item name="colorSurfaceVariant">#243358</item>
+        <item name="colorOnSurface">#EAEEFB</item>
+        <item name="colorOnSurfaceVariant">#A9B8E6</item>
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.YtClip.Medium</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
@@ -24,5 +24,12 @@
     <style name="Round12" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">12dp</item>
+    </style>
+
+    <!-- A quiet fade-and-settle for dialogs. The system shortens it to nothing when the user
+         has turned animations off, so it never fights the reduced-motion setting. -->
+    <style name="DialogAnimation">
+        <item name="android:windowEnterAnimation">@anim/dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/dialog_exit</item>
     </style>
 </resources>

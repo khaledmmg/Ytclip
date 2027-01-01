@@ -352,7 +352,7 @@ impl Core {
             let end = if sel_end > 0 { sel_end } else { duration };
             ((end - sel_start).max(1) as f64) / (duration as f64)
         };
-        let whole = fraction >= 0.999 && !(extras_only && subs);
+        let whole = !trim && fraction >= 0.999 && !(extras_only && subs);
         Ok(jx::obj(vec![
             ("fraction", Json::Double(fraction)),
             ("whole", jx::b(whole)),

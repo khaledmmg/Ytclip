@@ -1,8 +1,6 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <!-- play: a rounded triangle -->
-    <path android:fillColor="#FFFFFFFF" android:pathData="M44,30L44,62L72,46Z"
-        android:strokeColor="#FFFFFFFF" android:strokeWidth="8" android:strokeLineJoin="round" />
-    <!-- the tray a download lands in -->
-    <path android:fillColor="#FFBAE6FD" android:pathData="M36,74h36a3,3 0 0 1 0,6h-36a3,3 0 0 1 0,-6z" />
+    <!-- the play triangle at the centre of the tile: a video that is ready to play -->
+    <path android:fillColor="#0B1020" android:pathData="M38,36L38,72L70,54Z"
+        android:strokeColor="#0B1020" android:strokeWidth="6" android:strokeLineJoin="round" />
 </vector>

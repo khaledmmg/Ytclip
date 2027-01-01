@@ -385,11 +385,13 @@ internal fun MainActivity.enqueueFromSheet(force: Boolean = false, audioOnly: Bo
     if (prefs.getBoolean("siteDefaults", true)) Presets.saveSite(siteOf(link), currentPreset())
     val dir = File(DL.tasksRoot(), UUID.randomUUID().toString()).apply { mkdirs() }
     val bmp = (ui.thumb.drawable as? BitmapDrawable)?.bitmap
-    val ready = infoFile?.takeIf { it.exists() }
+    // A saved read is reusable only when it contains the exact stream that was picked. Otherwise
+    // the download must wait for (or start) the complete read instead of silently using another one.
+    val ready = infoFile?.takeIf { it.exists() && (q.fid.isEmpty() || lists(it, q.fid)) }
     // Reuse a finished read; otherwise wait for the read that is running, or start the quick one when
     // the list came from the player API (the video is never read twice).
     val job = if (ready == null) {
-        val read = infoJob ?: DL.quickInfo(link)
+        val read = infoJob ?: if (infoFile != null) DL.info(link) else DL.quickInfo(link)
         DL.scope.async(Dispatchers.IO) {
             val f = runCatching { read.await() }.getOrNull()
             // the quick read lists one player's streams: when the exact stream that was chosen is not
@@ -607,7 +609,10 @@ internal fun MainActivity.wholeFile(): Boolean {
         }
         core.getOrNull()?.let { return it }
     }
-    return clipFraction() >= 0.999 && !(ui.extrasOnly.isChecked && ui.subsSwitch.isChecked)
+    // A trim is a new encode even when its range happens to cover the whole video, and an unknown
+    // duration must never make a trimmed download look like an exact full-file size.
+    return !ui.trimSwitch.isChecked && clipFraction() >= 0.999 &&
+        !(ui.extrasOnly.isChecked && ui.subsSwitch.isChecked)
 }
 
 /**
@@ -708,6 +713,8 @@ internal fun MainActivity.loadInfo(l: String, g: Int) {
 /** The list yt-dlp read is on screen; true when it is all there is to know (see [listComplete]). */
 internal suspend fun MainActivity.showInfo(f: File, g: Int): Boolean {
     val j = withContext(Dispatchers.IO) { runCatching { JSONObject(f.readText()) }.getOrNull() } ?: return false
+    // The sheet may have been closed or another link opened while the file was being read.
+    if (g != gen) return false
     infoFile = f
     val d = j.optInt("duration", 0)
     if (d > 1) { duration = d; onDurationKnown() }
